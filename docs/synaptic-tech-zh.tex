@@ -63,7 +63,7 @@ synaptic.sty
   \texttt{synaptic-lang-*.def} & 数据 & 双语标签常量 \\
   \texttt{synaptic-color.sty} & 核心 & 主题登记、语义令牌、交付模式 \\
   \texttt{synaptic-fonts.sty} & 核心 & 固定的西文与中文字体栈 \\
-  \texttt{synaptic-layout.sty} & 核心 & 页面几何、排版、标题、编号 \\
+  \texttt{synaptic-layout.sty} & 核心 & 设计令牌、共享卡片原语、页面几何、标题 \\
   \texttt{synaptic-theorem.sty} & 核心 & 定理样式、环境、证明 \\
   \texttt{synaptic-title.sty} & 核心 & 元数据模型与五种标题渲染器 \\
   \texttt{synaptic-journal.sty} & 模式 & 期刊导航与声明 \\
@@ -153,7 +153,9 @@ Beamer 文档类，四种纸面模式要求 KOMA-Script。LuaLaTeX 与文档类�
 Beamer 走独立分支：由文档类保持对幻灯片画布的所有权，\texttt{measure} 映射为对称帧边距，
 \texttt{density} 映射为演示行距。KOMA 专用的几何、图表标题、列表、结构标题与目录声明不会在
 此分支执行。模式模块安装语义 Beamer 颜色、可变高信号导轨帧标题、对齐的带编号目录项、单层原生卡片、列表标记、
-带轨道且安全钳制的进度页脚，以及显式的目录与章节过渡帧命令。定理模块提供一个共享卡片原语，由标题元数据与各模式卡片继承。
+带轨道且安全钳制的进度页脚，以及显式的目录与章节过渡帧命令。布局模块持有设计令牌层，并声明两个卡片原语——平面表面的
+\texttt{synaptic/card-base} 与其语义变体 \texttt{synaptic/card-railed}——由标题元数据与各模式卡片继承。定理模块提供陈述样式，
+并继承这两个原语而不是重述它们。
 
 KOMA 标题字体与间距在 \texttt{begindocument/before} 钩子中安装，所有编号层级共用
 无衬线标题家族：\texttt{section} 用主色，\texttt{subsection} 用深色，

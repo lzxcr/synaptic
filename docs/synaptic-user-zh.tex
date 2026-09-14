@@ -123,6 +123,9 @@ l3build ctan        # 生成 TDS/CTAN 压缩包
   \texttt{density} & balanced & compact、balanced 或 airy \\
   \texttt{measure} & auto & narrow、standard、wide 或模式默认值 \\
   \texttt{theorem-style} & boxed & boxed 或 plain \\
+  \texttt{card-radius} & 2pt & 卡片圆角，钳制在 0pt--6pt \\
+  \texttt{rail-width} & 2.2pt & 语义西侧导轨宽度，钳制在 rule-weight--3pt \\
+  \texttt{rule-weight} & 0.4pt & 卡片边框与规则线的发丝线粗细 \\
   \texttt{binding-offset} & 0pt & 书籍装订补偿尺寸 \\
   \bottomrule
 \end{tabularx}}
@@ -223,17 +226,20 @@ synaptic 的默认外观是确定的而非装饰性的。以下设计原则贯�
 \textbf{title-layout} 决定各模式标题区的渲染方式。\texttt{auto} 解析为
 journal 的 \texttt{inline}、book 的 \texttt{sequence}、lecture 与 notes 的
 \texttt{compact}，以及 beamer 的 \texttt{page}。\texttt{page} 生成整页标题；\texttt{inline} 强制第一页
-内联构成。所有标题渲染器共用一组非对称“连接轨道”：短主色线、强调节点与
-淡色延伸线。书籍将其用于标题页和版权页的建筑性边缘，讲义与笔记则将其与
-紧凑信息带组合，期刊模式保持内联且具有编辑感。
+内联构成。所有标题渲染器共用同一条“连接轨道”：着语义色的引导线无缝交给
+等光学粗细的安静延伸线，并横跨整个版心。两段之间不再有独立装饰物——此前的
+强调方块在视觉上低于线的基线，在这个尺度上读起来只是一个走失的小点。书籍将其
+用于标题页和版权页的建筑性边缘，讲义与笔记则将其与紧凑信息带组合，期刊模式保持
+内联且具有编辑感。
 Beamer 仅接受 \texttt{auto}、\texttt{page} 和 \texttt{compact}；最后一项会缩小元数据较多时的标题尺度。
 
 \subsection{导航}
 
 所有纸面模式在运行页眉下方绘制一条发丝线。发丝线使用独立的装饰性浅色令牌，
-使导航保持安静。运行页眉与外侧页码重复微型节点标记；书籍模式还为双面强制空白页
-提供克制的页脚锚点。
-Beamer 在帧标题下方将短主信号、强调节点与横跨可用版心的安静发丝线连接起来；
+使导航保持安静。运行页眉与外侧页码带一个强调节点，由它收束一小段短线；在这个
+尺度上节点才真正成其为节点，并且与所收束的线保持光学居中。书籍模式还为双面强制
+空白页提供克制的页脚锚点。
+Beamer 在帧标题下方将短主信号与横跨可用版心的安静发丝线连接起来；
 页脚则在淡色轨道上叠加安全钳制的活动进度段。首轮编译尚未得知总帧数时也不会溢出。
 
 \subsection{标题、目录与图表标题}
@@ -246,9 +252,12 @@ Beamer 在帧标题下方将短主信号、强调节点与横跨可用版心的�
 
 \subsection{卡片与规则}
 
-定理、标题元数据、教学、笔记与 Beamer 卡片共用一个基础视觉原语：极小圆角、
-必要时着语义色的西侧导轨、淡发丝线、浅色表面、克制内边距与可读标题颜色。规则与发丝线由主题主色的低浓度混合
-推导，装饰永不与正文争抢。
+定理、标题元数据、教学、笔记与 Beamer 卡片共用两个在布局模块中只声明一次的基础
+视觉原语。\texttt{card-base} 是由单条发丝线收口的平面；\texttt{card-railed} 是语义变体，
+它改用强调色西侧导轨取代那条发丝线，因此每张卡片只有一条真正承载含义的边。
+两者的圆角、描边粗细、内边距与卡片间距都取自设计令牌层，\texttt{card-radius}、
+\texttt{rail-width} 与 \texttt{rule-weight} 三个加载期选项写回这些令牌。
+规则与发丝线由主题主色的低浓度混合推导，装饰永不与正文争抢。
 
 \section{标题与 PDF 元数据}
 
@@ -343,7 +352,7 @@ PDF 元数据。
   \texttt{syn-accent} & 强调色 & 可选强调 \\
   \texttt{syn-text-dark} & 正文墨色 & 可读正文 \\
   \texttt{syn-muted-text} & 可读弱化 & 辅助标签 \\
-  \texttt{syn-surface} & 中档表面 & 默认卡片与面板 \\
+  \texttt{syn-surface} & 中档表面 & 语义卡片与面板 \\
   \texttt{syn-border} & 卡片边框 & 盒子边框 \\
   \texttt{syn-rule} & 装饰发丝线 & 分隔线 \\
   \texttt{syn-danger} & 语义危险 & 红色警示 \\
@@ -352,7 +361,10 @@ PDF 元数据。
   \bottomrule
 \end{tabularx}}
 
-\texttt{syn-surface-soft} 与 \texttt{syn-surface-strong} 提供相邻的表面阶梯；
+\texttt{syn-surface-soft} 与 \texttt{syn-surface-strong} 提供相邻的表面阶梯。
+平面卡片——标题元数据与讲义学习目标带——落在 \texttt{syn-surface-soft} 上，而所有
+语义卡片把含义交给西侧导轨、表面保持 \texttt{syn-surface}，因此一页混排卡片读起来
+是一套系统，而不是几种互相争抢的色调。
 \texttt{syn-on-primary} 与 \texttt{syn-on-danger} 提供实色语义底上的反色墨。
 
 讲义与 Beamer 模式提供教学卡片环境：\texttt{synlearninggoals} 与

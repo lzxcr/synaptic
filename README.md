@@ -74,6 +74,9 @@ The package respects the paper size selected by the class and never forces A4.
 | `density` | `balanced` | `compact`, `balanced`, `airy` | No |
 | `measure` | `auto` | `auto`, `narrow`, `standard`, `wide` | No |
 | `theorem-style` | `boxed` | `boxed`, `plain` | No |
+| `card-radius` | `2pt` | Any dimension, clamped to `0pt`–`6pt` | No |
+| `rail-width` | `2.2pt` | Any dimension, clamped to `rule-weight`–`3pt` | No |
+| `rule-weight` | `0.4pt` | Any dimension | No |
 | `binding-offset` | `0pt` | Any dimension | No |
 
 Only `theme`, `background`, `toc`, and `toc-layout` change after loading:
@@ -81,6 +84,14 @@ Only `theme`, `background`, `toc`, and `toc-layout` change after loading:
 ```latex
 \SynapticSetup{theme=paper,background=blue!10,toc=false,toc-layout=page}
 ```
+
+`card-radius`, `rail-width`, and `rule-weight` write to the design-token layer.
+Corner radius, rail width, hairline weight, card padding, and the title vertical
+rhythm are declared once in `synaptic-layout` and read by name in all five modes,
+so one value reaches every card. Every card derives from one of two styles:
+`synaptic/card-base` (a plain surface closed by a hairline) or
+`synaptic/card-railed` (the same surface with a semantic west rail instead of the
+hairline, so a card carries exactly one edge that means something).
 
 `background` accepts any xcolor expression and re-derives every semantic
 colour role against the selected page colour. Surfaces, borders, and hairlines

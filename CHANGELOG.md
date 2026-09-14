@@ -1,5 +1,68 @@
 # Changelog
 
+## [5.4.0] — 2026-09-14
+
+### Added
+
+- A design-token layer in `synaptic-layout`. Corner radius, rail width,
+  hairline weight, card padding, the inter-card gap, the motif geometry, and
+  the title vertical rhythm are now declared exactly once and read by name in
+  every mode. Three of them are public load-time keys: `card-radius`
+  (default `2pt`, clamped to `0pt`–`6pt`), `rail-width` (default `2.2pt`,
+  clamped between `rule-weight` and `3pt`), and `rule-weight`
+  (default `0.4pt`).
+- `synaptic/card-railed`, the semantic variant of the shared card primitive.
+  It closes a card with a west rail instead of a north hairline, so a card
+  carries exactly one edge that means something.
+
+### Changed
+
+- Consolidated every card in the bundle onto two styles. The theorem
+  environments, the lecture teaching cards, the notes cards, and the Beamer
+  cards previously restated their own corner radius, stroke weights, and
+  padding — rails alone appeared at 2.0pt, 2.2pt, 2.4pt, 2.6pt, and 3.0pt, and
+  padding at four different scales. They now all derive from
+  `synaptic/card-base` and `synaptic/card-railed`, so one value reaches all
+  five modes.
+- Unified every semantic card onto one surface token. Alert and example bodies
+  no longer mix a further 5% of their own hue into the page colour, which had
+  produced three near-duplicate off-whites on a single slide.
+- Replaced the detached accent square with a single full-measure two-tone rule
+  in the title motif, the chapter opening, and the contents header. At 2.6pt
+  the square read as a stray dot beside a long rule, and in the title motif it
+  sat visibly below the rule's baseline. The node now survives only in the
+  running-head and footer marks, where the rule is short enough for a node to
+  read as a node and it is optically centred on the rule it terminates.
+- Removed the accent square from section numbering, where it competed with the
+  chapter and title vocabulary for no navigational gain.
+- Recomposed title matter around a three-step vertical rhythm
+  (`tight`/`step`/`loose`), tightening the display group so the title, subtitle,
+  and divider read as one composed block.
+- Reduced the abstract group from three rules inside 70pt to a single boundary
+  above and below the abstract-and-keywords block.
+- Reduced the Beamer title from `\huge` to `\LARGE`. A long course title
+  previously wrapped to three lines and pushed the metadata band out of a 16:9
+  frame.
+- Pinned the Beamer content-frame kicker to the full measure. A frame's body is
+  a vbox sized by its widest item, so a bare kicker paragraph took the natural
+  width of the course line and collapsed the rail beneath it to roughly a
+  quarter of the slide.
+- Tightened the Beamer frame-title rail and the footer progress indicator, and
+  aligned them with the shared stroke tokens.
+
+### Fixed
+
+- Corrected the `midnight` theme accent from `RGB(158,111,18)` to
+  `RGB(149,104,17)`. Card titles set in a semantic colour measure 4.16:1
+  against the card surface, just under the 4.5:1 that WCAG AA requires at
+  card-title size, and `midnight` was the only one of the thirty theme-role
+  combinations that failed. The corrected colour is the same amber at 6% lower
+  value, measures 4.62:1, and leaves the lowest contrast anywhere in the
+  palette at 4.62:1.
+- Removed the duplicate `tcolorbox` requirement and the duplicated card
+  declarations from `synaptic-theorem`, which now extends the primitive that
+  `synaptic-layout` owns.
+
 ## [5.3.0] — 2026-09-04
 
 ### Changed

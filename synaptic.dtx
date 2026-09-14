@@ -27,7 +27,7 @@
 \hfuzz=6pt
 \AtBeginDocument{\hypersetup{pdftitle={synaptic bundle},
   linkcolor=blue!60!black,urlcolor=teal}}
-\ProvidesFile{synaptic.dtx}[2026-09-04 v5.3.0 synaptic documented source]
+\ProvidesFile{synaptic.dtx}[2026-09-14 v5.4.0 synaptic documented source]
 \EnableCrossrefs\CodelineIndex\RecordChanges
 \begin{document}
 \DocInput{synaptic.dtx}
@@ -110,6 +110,38 @@
 % section dividers, native blocks, title metadata, and progress navigation
 % around the shared signal-rail language, with lighter surfaces and more
 % useful projection-scale hierarchy.}
+% \changes{v5.4.0}{2026-09-14}{Introduced the design-token layer: corner
+% radius, rail width, hairline weight, card padding, and the title vertical
+% rhythm are now declared once in \texttt{synaptic-layout} and read by name in
+% every mode, and \texttt{card-radius}, \texttt{rail-width}, and
+% \texttt{rule-weight} expose the three structural values to the user.  The
+% five modes previously carried their own near-duplicate values (rails at
+% 2.0/2.2/2.4/2.6/3.0pt, radii at 1.25pt, four padding scales), which is what
+% made one bundle look like four products.}
+% \changes{v5.4.0}{2026-09-14}{Moved the shared card primitive into
+% \texttt{synaptic-layout} and split it into \texttt{card-base} and
+% \texttt{card-railed}.  Every theorem, lecture, notes, and Beamer card now
+% derives from those two styles, so a railed card no longer carries a second
+% coloured edge on its north side.}
+% \changes{v5.4.0}{2026-09-14}{Removed the detached accent square from the
+% full-measure motif, the section marker, and the Beamer frame rail, where at
+% 2.6pt it read as a stray dot rather than as a node.  The motif became one
+% full-measure two-tone rule, and the node survives only in the running-head
+% and footer marks, where it now sits optically centred on the rule it
+% terminates.}
+% \changes{v5.4.0}{2026-09-14}{Unified every semantic card onto one surface
+% token.  Alert and example bodies no longer mix their own hue into the page
+% colour, and the abstract group carries one boundary instead of three rules
+% inside 70pt.}
+% \changes{v5.4.0}{2026-09-14}{Recomposed title matter around a three-step
+% vertical rhythm, pinned the Beamer content-frame kicker to the full measure
+% so its rail no longer collapses to the course line, reduced the Beamer title
+% from \texttt{\string\huge} to \texttt{\string\LARGE} so long course titles no
+% longer wrap out of the metadata band, and tightened the abstract and metadata
+% intervals.}
+% \changes{v5.4.0}{2026-09-14}{Stopped \texttt{synaptic-theorem} from
+% re-requiring \texttt{tcolorbox} and re-declaring the shared card styles that
+% \texttt{synaptic-layout} now owns.}
 % \textbf{synaptic} is a modular \LaTeX3 design system for academic documents.
 % It provides a clean, non-invasive API with mode-aware module loading
 % and a deterministic, package-managed font stack through \textsf{fontspec}.
@@ -134,10 +166,18 @@
 % \texttt{color-mode}=screen, print, or mono;
 % \texttt{density}=compact, balanced, or airy;
 % \texttt{measure}=auto, narrow, standard, or wide;
-% \texttt{theorem-style}=boxed or plain.
+% \texttt{theorem-style}=boxed or plain;
+% \texttt{card-radius}=a dimension (default \texttt{2pt});
+% \texttt{rail-width}=a dimension (default \texttt{2.2pt});
+% \texttt{rule-weight}=a dimension (default \texttt{0.4pt}).
 % Structural keys are fixed after loading; only \texttt{theme},
 % \texttt{background}, \texttt{toc}, and \texttt{toc-layout} may change at
 % runtime through \texttt{\string\SynapticSetup}.
+%
+% The last three keys write to the design-token layer.  \texttt{card-radius}
+% is clamped to \texttt{0pt}--\texttt{6pt}, and \texttt{rail-width} is clamped
+% between \texttt{rule-weight} and \texttt{3pt}, so an extreme value degrades
+% into a typesettable card instead of a filled block that eats the measure.
 %
 % \section{Module map}
 % The bundle extracts to one shell, one core module, one data pair, and five
@@ -215,7 +255,7 @@
 %    \begin{macrocode}
 %<*base>
 \NeedsTeXFormat{LaTeX2e}[2023/11/01]
-\ProvidesExplPackage{synaptic-base}{2026-09-04}{5.3.0}
+\ProvidesExplPackage{synaptic-base}{2026-09-14}{5.4.0}
   {Synaptic~Core~Infrastructure}
 
 \msg_new:nnn { synaptic } { luatex-required }
@@ -252,6 +292,13 @@
 \tl_new:N  \g__synaptic_theorem_style_tl
 \bool_new:N \g__synaptic_toc_bool
 \dim_new:N  \g__synaptic_binding_offset_dim
+% Configurable design tokens.  They are declared here rather than in
+% synaptic-layout because \ProcessKeyOptions runs before any module is loaded,
+% so a key that assigns to a token must have a live variable to write to.  The
+% layout module clamps and derives from them once they are final.
+\dim_new:N  \g__synaptic_card_radius_dim
+\dim_new:N  \g__synaptic_rail_width_dim
+\dim_new:N  \g__synaptic_rule_weight_dim
 % Page background expression (any xcolor mixture), defaulting to white.
 \tl_new:N  \g__synaptic_background_tl
 \tl_gset:Nn \g__synaptic_background_tl { white }
@@ -348,6 +395,14 @@
 
     binding-offset .dim_gset:N = \g__synaptic_binding_offset_dim,
     binding-offset .initial:n = 0pt,
+
+    % --- design tokens (structural: fixed after loading) ---
+    card-radius .dim_gset:N = \g__synaptic_card_radius_dim,
+    card-radius .initial:n  = 2pt,
+    rail-width  .dim_gset:N = \g__synaptic_rail_width_dim,
+    rail-width  .initial:n  = 2.2pt,
+    rule-weight .dim_gset:N = \g__synaptic_rule_weight_dim,
+    rule-weight .initial:n  = 0.4pt,
 
     % --- page background ---
     background .code:n =
@@ -532,7 +587,7 @@
 %    \begin{macrocode}
 %<*color>
 \NeedsTeXFormat{LaTeX2e}[2023/11/01]
-\ProvidesExplPackage{synaptic-color}{2026-09-04}{5.3.0}
+\ProvidesExplPackage{synaptic-color}{2026-09-14}{5.4.0}
   {Synaptic~Theme~Colour~System}
 
 \RequirePackage{xcolor}
@@ -551,7 +606,12 @@
 \definecolor{syn-theme-forest-accent}{RGB}{164,84,12}
 \definecolor{syn-theme-midnight-primary}{RGB}{36,75,143}
 \definecolor{syn-theme-midnight-secondary}{RGB}{36,41,56}
-\definecolor{syn-theme-midnight-accent}{RGB}{158,111,18}
+% 149,104,17 is the same amber as 158,111,18 with its value lowered by 6%.
+% The lighter value reached only 4.16:1 against the card surface, just under
+% the 4.5:1 the WCAG AA threshold requires for text at card-title size; the
+% corrected value measures 4.61:1 and is visually indistinguishable on screen
+% while being the only one of the thirty theme-role combinations that failed.
+\definecolor{syn-theme-midnight-accent}{RGB}{149,104,17}
 \definecolor{syn-theme-paper-primary}{RGB}{85,81,75}
 \definecolor{syn-theme-paper-secondary}{RGB}{52,50,48}
 \definecolor{syn-theme-paper-accent}{RGB}{133,76,42}
@@ -804,7 +864,7 @@
 %    \begin{macrocode}
 %<*fonts>
 \NeedsTeXFormat{LaTeX2e}[2023/11/01]
-\ProvidesExplPackage{synaptic-fonts}{2026-09-04}{5.3.0}
+\ProvidesExplPackage{synaptic-fonts}{2026-09-14}{5.4.0}
   {Synaptic~Font~System}
 
 \RequirePackage{fontspec}
@@ -887,11 +947,18 @@
 %    \begin{macrocode}
 %<*layout>
 \NeedsTeXFormat{LaTeX2e}[2023/11/01]
-\ProvidesExplPackage{synaptic-layout}{2026-09-04}{5.3.0}
+\ProvidesExplPackage{synaptic-layout}{2026-09-14}{5.4.0}
   {Synaptic~Page~Layout}
 
 \RequirePackage{hyperref}
 \RequirePackage{bookmark}
+
+% tcolorbox is owned by the layout module because the shared card primitive
+% below is the single definition of every card in the bundle: the theorem
+% module and the lecture, notes, and Beamer mode modules all reuse it instead
+% of re-declaring corner radii, border weights, and background behaviour.
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins, breakable, theorems}
 
 \__synaptic_if_beamer:TF
   { }
@@ -1140,27 +1207,138 @@
     \str_if_eq:VnT \g__synaptic_mode_tl { notes }   { \raggedbottom }
   }
 
+% ---------------------------------------------------------------------------
+% Design tokens
+%
+% Every geometric decision in the bundle is declared exactly once here and read
+% by name everywhere else: the shared card primitive, the decorative motif, the
+% mode modules, and Beamer.  Nothing downstream may hard-code a radius, a
+% stroke weight, or a padding value, so a change made here reaches all five
+% modes at once.
+%
+% Three tokens are user-configurable through load-time keys.  Those keys and
+% their variables live in synaptic-base, because \ProcessKeyOptions runs before
+% any module is loaded; this module owns the clamping and the read-only names
+% derived from them.
+% ---------------------------------------------------------------------------
+
+% Internal, read-only geometry.  The padding and gap values sit on the 4pt
+% modular scale (7pt and 9pt are its half-steps) so surfaces, rules, and type
+% share one rhythm instead of accumulating the near-duplicates (8pt, 8.5pt,
+% 10pt) that read as noise at print size.
+\dim_const:Nn \c__synaptic_card_pad_h_dim  { 9pt }
+\dim_const:Nn \c__synaptic_card_pad_v_dim  { 7pt }
+\dim_const:Nn \c__synaptic_card_gap_dim    { 9pt }
+\dim_const:Nn \c__synaptic_rule_lead_dim   { 1.1pt }
+\dim_const:Nn \c__synaptic_node_size_dim   { 2.6pt }
+\dim_const:Nn \c__synaptic_motif_raise_dim { 0.62ex }
+\dim_const:Nn \c__synaptic_motif_lead_dim  { 5.2em }
+
+% Vertical rhythm of the title matter.  The display group (title, subtitle,
+% divider) is deliberately tight so it reads as one composed block; the
+% metadata below it is looser so the block does not dissolve into a list.  The
+% three steps are the only vertical gaps title renderers may use.
+\dim_const:Nn \c__synaptic_title_tight_dim { 6pt }
+\dim_const:Nn \c__synaptic_title_step_dim  { 11pt }
+\dim_const:Nn \c__synaptic_title_loose_dim { 16pt }
+
+% Derived names.  `\g__synaptic_rule_hair_dim' is the effective hairline and
+% tracks the configurable rule weight; `\g__synaptic_rail_dim' is the semantic
+% west-rail width restricted to a hairline-to-3pt range so an extreme user
+% value degrades into something still typesettable rather than into a filled
+% block that eats the text measure.
+\dim_new:N \g__synaptic_rule_hair_dim
+\dim_new:N \g__synaptic_rail_dim
+\dim_new:N \g__synaptic_rail_cap_dim
+\dim_set:Nn \g__synaptic_rail_cap_dim { 3pt }
+
+\cs_new_protected:Npn \__synaptic_layout_normalise_tokens:
+  {
+    \dim_set_eq:NN \g__synaptic_rule_hair_dim \g__synaptic_rule_weight_dim
+    \dim_set_eq:NN \g__synaptic_rail_dim      \g__synaptic_rail_width_dim
+    \dim_compare:nT { \g__synaptic_rail_dim < \g__synaptic_rule_hair_dim }
+      { \dim_set_eq:NN \g__synaptic_rail_dim \g__synaptic_rule_hair_dim }
+    \dim_compare:nT { \g__synaptic_rail_dim > \g__synaptic_rail_cap_dim }
+      { \dim_set_eq:NN \g__synaptic_rail_dim \g__synaptic_rail_cap_dim }
+    \dim_compare:nT { \g__synaptic_card_radius_dim < 0pt }
+      { \dim_zero:N \g__synaptic_card_radius_dim }
+    \dim_compare:nT { \g__synaptic_card_radius_dim > 6pt }
+      { \dim_set:Nn \g__synaptic_card_radius_dim { 6pt } }
+  }
+\__synaptic_layout_normalise_tokens:
+
+% The single definition every card in the bundle reads from.  `card-base' is a
+% plain surface closed by one hairline; `card-railed' is the semantic variant
+% and deliberately drops that hairline, because the accent rail is already
+% carrying the card's meaning and a second coloured edge on the same card only
+% dilutes it.
+\tcbset{
+  synaptic/card-base/.style={
+    enhanced,
+    frame~hidden,
+    boxrule     = 0pt,
+    colback     = syn-surface-soft,
+    coltext     = syn-text-dark,
+    arc         = \g__synaptic_card_radius_dim,
+    outer~arc   = \g__synaptic_card_radius_dim,
+    boxsep      = 0pt,
+    left        = \c__synaptic_card_pad_h_dim,
+    right       = \c__synaptic_card_pad_h_dim,
+    top         = \c__synaptic_card_pad_v_dim,
+    bottom      = \c__synaptic_card_pad_v_dim,
+    borderline~north = {\g__synaptic_rule_hair_dim}{0pt}{syn-border}
+  },
+  synaptic/card-railed/.style={
+    synaptic/card-base,
+    borderline~north = {0pt}{0pt}{syn-border},
+    borderline~west  = {\g__synaptic_rail_dim}{0pt}{syn-primary}
+  }
+}
+
 % Shared decorative vocabulary.  The asymmetric rail reads as a miniature
 % connection diagram: signal, node, continuation.  It is built entirely from
 % rules, so it remains sharp in print, scales with type, and follows every
 % theme and colour-delivery mode without external artwork.
+% The node is the micro-scale half of the motif: a 2.6pt accent square used
+% only where the rule is short enough that a node still reads as a node (the
+% running-head mark and the footer mark).  It is deliberately *not* used in
+% the full-measure motif below, where a 3pt square between two long rules
+% degrades into a stray dot.  The square is raised by half its height from the
+% rule's baseline so it sits optically centred on the rule it terminates
+% rather than hanging underneath it.
 \cs_new:Npn \__synaptic_layout_node:
-  { \textcolor{syn-accent}{\rule[0.16ex]{3.2pt}{3.2pt}} }
+  { \textcolor{syn-accent}{\rule[\dimexpr\c__synaptic_node_size_dim/2\relax]%
+      {\c__synaptic_node_size_dim}{\c__synaptic_node_size_dim}} }
 
+% Full-measure motif: a semantically coloured lead rule that hands over to a
+% quiet continuation rule of the same optical weight.  The continuation is a
+% leader so the motif spans whatever measure it is used in — title matter, a
+% chapter opening, or a contents header — instead of stopping at a fixed
+% length and reading as a broken fragment.
 \cs_new_protected:Npn \__synaptic_layout_motif:
   {
-    \noindent\hbox{
-      \textcolor{syn-primary}{\rule[0.62ex]{2.8em}{1.15pt}}
-      \hspace{0.48em}\__synaptic_layout_node:\hspace{0.48em}
-      \textcolor{syn-rule}{\rule[0.62ex]{6.2em}{0.45pt}}}
+    \noindent\hbox~to~\linewidth{
+      \textcolor{syn-primary}
+        {\rule[\c__synaptic_motif_raise_dim]{\c__synaptic_motif_lead_dim}%
+           {\c__synaptic_rule_lead_dim}}
+      \textcolor{syn-rule}
+        {\leaders\hbox{\rule[\c__synaptic_motif_raise_dim]{1pt}%
+           {\g__synaptic_rule_hair_dim}}\hfill}
+    }
   }
 
+% Running-head and footer marks keep the node, because at this scale the
+% square genuinely terminates the rule instead of decorating it.
 \cs_new:Npn \__synaptic_layout_header_mark:
-  { \textcolor{syn-primary}{\rule[0.14ex]{3pt}{3pt}}\nobreakspace }
+  {
+    \textcolor{syn-primary}{\rule[\dimexpr\c__synaptic_node_size_dim/2\relax]%
+      {\c__synaptic_node_size_dim}{\c__synaptic_node_size_dim}}%
+    \nobreakspace
+  }
 
 \cs_new:Npn \__synaptic_layout_footer_mark:
   {
-    \textcolor{syn-rule}{\rule[0.58ex]{1.65em}{0.45pt}}
+    \textcolor{syn-rule}{\rule[0.58ex]{1.65em}{\g__synaptic_rule_hair_dim}}
     \nobreakspace\__synaptic_layout_node:
   }
 
@@ -1217,11 +1395,13 @@
         \setkomafont{paragraph}{\normalfont\small\bfseries\sffamily\color{syn-text-dark!80}}
         \setkomafont{subparagraph}{\normalfont\small\bfseries\sffamily\color{syn-text-dark!60}}
 
-        % A muted number and one accent node make section starts easier to scan
-        % without turning the number into a badge or a second headline.
+        % Section numbering: the muted number already separates itself from the
+        % title, so it needs no ornament.  The square that used to sit between
+        % them read as a stray dot at heading scale and competed with the
+        % rule-and-rail vocabulary used everywhere else in the bundle.
         \renewcommand*{\sectionformat}{%
           {\normalfont\sffamily\color{syn-decoration-muted}\thesection\autodot}%
-          \enskip\__synaptic_layout_node:\enskip}
+          \enskip}%
 
         \RedeclareSectionCommand[
           beforeskip = -3.5ex plus -1ex minus -.2ex,
@@ -1358,13 +1538,13 @@
 %    \begin{macrocode}
 %<*theorem>
 \NeedsTeXFormat{LaTeX2e}[2023/11/01]
-\ProvidesExplPackage{synaptic-theorem}{2026-09-04}{5.3.0}
+\ProvidesExplPackage{synaptic-theorem}{2026-09-14}{5.4.0}
   {Synaptic~Theorem~Environments}
 
 \RequirePackage{amsthm}
 \RequirePackage{thmtools}
-\RequirePackage{tcolorbox}
-\tcbuselibrary{skins, breakable, theorems}
+% tcolorbox and its libraries are loaded by synaptic-layout, which also owns the
+% shared card primitive this module builds on.
 \RequirePackage{needspace}
 
 % ---------------------------------------------------------------------------
@@ -1372,44 +1552,35 @@
 % ---------------------------------------------------------------------------
 
 % ---------------------------------------------------------------------------
-% Shared card primitive.  Mode modules extend this one quiet surface instead
-% of re-implementing corner radii, border weight, and background behaviour.
-% Theorem box presentation remains collapsible via theorem-style=plain.
+% Theorem card styles.  The primitive itself (`synaptic/card-base') is declared
+% once in synaptic-layout; everything here extends it, so the five modes keep
+% one corner radius, one hairline weight, and one padding scale instead of each
+% re-implementing them.  Presentation remains collapsible via
+% theorem-style=plain.
 % ---------------------------------------------------------------------------
 \tcbset{
-  synaptic/card-base/.style={
-    enhanced,
-    frame~hidden,
-    boxrule     = 0pt,
-    colback     = syn-surface,
-    coltext     = syn-text-dark,
-    arc         = 1.25pt,
-    outer~arc   = 1.25pt,
-    borderline~north = {0.35pt}{0pt}{syn-border}
-  },
   synaptic/theorem-box/.style={
-    synaptic/card-base,
+    synaptic/card-railed,
     breakable,
-    left        = 10pt,
-    right       = 10pt,
-    top         = 8pt,
-    bottom      = 8pt,
-    before~skip = 10pt,
-    after~skip  = 10pt
+    before~skip = \c__synaptic_card_gap_dim,
+    after~skip  = \c__synaptic_card_gap_dim
   },
+  % The rail colour is the entire semantic difference between a theorem, a
+  % definition, and a remark.  The surfaces stay on one token so a page of mixed
+  % statements reads as one system rather than as three competing tints.
   synaptic/theorem-box-plain/.style={
     synaptic/theorem-box,
-    borderline~west = {2.4pt}{0pt}{syn-primary}
+    borderline~west = {\g__synaptic_rail_dim}{0pt}{syn-primary}
   },
   synaptic/theorem-box-definition/.style={
     synaptic/theorem-box,
-    colback = syn-accent!4!syn-bg,
-    borderline~west = {2.4pt}{0pt}{syn-accent}
+    colback = syn-surface,
+    borderline~west = {\g__synaptic_rail_dim}{0pt}{syn-accent}
   },
   synaptic/theorem-box-remark/.style={
     synaptic/theorem-box,
-    colback = syn-secondary!3!syn-bg,
-    borderline~west = {2.2pt}{0pt}{syn-secondary}
+    colback = syn-surface,
+    borderline~west = {\g__synaptic_rail_dim}{0pt}{syn-secondary}
   }
 }
 
@@ -1707,7 +1878,7 @@
 %    \begin{macrocode}
 %<*title>
 \NeedsTeXFormat{LaTeX2e}[2023/11/01]
-\ProvidesExplPackage{synaptic-title}{2026-09-04}{5.3.0}
+\ProvidesExplPackage{synaptic-title}{2026-09-14}{5.4.0}
   {Synaptic~Title~Page}
 
 % ---------------------------------------------------------------------------
@@ -1985,9 +2156,10 @@
 
 \cs_new_protected:Npn \__synaptic_title_metadata_panel:n #1
   {
+    % Geometry comes from the card tokens; only the surrounding skips are
+    % zeroed, because the title renderers place this panel themselves.
     \begin{tcolorbox}[
       synaptic/card-base,
-      left=10pt,right=10pt,top=8pt,bottom=8pt,
       before~skip=0pt,after~skip=0pt
     ]
       #1
@@ -1996,7 +2168,7 @@
 
 \cs_new_protected:Npn \__synaptic_title_page_signature:
   {
-    \noindent\textcolor{syn-rule}{\rule{\linewidth}{0.45pt}}\par
+    \noindent\textcolor{syn-rule}{\rule{\linewidth}{\g__synaptic_rule_hair_dim}}\par
     \addvspace{8pt}
     \noindent
     {\footnotesize\sffamily\color{syn-muted-text}\g__synaptic_title_tl}
@@ -2071,11 +2243,16 @@
 
 \cs_new_protected:Npn \__synaptic_title_render_abstract_keywords:
   {
+    % One rule above and one below the whole abstract-and-keywords group.  The
+    % group previously carried three rules inside less than 70pt of page, which
+    % read as a scanner artefact rather than as a boundary, and it crowded the
+    % metadata card it followed.
     \tl_if_empty:NF \g__synaptic_abstract_tl
       {
-        \par\addvspace{12pt}
-        \noindent\textcolor{syn-rule}{\rule{\linewidth}{0.5pt}}\par
-        \addvspace{10pt}
+        \par\addvspace{\c__synaptic_title_loose_dim}
+        \noindent\textcolor{syn-rule}%
+          {\rule{\linewidth}{\g__synaptic_rule_hair_dim}}\par
+        \addvspace{\c__synaptic_title_step_dim}
         \noindent
         {\small\sffamily\bfseries\color{syn-primary}
           \c__synaptic_label_abstract_tl\c__synaptic_colon_tl}\enspace
@@ -2085,21 +2262,27 @@
       }
     \tl_if_empty:NF \g__synaptic_keywords_tl
       {
-        \par\addvspace{9pt}\noindent
+        \par\addvspace{\c__synaptic_title_step_dim}\noindent
         {\small\sffamily\bfseries\color{syn-primary}
           \c__synaptic_label_keywords_tl\c__synaptic_colon_tl}\enspace
         {\small\g__synaptic_keywords_tl}\par
       }
     \tl_if_empty:NF \g__synaptic_arxiv_tl
       {
-        \par\addvspace{8pt}\noindent
+        \par\addvspace{\c__synaptic_title_step_dim}\noindent
         {\small\sffamily\bfseries\color{syn-primary}
           \c__synaptic_label_arxiv_tl\c__synaptic_colon_tl}\enspace
         \href{https://arxiv.org/abs/\g__synaptic_arxiv_tl}
           {\small\texttt{\g__synaptic_arxiv_tl}}\par
       }
-    \par\addvspace{10pt}
-    \noindent\textcolor{syn-rule}{\rule{\linewidth}{0.5pt}}\par
+    \bool_lazy_or:nnF
+      { \tl_if_empty_p:N \g__synaptic_abstract_tl }
+      { \tl_if_empty_p:N \g__synaptic_keywords_tl }
+      {
+        \par\addvspace{\c__synaptic_title_step_dim}
+        \noindent\textcolor{syn-rule}%
+          {\rule{\linewidth}{\g__synaptic_rule_hair_dim}}\par
+      }
   }
 
 \cs_new_protected:Npn \__synaptic_title_render_journal_block:
@@ -2126,38 +2309,40 @@
         { \addvspace{22pt}{\LARGE\raggedright\bfseries\g__synaptic_title_tl\par} }
       \tl_if_empty:NF \g__synaptic_subtitle_tl
         {
-          \addvspace{7pt}
+          \addvspace{\c__synaptic_title_tight_dim}
           {\large\raggedright\color{syn-text-dark!86}
             \g__synaptic_subtitle_tl\par}
         }
-      \addvspace{14pt}
+      % The divider closes the display group, so it sits close to the subtitle
+      % it terminates and opens a wider gap towards the metadata it introduces.
+      \addvspace{\c__synaptic_title_step_dim}
       \__synaptic_layout_motif:\par
       \seq_if_empty:NF \g__synaptic_authors_seq
         {
-          \addvspace{15pt}
+          \addvspace{\c__synaptic_title_loose_dim}
           {\large\sffamily\bfseries\raggedright
             \__synaptic_title_render_authors:\par}
         }
-      \addvspace{6pt}
+      \addvspace{\c__synaptic_title_tight_dim}
       \__synaptic_title_render_affiliations:
-      \addvspace{5pt}
+      \addvspace{\c__synaptic_title_tight_dim}
       \__synaptic_title_render_contacts:
       \tl_if_empty:NF \g__synaptic_correspondence_tl
         {
-          \addvspace{5pt}
+          \addvspace{\c__synaptic_title_tight_dim}
           \noindent{\small\color{syn-text-dark}
             \textit{\c__synaptic_label_correspondence_tl}\c__synaptic_colon_tl
             \enspace\g__synaptic_correspondence_tl\par}
         }
       \seq_if_empty:NF \g__synaptic_author_notes_seq
         {
-          \addvspace{4pt}
+          \addvspace{\c__synaptic_title_tight_dim}
           {\footnotesize\color{syn-muted-text}
             \seq_map_inline:Nn \g__synaptic_author_notes_seq {##1\par}}
         }
       \tl_if_empty:NF \g__synaptic_publication_info_tl
         {
-          \addvspace{5pt}
+          \addvspace{\c__synaptic_title_tight_dim}
           \noindent{\footnotesize\sffamily\color{syn-muted-text}
             \g__synaptic_publication_info_tl\par}
         }
@@ -2502,7 +2687,7 @@
 %    \begin{macrocode}
 %<*journal>
 \NeedsTeXFormat{LaTeX2e}[2023/11/01]
-\ProvidesExplPackage{synaptic-journal}{2026-09-04}{5.3.0}
+\ProvidesExplPackage{synaptic-journal}{2026-09-14}{5.4.0}
   {Synaptic~Journal~Mode}
 
 \RequirePackage[singlespacing=true]{scrlayer-scrpage}
@@ -2535,7 +2720,7 @@
   {
     \section*{#2}
     \IfBooleanF{#1}{\addcontentsline{toc}{section}{#2}}
-    \noindent\textcolor{syn-rule}{\rule{2.5em}{0.45pt}}\par\smallskip
+    \noindent\textcolor{syn-rule}{\rule{2.5em}{\g__synaptic_rule_hair_dim}}\par\smallskip
     #3\par
   }
 
@@ -2549,7 +2734,7 @@
 %    \begin{macrocode}
 %<*book>
 \NeedsTeXFormat{LaTeX2e}[2023/11/01]
-\ProvidesExplPackage{synaptic-book}{2026-09-04}{5.3.0}
+\ProvidesExplPackage{synaptic-book}{2026-09-14}{5.4.0}
   {Synaptic~Book~Mode}
 
 \RequirePackage[singlespacing=true]{scrlayer-scrpage}
@@ -2689,7 +2874,8 @@
     \Needspace{7\baselineskip}
     \begin{flushright}
       \begin{minipage}{0.62\linewidth}
-        \textcolor{syn-rule}{\rule{0.40\linewidth}{0.45pt}}\par\smallskip
+        \textcolor{syn-rule}%
+          {\rule{0.40\linewidth}{\g__synaptic_rule_hair_dim}}\par\smallskip
         \raggedleft\__synaptic_if_lang_zh:TF{\upshape}{\itshape}
         \color{syn-text-dark}
         #1\par\smallskip
@@ -2710,7 +2896,7 @@
 %    \begin{macrocode}
 %<*lecture>
 \NeedsTeXFormat{LaTeX2e}[2023/11/01]
-\ProvidesExplPackage{synaptic-lecture}{2026-09-04}{5.3.0}
+\ProvidesExplPackage{synaptic-lecture}{2026-09-14}{5.4.0}
   {Synaptic~Lecture~Mode}
 
 % ---------------------------------------------------------------------------
@@ -2771,24 +2957,32 @@
 \pagestyle{scrheadings}
 \__synaptic_layout_headsepline:
 
+% Lecture teaching cards.  These extend the shared card primitive, so the rail
+% width, the corner radius, the padding, and the inter-card gap all come from
+% the design-token layer rather than being restated here.  `learning-goals' is
+% the one card in the bundle that keeps the plain (unrailed) surface: it opens a
+% lecture, so it should read as a quiet band rather than as a semantic claim.
 \tcbset{
   synaptic/learning-goals/.style={
-    synaptic/card-base,breakable,
-    colback=syn-surface-strong,coltext=syn-text-dark,
-    borderline~west={2.6pt}{0pt}{syn-primary},
-    fonttitle=\bfseries\sffamily,coltitle=syn-primary,
-    attach~title~to~upper={\quad},
-    left=10pt,right=9pt,top=8pt,bottom=8pt,
-    before~skip=8pt,after~skip=8pt
+    synaptic/card-base,
+    breakable,
+    coltext     = syn-text-dark,
+    fonttitle   = \bfseries\sffamily,
+    coltitle    = syn-primary,
+    attach~title~to~upper = {\quad},
+    before~skip = \c__synaptic_card_gap_dim,
+    after~skip  = \c__synaptic_card_gap_dim
   },
   synaptic/lecture-summary/.style={
-    synaptic/card-base,breakable,
-    colback=syn-primary!7!syn-bg,
-    fonttitle=\bfseries\sffamily,coltitle=syn-primary,
-    attach~title~to~upper={\quad},
-    borderline~west={2.6pt}{0pt}{syn-accent},
-    left=10pt,right=10pt,top=8pt,bottom=8pt,
-    before~skip=8pt,after~skip=8pt
+    synaptic/card-railed,
+    breakable,
+    colback     = syn-surface,
+    fonttitle   = \bfseries\sffamily,
+    coltitle    = syn-primary,
+    attach~title~to~upper = {\quad},
+    borderline~west = {\g__synaptic_rail_dim}{0pt}{syn-accent},
+    before~skip = \c__synaptic_card_gap_dim,
+    after~skip  = \c__synaptic_card_gap_dim
   }
 }
 
@@ -2812,7 +3006,7 @@
 %    \begin{macrocode}
 %<*notes>
 \NeedsTeXFormat{LaTeX2e}[2023/11/01]
-\ProvidesExplPackage{synaptic-notes}{2026-09-04}{5.3.0}
+\ProvidesExplPackage{synaptic-notes}{2026-09-14}{5.4.0}
   {Synaptic~Notes~Mode}
 
 \RequirePackage[singlespacing=true]{scrlayer-scrpage}
@@ -2853,30 +3047,38 @@
 \pagestyle{scrheadings}
 \__synaptic_layout_headsepline:
 
+% Notes cards.  All five share one surface and one rail geometry; only the rail
+% colour changes, so a page carrying a key idea, a question, and a summary still
+% reads as a single system.  The summary is the one card that also closes with a
+% rule, because it terminates a section of notes rather than annotating it.
 \tcbset{
   synaptic/note-base/.style={
-    synaptic/card-base,breakable,
-    colback=syn-surface,coltext=syn-text-dark,
-    fonttitle=\bfseries\sffamily,
-    left=9pt,right=8pt,top=7pt,bottom=7pt,
-    before~skip=8pt,after~skip=8pt
+    synaptic/card-railed,
+    breakable,
+    colback     = syn-surface,
+    coltext     = syn-text-dark,
+    fonttitle   = \bfseries\sffamily,
+    before~skip = \c__synaptic_card_gap_dim,
+    after~skip  = \c__synaptic_card_gap_dim
   },
   synaptic/key-idea/.style={
-    synaptic/note-base,coltitle=syn-primary,
-    borderline~west={2pt}{0pt}{syn-primary}
+    synaptic/note-base,
+    coltitle = syn-primary
   },
   synaptic/question/.style={
-    synaptic/note-base,colback=syn-secondary!3!syn-bg,coltitle=syn-secondary,
-    borderline~west={2pt}{0pt}{syn-secondary}
+    synaptic/note-base,
+    coltitle = syn-secondary,
+    borderline~west = {\g__synaptic_rail_dim}{0pt}{syn-secondary}
   },
   synaptic/todo/.style={
-    synaptic/note-base,colback=syn-warning!4!syn-bg,coltitle=syn-warning,
-    borderline~west={2pt}{0pt}{syn-warning}
+    synaptic/note-base,
+    coltitle = syn-warning,
+    borderline~west = {\g__synaptic_rail_dim}{0pt}{syn-warning}
   },
   synaptic/note-summary/.style={
-    synaptic/note-base,colback=syn-primary!7!syn-bg,coltitle=syn-primary,
-    borderline~west={3pt}{0pt}{syn-primary},
-    borderline~south={0.55pt}{0pt}{syn-border}
+    synaptic/note-base,
+    coltitle = syn-primary,
+    borderline~south = {\g__synaptic_rule_hair_dim}{0pt}{syn-border}
   }
 }
 
@@ -2919,7 +3121,7 @@
 %    \begin{macrocode}
 %<*beamer>
 \NeedsTeXFormat{LaTeX2e}[2023/11/01]
-\ProvidesExplPackage{synaptic-beamer}{2026-09-04}{5.3.0}
+\ProvidesExplPackage{synaptic-beamer}{2026-09-14}{5.4.0}
   {Synaptic~Beamer~Mode}
 
 % ---------------------------------------------------------------------------
@@ -2949,7 +3151,10 @@
 
 \usefonttheme{professionalfonts}
 \setbeamerfont{normal~text}{family=\sffamily,size=\normalsize}
-\setbeamerfont{title}{family=\sffamily,series=\bfseries,size=\huge}
+% The title is the loudest element on the title frame, so `\LARGE' is enough to
+% establish it: `\huge' made a long course title wrap across three lines and
+% pushed the metadata off the slide in a 16:9 frame.
+\setbeamerfont{title}{family=\sffamily,series=\bfseries,size=\LARGE}
 \setbeamerfont{subtitle}{family=\sffamily,series=\mdseries,size=\large}
 \setbeamerfont{frametitle}{family=\sffamily,series=\bfseries,size=\Large}
 \setbeamerfont{framesubtitle}{family=\sffamily,series=\mdseries,size=\small}
@@ -2966,6 +3171,12 @@
 % ---------------------------------------------------------------------------
 % Semantic Beamer colours.  Values remain references to Synaptic colour names,
 % so runtime theme and background changes continue to update subsequent frames.
+%
+% All block bodies sit on the same surface token.  The alert and example bodies
+% previously mixed a further 5% of their semantic hue into the page colour,
+% which produced three near-duplicate off-whites on one slide and read as an
+% accident rather than as a system; the semantic signal is carried by the rail
+% and the title colour instead.
 % ---------------------------------------------------------------------------
 \setbeamercolor{normal~text}{fg=syn-text-dark,bg=syn-bg}
 \setbeamercolor{background~canvas}{bg=syn-bg}
@@ -2981,9 +3192,9 @@
 \setbeamercolor{block~title}{fg=syn-on-primary,bg=syn-primary}
 \setbeamercolor{block~body}{fg=syn-text-dark,bg=syn-surface}
 \setbeamercolor{block~title~alerted}{fg=syn-on-danger,bg=syn-danger}
-\setbeamercolor{block~body~alerted}{fg=syn-text-dark,bg=syn-danger!5!syn-bg}
-\setbeamercolor{block~title~example}{fg=white,bg=syn-accent}
-\setbeamercolor{block~body~example}{fg=syn-text-dark,bg=syn-accent!5!syn-bg}
+\setbeamercolor{block~body~alerted}{fg=syn-text-dark,bg=syn-surface}
+\setbeamercolor{block~title~example}{fg=syn-on-primary,bg=syn-accent}
+\setbeamercolor{block~body~example}{fg=syn-text-dark,bg=syn-surface}
 \setbeamercolor{caption~name}{fg=syn-secondary}
 \setbeamercolor{synaptic~footer}{fg=syn-muted-text,bg=syn-bg}
 \setbeamercolor{synaptic~title~meta}{fg=syn-text-dark,bg=syn-surface-strong}
@@ -3029,7 +3240,8 @@
   {
     \par\leavevmode
     \leftskip=2.55em
-    \llap{\hbox~to~2.05em{\color{syn-rule}\rule[0.55ex]{1.05em}{0.45pt}\hfil}}
+    \llap{\hbox~to~2.05em{\color{syn-rule}%
+      \rule[0.55ex]{2.5em}{\g__synaptic_rule_hair_dim}\hfil}}
     {\usebeamerfont{subsection~in~toc}\usebeamercolor[fg]{subsection~in~toc}%
       \inserttocsubsection\par}
     \vskip0.28ex
@@ -3051,30 +3263,24 @@
 % ---------------------------------------------------------------------------
 \tcbset{
   synaptic/native-block/.style={
-    synaptic/card-base,
-    colback     = syn-surface,
+    synaptic/card-railed,
     coltext     = syn-text-dark,
     coltitle    = syn-primary,
-    borderline~west = {2.4pt}{0pt}{syn-primary},
-    attach~title~to~upper = {\par\vspace{0.38ex}},
-    left        = 9pt,
-    right       = 9pt,
-    top         = 5.5pt,
-    bottom      = 6pt,
+    attach~title~to~upper = {\par\vspace{0.34ex}},
     before~skip = 0.35ex,
     after~skip  = 0.35ex
   },
   synaptic/native-block-alerted/.style={
     synaptic/native-block,
     coltitle       = syn-danger,
-    colback        = syn-danger!5!syn-bg,
-    borderline~west = {2.4pt}{0pt}{syn-danger}
+    colback        = syn-surface,
+    borderline~west = {\g__synaptic_rail_dim}{0pt}{syn-danger}
   },
   synaptic/native-block-example/.style={
     synaptic/native-block,
     coltitle       = syn-accent,
-    colback        = syn-accent!5!syn-bg,
-    borderline~west = {2.4pt}{0pt}{syn-accent}
+    colback        = syn-surface,
+    borderline~west = {\g__synaptic_rail_dim}{0pt}{syn-accent}
   }
 }
 \defbeamertemplate*{block~begin}{synaptic}
@@ -3185,9 +3391,9 @@
 \cs_new_protected:Npn \__synaptic_beamer_signal_rail:
   {
     \hbox~to~\textwidth{
-      \textcolor{syn-primary}{\rule[0.56ex]{2.45em}{0.9pt}}
-      \hspace{0.44em}\__synaptic_layout_node:\hspace{0.44em}
-      {\color{syn-rule}\leaders\hbox{\rule[0.56ex]{1pt}{0.38pt}}\hfill}
+      \textcolor{syn-primary}{\rule[0.56ex]{2.6em}{\c__synaptic_rule_lead_dim}}
+      \textcolor{syn-rule}
+        {\leaders\hbox{\rule[0.56ex]{1pt}{\g__synaptic_rule_hair_dim}}\hfill}
     }
   }
 
@@ -3242,9 +3448,11 @@
       {
         \hskip\g__synaptic_beamer_margin_dim
         \rlap{\textcolor{syn-rule}{%
-          \rule{\dim_use:N \l__synaptic_beamer_inner_width_dim}{0.35pt}}}
+          \rule{\dim_use:N \l__synaptic_beamer_inner_width_dim}%
+            {\g__synaptic_rule_hair_dim}}}
         \textcolor{syn-primary}{%
-          \rule{\dim_use:N \l__synaptic_beamer_progress_dim}{0.75pt}}
+          \rule{\dim_use:N \l__synaptic_beamer_progress_dim}%
+            {\c__synaptic_rule_lead_dim}}
         \hfil
         \hskip\g__synaptic_beamer_margin_dim
       }
@@ -3280,11 +3488,11 @@
 % Title frame
 % ---------------------------------------------------------------------------
 \tcbset{
+  % The title metadata band is a plain card, not a semantic claim, so it keeps
+  % the quietest surface and is closed by the same hairline as every other
+  % plain card; the card padding tokens supply its geometry.
   synaptic/beamer-title-meta/.style={
     synaptic/card-base,
-    colback=syn-surface-strong,
-    borderline~west={2.2pt}{0pt}{syn-primary},
-    left=8pt,right=8pt,top=5.5pt,bottom=5.5pt,
     before~skip=0pt,after~skip=0pt
   }
 }
@@ -3300,6 +3508,12 @@
 
 \cs_new_protected:Npn \__synaptic_beamer_title_kicker:
   {
+    % Typeset the kicker in a fixed-width box so its trailing motif spans the
+    % full measure.  A frame's body is a vbox whose width is set by its widest
+    % item, so a bare kicker paragraph would take the natural width of the
+    % course line and collapse the rule under it to roughly a quarter of the
+    % slide.
+    \hbox~to~\linewidth\bgroup
     \noindent
     {\usebeamerfont{page~number~in~head/foot}\bfseries\color{syn-primary}
       \tl_if_empty:NTF \g__synaptic_course_code_tl
@@ -3327,6 +3541,7 @@
           \g__synaptic_semester_tl
         }}
     \par
+    \egroup
   }
 
 \cs_new_protected:Npn \__synaptic_beamer_title_meta:
@@ -3503,24 +3718,29 @@
 % Slide-safe teaching cards shared with the lecture vocabulary
 % ---------------------------------------------------------------------------
 \tcbset{
+  % Slides need tighter cards than print: a projection frame holds roughly a
+  % third of a page's content, so the print padding and gap are overridden once
+  % here instead of being restated by every Beamer card.
   synaptic/theorem-box/.append~style={
-    left=8pt,right=8pt,top=6pt,bottom=6pt,
+    top=5pt,bottom=5pt,
     before~skip=5pt,after~skip=5pt
   },
   synaptic/beamer-card/.style={
-    synaptic/card-base,
-    colback=syn-surface-strong,coltext=syn-text-dark,
-    borderline~west={2.6pt}{0pt}{syn-primary},
-    fonttitle=\bfseries\sffamily,coltitle=syn-primary,
-    attach~title~to~upper={\quad},
-    left=8pt,right=8pt,top=5.5pt,bottom=5.5pt,
-    before~skip=5pt,after~skip=5pt
+    synaptic/card-railed,
+    coltext     = syn-text-dark,
+    coltitle    = syn-primary,
+    fonttitle   = \bfseries\sffamily,
+    attach~title~to~upper = {\quad},
+    top         = 5pt,
+    bottom      = 5pt,
+    before~skip = 5pt,
+    after~skip  = 5pt
   },
   synaptic/beamer-summary/.style={
     synaptic/beamer-card,
-    colback=syn-primary!7!syn-bg,
-    borderline~west={2.6pt}{0pt}{syn-accent},
-    coltitle=syn-primary
+    colback = syn-surface,
+    borderline~west = {\g__synaptic_rail_dim}{0pt}{syn-accent},
+    coltitle = syn-primary
   }
 }
 
@@ -3642,7 +3862,7 @@
 %    \begin{macrocode}
 %<*package>
 \NeedsTeXFormat{LaTeX2e}[2023/11/01]
-\ProvidesExplPackage{synaptic}{2026-09-04}{5.3.0}
+\ProvidesExplPackage{synaptic}{2026-09-14}{5.4.0}
   {Modern~Academic~Typesetting~Framework}
 
 % Forward all user options to synaptic-base

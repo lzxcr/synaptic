@@ -131,6 +131,9 @@ directly into the same structure.
   \texttt{density} & balanced & compact, balanced, or airy \\
   \texttt{measure} & auto & narrow, standard, wide, or mode default \\
   \texttt{theorem-style} & boxed & boxed or plain \\
+  \texttt{card-radius} & 2pt & card corner radius, clamped to 0pt--6pt \\
+  \texttt{rail-width} & 2.2pt & semantic west-rail width, clamped to rule-weight--3pt \\
+  \texttt{rule-weight} & 0.4pt & hairline weight for card borders and rules \\
   \texttt{binding-offset} & 0pt & additional book binding correction \\
   \bottomrule
 \end{tabularx}}
@@ -256,22 +259,26 @@ symmetry.
 full title page and \texttt{inline} forces the first-page composition.
 Beamer accepts \texttt{auto}, \texttt{page}, and \texttt{compact}; the last
 reduces the title scale for metadata-heavy decks.
-All title renderers reuse an asymmetric “synaptic rail”: a short primary rule,
-an accent node, and a quiet continuation line. Book title and verso pages use
-the motif at architectural edges; lecture and notes place it beside compact
-metadata panels, while journal mode keeps the treatment editorial and inline.
+All title renderers reuse a single “synaptic rail”: a semantically coloured
+lead rule that hands over to a quiet continuation rule of the same optical
+weight, spanning the full measure. There is no detached ornament between the
+two segments — an earlier accent square sat visibly below the baseline of the rule
+and read as a stray dot at this scale. Book title and verso pages use the motif
+at architectural edges; lecture and notes place it beside compact metadata
+panels, while journal mode keeps the treatment editorial and inline.
 
 \subsection{Navigation}
 
 Every paged mode draws a hairline beneath its running heads. The hairline uses a
 separate, deliberately lighter decorative token so navigation stays quiet.
-Running-head labels and outer folios repeat the small node marker; book mode
-additionally gives forced duplex blank pages a quiet footer anchor.
-Beamer extends the motif beneath each frame title: a short primary signal and
-accent node lead into a quiet hairline across the usable measure. Its footer
-places a clamped active progress segment over a faint track inside the text
-margins, so the first compilation is safe before the final frame count is
-known.
+Running-head labels and outer folios carry a small accent node that terminates a
+short rule; at this scale the node reads as a node and sits optically centred on
+the rule. Book mode additionally gives forced duplex blank pages a quiet footer
+anchor.
+Beamer extends the motif beneath each frame title: a short primary signal leads
+into a quiet hairline across the usable measure. Its footer places a clamped
+active progress segment over a faint track inside the text margins, so the first
+compilation is safe before the final frame count is known.
 
 \subsection{Headings, contents, and captions}
 
@@ -286,10 +293,14 @@ theme token to keep them consistent with the rest of the design.
 
 \subsection{Cards and rules}
 
-Theorem, title-metadata, teaching, notes, and Beamer cards share one base visual
-primitive: a very small corner radius, a semantic west rail where needed, a
-faint background and north hairline, modest internal padding, and readable
-title colouring.
+Theorem, title-metadata, teaching, notes, and Beamer cards share two base visual
+primitives declared once in the layout module. \texttt{card-base} is a plain
+surface closed by a single hairline; \texttt{card-railed} is the semantic variant
+and replaces that hairline with an accent west rail, so a card carries exactly
+one edge that means something. Both take their corner radius, stroke weights,
+padding, and inter-card gap from the design-token layer, and the
+\texttt{card-radius}, \texttt{rail-width}, and \texttt{rule-weight} load-time
+options write back to those tokens.
 Rules and hairlines derive from the theme's primary colour at low tint, so
 decoration never competes with text.
 
@@ -400,7 +411,7 @@ derive from the active theme:
   \texttt{syn-accent} & accent colour & optional emphasis \\
   \texttt{syn-text-dark} & body ink & readable text \\
   \texttt{syn-muted-text} & readable muted & auxiliary labels \\
-  \texttt{syn-surface} & middle surface & default cards and panels \\
+  \texttt{syn-surface} & middle surface & semantic cards and panels \\
   \texttt{syn-border} & card border & box frames \\
   \texttt{syn-rule} & decorative hairline & separators \\
   \texttt{syn-bg} & page background & follows the \texttt{background} key \\
@@ -411,8 +422,12 @@ derive from the active theme:
 \end{tabularx}}
 
 Adjacent \texttt{syn-surface-soft} and \texttt{syn-surface-strong} tokens
-complete the surface ladder. \texttt{syn-on-primary} and
-\texttt{syn-on-danger} provide inverse ink for solid semantic fills.
+complete the surface ladder. Plain cards --- title metadata and the lecture
+goals band --- sit on \texttt{syn-surface-soft}, while every semantic card
+carries its meaning in the rail and stays on \texttt{syn-surface}, so a page of
+mixed cards reads as one system rather than as several competing tints.
+\texttt{syn-on-primary} and \texttt{syn-on-danger} provide inverse ink for solid
+semantic fills.
 
 Lecture and Beamer modes include two teaching cards:
 \begin{itemize}

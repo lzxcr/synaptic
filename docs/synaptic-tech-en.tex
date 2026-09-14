@@ -66,7 +66,7 @@ the modules that consume them.
   \texttt{synaptic-lang-*.def} & data & bilingual label constants \\
   \texttt{synaptic-color.sty} & core & theme registry, semantic tokens, delivery \\
   \texttt{synaptic-fonts.sty} & core & fixed Latin and CJK font stack \\
-  \texttt{synaptic-layout.sty} & core & geometry, typography, headings, numbering \\
+  \texttt{synaptic-layout.sty} & core & design tokens, shared card primitive, geometry, headings \\
   \texttt{synaptic-theorem.sty} & core & theorem styles, environments, proofs \\
   \texttt{synaptic-title.sty} & core & metadata model and five title renderers \\
   \texttt{synaptic-journal.sty} & mode & journal navigation and statements \\
@@ -176,8 +176,11 @@ list, heading, and TOC declarations are never executed in this branch. The
 mode module installs semantic Beamer colours, a variable-height signal-rail
 frame title, aligned numbered agenda entries, single-layer native blocks, list
 markers, a tracked and clamped progress footer, and explicit agenda and
-section-divider frame commands. The theorem module supplies one shared card
-primitive that title metadata and every mode-specific card extend.
+section-divider frame commands. The layout module owns the design-token layer and
+declares the two card primitives --- \texttt{synaptic/card-base} for a plain
+surface and \texttt{synaptic/card-railed} for its semantic variant --- that title
+metadata and every mode-specific card extend. The theorem module supplies the
+statement styles and extends those primitives rather than restating them.
 
 KOMA heading fonts and skips are installed in the
 \texttt{begindocument/before} hook, with all numbered levels sharing the sans
