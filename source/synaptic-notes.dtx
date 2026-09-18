@@ -2,7 +2,7 @@
 %    \begin{macrocode}
 %<*notes>
 \NeedsTeXFormat{LaTeX2e}[2023/11/01]
-\ProvidesExplPackage{synaptic-notes}{2026-09-18}{6.0.0}
+\ProvidesExplPackage{synaptic-notes}{2026-09-19}{6.0.1}
   {Synaptic~Notes~Mode}
 
 \RequirePackage[singlespacing=true]{scrlayer-scrpage}
@@ -15,11 +15,11 @@
     \setkomafont{subsection}
       {\normalfont\normalsize\bfseries\sffamily\color{syn-text-dark}}
     \RedeclareSectionCommand[
-      beforeskip=-2.7ex plus -0.7ex minus -.2ex,
+      beforeskip=2.7ex plus 0.7ex minus .2ex,
       afterskip=1.2ex plus .15ex
     ]{section}
     \RedeclareSectionCommand[
-      beforeskip=-2.0ex plus -0.4ex minus -.1ex,
+      beforeskip=2.0ex plus 0.4ex minus .1ex,
       afterskip=0.8ex plus .1ex
     ]{subsection}
   }

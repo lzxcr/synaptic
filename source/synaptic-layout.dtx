@@ -2,7 +2,7 @@
 %    \begin{macrocode}
 %<*layout>
 \NeedsTeXFormat{LaTeX2e}[2023/11/01]
-\ProvidesExplPackage{synaptic-layout}{2026-09-18}{6.0.0}
+\ProvidesExplPackage{synaptic-layout}{2026-09-19}{6.0.1}
   {Synaptic~Page~Layout}
 
 \RequirePackage{hyperref}
@@ -460,25 +460,55 @@
           \enskip}%
 
         \RedeclareSectionCommand[
-          beforeskip = -3.5ex plus -1ex minus -.2ex,
+          beforeskip = 3.5ex plus 1ex minus .2ex,
           afterskip  = 2.0ex plus .2ex
         ]{section}
         \RedeclareSectionCommand[
-          beforeskip = -2.5ex plus -0.5ex minus -.1ex,
+          beforeskip = 2.5ex plus 0.5ex minus .1ex,
           afterskip  = 1.2ex plus .1ex
         ]{subsection}
         \RedeclareSectionCommand[
-          beforeskip = -2.0ex plus -0.5ex minus -.1ex,
+          beforeskip = 2.0ex plus 0.5ex minus .1ex,
           afterskip  = 1.0ex plus .1ex
         ]{subsubsection}
         \RedeclareSectionCommand[
-          beforeskip = -1.6ex plus -0.4ex minus -.1ex,
+          beforeskip = 1.6ex plus 0.4ex minus .1ex,
           afterskip  = 0.6ex plus .1ex
         ]{paragraph}
         \RedeclareSectionCommand[
-          beforeskip = -1.3ex plus -0.3ex minus -.1ex,
+          beforeskip = 1.3ex plus 0.3ex minus .1ex,
           afterskip  = 0.5ex plus .1ex
         ]{subparagraph}
+
+        % Keep spacing and paragraph indentation independent: with explicit
+        % afterindent, KOMA uses beforeskip literally (including its sign).
+        % All chapter/section skips therefore stay positive in every mode.
+        \__synaptic_if_lang_zh:TF
+          {
+            \RedeclareSectionCommands[afterindent=true]
+              {section,subsection,subsubsection,paragraph,subparagraph}
+            \cs_if_exist:NT \chapter
+              {
+                % Chapter-based classes express their default skip as a
+                % negative glue.  Read and reverse that complete glue so its
+                % natural width, stretch, shrink, and orders are preserved;
+                % book mode replaces it with its own 1.5em value afterwards.
+                \skip_set:Nn \l_tmpa_skip
+                  { \csname scr@chapter@beforeskip\endcsname }
+                \dim_compare:nNnT { \l_tmpa_skip } < { 0pt }
+                  { \skip_set:Nn \l_tmpa_skip { -\l_tmpa_skip } }
+                \RedeclareSectionCommand[
+                  beforeskip = \skip_use:N \l_tmpa_skip,
+                  afterindent = true
+                ]{chapter}
+              }
+          }
+          {
+            \RedeclareSectionCommands[afterindent=false]
+              {section,subsection,subsubsection,paragraph,subparagraph}
+            \cs_if_exist:NT \chapter
+              { \RedeclareSectionCommand[afterindent=false]{chapter} }
+          }
       }
   }
 

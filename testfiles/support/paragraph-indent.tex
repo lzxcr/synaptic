@@ -1,0 +1,95 @@
+% Inspect the paragraph's actual indentation box after heading processing.
+% Looking at \parindent alone would miss KOMA removing the first-line box.
+\directlua{synaptic_indent_results = {}}
+\newcommand{\ProbeParagraphIndent}[1]{%
+  \leavevmode
+  \directlua{
+    local indented = false
+    for current in node.traverse(tex.nest.top.head) do
+      if current.id == node.id('hlist') and current.width == tex.parindent then
+        indented = true
+      end
+    end
+    table.insert(synaptic_indent_results,
+      '#1=' .. (indented and 'indented' or 'flush'))
+  }%
+  Paragraph text.\par
+}
+
+% Explicit afterindent settings make the sign of beforeskip significant as
+% spacing. Compare the complete glue (width, stretch, shrink and their orders)
+% with independent positive expectations, after every begin-document hook.
+\newskip\SynapticActualBeforeSkip
+\newskip\SynapticExpectedBeforeSkip
+\newcommand{\ProbeHeadingBeforeSkip}[2]{%
+  \begingroup
+  \SynapticActualBeforeSkip=\csname scr@#1@beforeskip\endcsname\relax
+  \SynapticExpectedBeforeSkip=\glueexpr #2\relax
+  \edef\SynapticActualGlue{\the\SynapticActualBeforeSkip}%
+  \edef\SynapticExpectedGlue{\the\SynapticExpectedBeforeSkip}%
+  \def\SynapticSkipResult{preserved}%
+  \ifx\SynapticActualGlue\SynapticExpectedGlue\else
+    \def\SynapticSkipResult{changed}%
+  \fi
+  \ifdim\SynapticActualBeforeSkip>0pt\else
+    \def\SynapticSkipResult{nonpositive}%
+  \fi
+  \ifdim\gluestretch\SynapticActualBeforeSkip<0pt
+    \def\SynapticSkipResult{negative-stretch}%
+  \fi
+  \ifdim\glueshrink\SynapticActualBeforeSkip<0pt
+    \def\SynapticSkipResult{negative-shrink}%
+  \fi
+  \directlua{
+    table.insert(synaptic_indent_results,
+      '#1-before-skip=\SynapticSkipResult')
+  }%
+  \endgroup
+}
+\newcommand{\ProbeSectionBeforeSkips}[2]{%
+  \ProbeHeadingBeforeSkip{section}{#1}%
+  \ProbeHeadingBeforeSkip{subsection}{#2}%
+  \ProbeHeadingBeforeSkip{subsubsection}{2.0ex plus 0.5ex minus .1ex}%
+  \ProbeHeadingBeforeSkip{paragraph}{1.6ex plus 0.4ex minus .1ex}%
+  \ProbeHeadingBeforeSkip{subparagraph}{1.3ex plus 0.3ex minus .1ex}%
+}
+\newcommand{\ProbeChapterParagraphs}{%
+  \frontmatter
+  \chapter{Preface}
+  \ProbeParagraphIndent{front-chapter}%
+  \mainmatter
+  \chapter{Chapter}
+  \ProbeParagraphIndent{chapter}%
+  \chapter*{Unnumbered}
+  \ProbeParagraphIndent{chapter-star}%
+}
+\newcommand{\ProbeSectionParagraphs}{%
+  \section{Heading}
+  \ProbeParagraphIndent{section}%
+  \ProbeParagraphIndent{ordinary}%
+  \section*{Unnumbered}
+  \ProbeParagraphIndent{section-star}%
+  \subsection{Heading}
+  \ProbeParagraphIndent{subsection}%
+  \subsection*{Unnumbered}
+  \ProbeParagraphIndent{subsection-star}%
+  \subsubsection{Heading}
+  \ProbeParagraphIndent{subsubsection}%
+  \subsubsection*{Unnumbered}
+  \ProbeParagraphIndent{subsubsection-star}%
+  \paragraph{Heading}
+  \ProbeParagraphIndent{paragraph}%
+  \paragraph*{Unnumbered}
+  \ProbeParagraphIndent{paragraph-star}%
+  \subparagraph{Heading}
+  \ProbeParagraphIndent{subparagraph}%
+  \subparagraph*{Unnumbered}
+  \ProbeParagraphIndent{subparagraph-star}%
+}
+\newcommand{\PrintParagraphIndents}{%
+  \directlua{
+    for _, result in ipairs(synaptic_indent_results) do
+      texio.write_nl('term and log', result)
+    end
+  }%
+}

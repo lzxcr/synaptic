@@ -15,11 +15,11 @@
 \SynapticNewTheorem[remark]{synobservation}{Observation}
 \SynapticHeader{Synaptic User Manual}
 \SynapticSubHeader{Reliable academic typesetting with LuaLaTeX}
-\SynapticPreprint{v6.0.0}
+\SynapticPreprint{v6.0.1}
 \SynapticTitle{The synaptic Package: User Manual}
 \SynapticAuthor{synaptic project}
 \SynapticAffiliation{Open-source LaTeX community}
-\SynapticSubject{User manual for synaptic version 6.0.0}
+\SynapticSubject{User manual for synaptic version 6.0.1}
 \SynapticKeywords{synaptic, LaTeX3, LuaLaTeX, academic typesetting}
 
 \begin{synabstract}
@@ -320,6 +320,12 @@ contents is requested its top-level entries repeat the on-page heading colour
 in bold while deeper entries stay dark, and the number alignment and vertical
 rhythm are tightened. Figure and table caption labels carry the secondary
 theme token to keep them consistent with the rest of the design.
+
+In Chinese print documents, the first paragraph after a chapter, section, or
+lower-level heading uses the same \texttt{2em} indentation as other paragraphs,
+including starred headings and front-matter chapters. English print documents
+keep the first paragraph after these headings flush left; subsequent paragraphs
+use \texttt{1.25em} indentation.
 
 \subsection{Cards and rules}
 

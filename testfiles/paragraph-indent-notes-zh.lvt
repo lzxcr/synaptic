@@ -1,0 +1,15 @@
+\input regression-test.tex
+\documentclass[11pt,oneside]{scrartcl}
+\usepackage[mode=notes,lang=zh,toc=false,cjk-profile=fandol]{synaptic}
+\input{paragraph-indent.tex}
+\begin{document}
+\START
+\OMIT
+\setcounter{secnumdepth}{5}
+\ProbeSectionBeforeSkips{2.7ex plus .7ex minus .2ex}{2.0ex plus .4ex minus .1ex}
+\ProbeSectionParagraphs
+\clearpage
+\TIMO
+\PrintParagraphIndents
+\END
+\end{document}

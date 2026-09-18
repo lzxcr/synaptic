@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [6.0.1] — 2026-09-19
+
+### Fixed
+
+- Preserve the normal paragraph indentation after numbered and starred
+  chapter/section headings in Chinese print modes, including front-matter
+  chapters and lower section levels. Separate KOMA's indentation setting from
+  the heading skips, preserving their natural spacing and stretch/shrink.
+  English and Beamer paragraph conventions are unchanged.
+
 ### Changed
 
 - Consolidated the fourteen implementation modules, documentation driver,

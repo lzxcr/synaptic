@@ -1,0 +1,17 @@
+\input regression-test.tex
+\documentclass[11pt,oneside]{scrbook}
+\usepackage[mode=book,lang=en,toc=false]{synaptic}
+\input{paragraph-indent.tex}
+\begin{document}
+\START
+\OMIT
+\setcounter{secnumdepth}{5}
+\ProbeHeadingBeforeSkip{chapter}{1.5em}
+\ProbeSectionBeforeSkips{3.5ex plus 1ex minus .2ex}{2.5ex plus .5ex minus .1ex}
+\ProbeChapterParagraphs
+\ProbeSectionParagraphs
+\clearpage
+\TIMO
+\PrintParagraphIndents
+\END
+\end{document}

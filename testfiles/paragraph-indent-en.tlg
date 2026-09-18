@@ -1,0 +1,22 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+chapter-before-skip=preserved
+section-before-skip=preserved
+subsection-before-skip=preserved
+subsubsection-before-skip=preserved
+paragraph-before-skip=preserved
+subparagraph-before-skip=preserved
+front-chapter=flush
+chapter=flush
+chapter-star=flush
+section=flush
+ordinary=indented
+section-star=flush
+subsection=flush
+subsection-star=flush
+subsubsection=flush
+subsubsection-star=flush
+paragraph=flush
+paragraph-star=flush
+subparagraph=flush
+subparagraph-star=flush
