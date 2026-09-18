@@ -14,11 +14,11 @@
 
 \SynapticHeader{Synaptic Technical Reference}
 \SynapticSubHeader{Architecture, invariants, and release workflow}
-\SynapticPreprint{v5.3.0}
+\SynapticPreprint{v6.0.0}
 \SynapticTitle{synaptic Technical Reference}
 \SynapticAuthor{synaptic project}
 \SynapticAffiliation{Open-source LaTeX community}
-\SynapticSubject{Technical reference for synaptic version 5.3.0}
+\SynapticSubject{Technical reference for synaptic version 6.0.0}
 \SynapticKeywords{LaTeX3, architecture, l3build, regression testing}
 
 \begin{synabstract}
@@ -32,6 +32,14 @@
 
 \section{Architecture}
 
+Implementation lives in fourteen documented source modules under
+\texttt{modules/}. \texttt{synaptic.dtx} is the documentation driver, and
+\texttt{synaptic.ins} extracts the modules both from the source tree and
+from l3build's flattened staging directory. Edit the modules, not generated packages.
+
+
+\begingroup
+\small
 \begin{verbatim}
 synaptic.sty
   `-- synaptic-base.sty
@@ -48,6 +56,7 @@ synaptic.sty
           |-- synaptic-notes.sty       notes
           `-- synaptic-beamer.sty      beamer
 \end{verbatim}
+\endgroup
 
 The thin shell forwards user options to \texttt{synaptic-base} and provides the
 namespaced acknowledgments command. The base module checks the engine and
@@ -65,7 +74,7 @@ the modules that consume them.
   \texttt{synaptic-base.sty} & core & engine/class checks, keys, dispatch, setup \\
   \texttt{synaptic-lang-*.def} & data & bilingual label constants \\
   \texttt{synaptic-color.sty} & core & theme registry, semantic tokens, delivery \\
-  \texttt{synaptic-fonts.sty} & core & fixed Latin and CJK font stack \\
+  \texttt{synaptic-fonts.sty} & core & font profiles and role resolution \\
   \texttt{synaptic-layout.sty} & core & design tokens, shared card primitive, geometry, headings \\
   \texttt{synaptic-theorem.sty} & core & theorem styles, environments, proofs \\
   \texttt{synaptic-title.sty} & core & metadata model and five title renderers \\
@@ -81,10 +90,10 @@ the modules that consume them.
   \toprule
   \textbf{Mode} & \textbf{Class invariant} & \textbf{Extra modules} \\
   \midrule
-  journal & KOMA article/report & journal \\
+  journal & KOMA-Script & journal \\
   book & chapter-based KOMA class with front matter & book \\
-  lecture & KOMA article/report & lecture \\
-  notes & KOMA article/report & notes \\
+  lecture & KOMA-Script & lecture \\
+  notes & KOMA-Script & notes \\
   beamer & Beamer class & beamer \\
   \bottomrule
 \end{tabularx}}
@@ -92,8 +101,9 @@ the modules that consume them.
 \section{Configuration lifecycle}
 
 The package-level \texttt{synaptic} key family is evaluated before module
-loading. Mode, language, title layout, measure, density, numbering,
-delivery colour mode, theorem style, and binding offset therefore become
+loading. Mode, language, font roles and features, title layout, measure,
+density, numbering, delivery colour mode, theorem style, design dimensions,
+and binding offset therefore become
 structural invariants. The runtime key family
 exposes only the state that can be applied without reloading packages:
 \texttt{theme}, \texttt{background}, \texttt{toc}, and \texttt{toc-layout}.
@@ -112,10 +122,11 @@ The following properties are deliberately asserted by the implementation and
 protected by the regression suite.
 
 \begin{itemize}
-  \item \textbf{Deterministic typography.} A fixed font stack and explicit
+  \item \textbf{Deterministic typography.} Explicit font profiles and
     spacing, measure, and heading sizes prevent machine-dependent redesigns.
-  \item \textbf{No global bad-box suppression.} Emergencystretch and tolerance
-    are tuned; overfull and underfull warnings remain visible for the author.
+  \item \textbf{No package-wide bad-box suppression.} Emergencystretch and
+    tolerance are tuned; overfull and underfull warnings remain visible in
+    user documents.
   \item \textbf{No forced paper size or page-number reset.} Geometry follows
     the class; journal titles do not silently restart numbering.
   \item \textbf{One Unicode conversion.} PDF metadata is passed to hyperref as
@@ -135,12 +146,15 @@ primary, secondary, and accent colours into stable base roles, then derives the
 public display colours, a three-step surface ladder, borders, rules, links,
 readable-muted, decorative-muted, and text tokens. The \texttt{background} key
 (any xcolor expression) becomes the \texttt{syn-bg} base token. Every derived
-role blends against it; a relative-luminance switch flips neutral text and
+role blends against it; xcolor converts the selected colour model to RGB,
+and a weighted-brightness switch flips neutral text and
 lifts brand, accent, and status roles when the canvas is dark. Because the base
 roles are not overwritten, a later background change is reversible. Print and
 mono delivery modes alter the same derivation without changing component code.
 Danger, warning, and success retain stable semantic bases independent of the
 brand palette.
+The brightness threshold is an adaptation heuristic, not a contrast guarantee
+for arbitrary custom colours. Monochrome output requires a neutral background.
 
 \begin{verbatim}
 \SynapticDefineTheme{name}{primary}{secondary}[accent]
@@ -149,23 +163,43 @@ brand palette.
 
 The colour arguments are xcolor expressions. Theme identifiers are validated
 lowercase slugs, definitions are immutable, and activation is explicit.
+Theme registration and its base colours persist beyond the group where
+\DocCmd{SynapticDefineTheme} is called.
 
 \subsection{Font selection}
 
-Font discovery only validates the documented fixed stack. Latin text and
-mathematics use Libertinus Serif, Sans, Mono, and Math; the bold mathematics
-version is a deterministic synthetic weight of the same Libertinus Math face.
-For \texttt{lang=zh},
-ctex is loaded without a preset font scheme; Source Han Serif/Sans CN provide
-Chinese text and LXGW WenKai provides Chinese emphasis. Missing fonts are
-package errors rather than fallback triggers.
+Font configuration has three layers: a named profile, per-role font overrides,
+and per-role fontspec features. The default \texttt{font-profile=pagella}
+uses TeX Gyre Pagella text and mathematics with Heros sans and Cursor mono.
+The other profiles are \texttt{termes} and \texttt{latin-modern}; all use
+explicit TeX-distributed files, so font discovery never selects a different design.
+The \texttt{font-main}, \texttt{font-sans}, \texttt{font-mono}, and
+\texttt{font-math} keys override individual roles. Corresponding
+\texttt{font-...-features} keys add fontspec features at load time.
+
+Chinese uses \texttt{cjk-profile=source-han} by default;
+\texttt{cjk-profile=fandol} provides a TeX-distributed alternative.
+Chinese emphasis uses upright weight changes within the selected family;
+\texttt{cjk-emphasis=font} enables a separate emphasis family.
+No Chinese slant is synthesized. A missing selected font is a configuration error.
+
+The complete default mathematics font includes \DocCmd{Subset} and
+\DocCmd{Supset}, without per-symbol substitutions. An explicit
+\texttt{font-math-bold} selects a true bold mathematics face; otherwise the
+chosen regular mathematics face supplies one deterministic synthetic bold
+version. The normal version is restored outside the bold group.
+Normal and bold math versions are registered before the text-based math
+alphabets. This keeps \DocCmd{mathrm}, \DocCmd{mathit}, \DocCmd{mathbf},
+\DocCmd{mathsf}, and \DocCmd{mathtt} tied to the real text faces in both
+versions. Math role features cannot override \texttt{range} or \texttt{version}.
+See \texttt{docs/font-system.md} for all roles and feature precedence.
 
 \subsection{Layout and document structure}
 
 Geometry combines mode defaults with explicit measure and density profiles.
 Journal and lecture favour moderate line lengths; notes supports compact
 single/two-column composition; book uses mirrored inner/outer margins, binding
-correction, outer running heads, and empty duplex blanks. Widow and club penalties,
+correction, outer running heads, and quiet duplex blanks. Widow and club penalties,
 vertical rhythm, list spacing, line spacing, and paragraph indentation are
 explicit rather than hidden behind global bad-box suppression.
 
@@ -181,6 +215,12 @@ declares the two card primitives --- \texttt{synaptic/card-base} for a plain
 surface and \texttt{synaptic/card-railed} for its semantic variant --- that title
 metadata and every mode-specific card extend. The theorem module supplies the
 statement styles and extends those primitives rather than restating them.
+Beamer card state is local to each statement environment, so nested native
+and Synaptic statements restore the correct closing branch.
+Design dimensions are normalised once: \texttt{rule-weight} is clamped to
+0pt--3pt, \texttt{rail-width} to the effective rule weight through 3pt, and
+\texttt{card-radius} to 0pt--6pt. Running-head separators use the same effective
+rule weight; presentation cards share their own 5pt spacing token.
 
 KOMA heading fonts and skips are installed in the
 \texttt{begindocument/before} hook, with all numbered levels sharing the sans
@@ -222,21 +262,31 @@ document start.
 \subsection{Statements}
 
 thmtools defines plain, definition, and remark styles on top of amsthm. The
-built-in statement family (\texttt{syntheorem}, \texttt{synlemma},
+built-in statement family comprises:
+\begin{quote}
+\raggedright
+\texttt{syntheorem}, \texttt{synlemma},
 \texttt{synproposition}, \texttt{syndefinition}, \texttt{syncorollary}, \texttt{synaxiom},
 \texttt{synconjecture}, \texttt{synclaim}, \texttt{synproperty}, \texttt{synexample},
 \texttt{synexercise}, \texttt{syncriterion}, \texttt{synconvention},
 \texttt{synproblem}, \texttt{synsolution}, \texttt{synremark}, \texttt{synnote}, and
-\texttt{synwarning}) uses a mode-aware shared counter: chapter scope for books and
-section scope elsewhere by default. Under \texttt{theorem-style=boxed} the
-numbered statement environments are wrapped with tcolorbox (a theme-tinted
-background with a west accent bar) at \texttt{\string\begin{document}};
-\texttt{synproof} stays unboxed and the standard \texttt{proof} is not
-redefined. \texttt{theorem-style=plain} disables statement wrapping. Examples
+\texttt{synwarning}.
+\end{quote}
+These environments use a mode-aware shared counter: chapter scope for books and
+section scope elsewhere by default. Under \texttt{theorem-style=boxed},
+statements receive tcolorbox wrappers at \verb|\begin{document}|, including
+when \texttt{numbering=none}. Each role selects its own heading ink,
+\texttt{syn-ROLE-surface}, and \texttt{syn-ROLE-border}; the body uses
+\texttt{syn-text-dark}. \texttt{synproof} stays unboxed and the standard
+\texttt{proof} is not redefined. \texttt{theorem-style=plain} disables
+wrapping while preserving semantic heading colours. Examples
 and exercises are plain-style statements; warnings use the remark presentation.
 Because every statement shares the theorem counter, the module rebuilds each
 environment's hyperlink anchor (\texttt{theH<name>}) against the real structural
 parent so links stay unique across sections and chapters.
+\DocCmd{SynapticStatementTitle} stores a local heading override; it changes
+presentation without replacing counters, anchors, or reference metadata.
+See \texttt{docs/color-system.md} for the role map and title scope.
 
 \section{Namespace policy}
 
@@ -262,16 +312,18 @@ the private double underscore. Document-wide state is therefore still private
 
 New public names must follow the same ownership rules. Custom statement
 environment names accepted by \verb|\SynapticNewTheorem| begin with
-\texttt{syn} and contain only lowercase letters and digits; duplicate or
+\texttt{syn} followed by a lowercase letter, then any lowercase letters or
+digits; duplicate or
 unnamespaced names are errors.
 
 \section{Extension points}
 
 \begin{itemize}
-  \item Add labels in a new \texttt{synaptic-lang-*.def} file, then extend the
-    language key and definition-file dispatch.
-  \item Treat a font-stack change as an intentional design and dependency
-    migration; update validation, both manuals, and representative documents.
+  \item Add language labels in a new \texttt{modules/synaptic-lang-*.dtx}
+    source, extend DocStrip extraction, then update the language key and dispatch.
+  \item Register new font profiles as role defaults and reuse the shared
+    resolution, validation, and loading pipeline. Document dependencies and
+    update the relevant font regressions.
   \item Add modes in the base key family, class validation, layout dispatch,
     title/TOC dispatch, and mode-module loader. State and test the required
     class capability.
@@ -283,7 +335,8 @@ unnamespaced names are errors.
 
 \section{Automated verification}
 
-\texttt{synaptic.dtx} is the source of truth. DocStrip uses
+\texttt{modules/*.dtx} are the implementation source of truth;
+\texttt{synaptic.dtx} assembles their documentation. DocStrip uses
 \texttt{synaptic.ins} to generate the installable \texttt{.sty} and
 \texttt{.def} files under \texttt{build/unpacked}. Extracted modules, compiled
 PDFs, and release archives are deliberately untracked, so there is only one
@@ -291,7 +344,7 @@ implementation source to review and update.
 
 The regression suite is organised as follows:
 
-{\setlength{\parindent}{0pt}\noindent\begin{tabularx}{\textwidth}{@{}l Y@{}}
+{\setlength{\parindent}{0pt}\noindent\begin{tabularx}{\textwidth}{@{}Y Y@{}}
   \toprule
   \textbf{Group} & \textbf{Coverage} \\
   \midrule
@@ -300,11 +353,15 @@ The regression suite is organised as follows:
   mode behaviour, navigation, and defaults \\
   \texttt{book-zh}, \texttt{lecture-zh}, \texttt{journal-zh}, \texttt{beamer-zh},
   \texttt{language-zh} & Chinese labels, CJK fonts, and bilingual layering \\
-  \texttt{themes} & cycling all five themes and a custom theme \\
+  \texttt{themes} & cycling all six themes and a custom theme \\
+  \texttt{background*}, \texttt{theme-scope} & colour models, background switching, and persistent theme definitions \\
+  \texttt{fonts-*} & font roles, real weights, mathematical alphabets, declaration order, and configuration errors \\
+  \texttt{semantic-*} & semantic colours, cards, local titles, and Beamer \\
   \texttt{color-mode-print}, \texttt{options} & print and monochrome delivery \\
   \texttt{customization} & runtime setup, custom theorems \\
   \texttt{toc-layouts}, \texttt{title-layouts} & TOC and title compositions \\
   \texttt{layout-profiles} & density, measure, binding offset \\
+  \texttt{layout-tokens} & dimension limits and Chinese lecture labels \\
   \texttt{theorem-boxes}, \texttt{strict-options} & full statement family,
   namespace validation, and strict option errors \\
   \texttt{book-full} & complete title sequence and matter workflow \\
@@ -315,9 +372,15 @@ The regression suite is organised as follows:
 Each group typesets a document with the standard engine and compares the
 normalised log against its committed expectation file. The shared
 \texttt{scripts/verify} entry point runs the suite, builds the documented
-source, four manuals, and all examples, then fails on warnings, overfull boxes,
-missing characters, or TeX errors. CI invokes the same entry point.
+source, four manuals, and five examples, and checks that all ten expected
+PDFs and logs exist and are nonempty. It rejects LaTeX, package, class, and
+PDF backend warnings, overfull boxes, missing characters, and TeX errors.
+CI invokes the same entry point. Source Han CN is required to build the
+Chinese manuals and documented source; font regressions also exercise
+the optional WenKai emphasis profile. Log checks do not replace reviewing
+the rendered pages after visual changes.
 
+\Needspace{12\baselineskip}
 \section{Source and release workflow}
 
 \begin{verbatim}

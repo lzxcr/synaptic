@@ -1,0 +1,8 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+card-count=3
+problem-title=Problem A
+next-title=
+shared-counter=2
+nested-card-count=4
+nested-shared-counter=4

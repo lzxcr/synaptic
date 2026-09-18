@@ -1,0 +1,15 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+hsb-initial=dark
+hsb-initial-normal-ink=ok
+equivalent-rgb-brightness=ok
+rgb-dark=dark
+rgb-dark-normal-ink=ok
+hsb-light=light
+hsb-light-normal-ink=ok
+Hsb-dark=dark
+Hsb-dark-normal-ink=ok
+cmyk-dark=dark
+cmyk-dark-normal-ink=ok
+gray-light=light
+gray-light-normal-ink=ok

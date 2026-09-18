@@ -1,0 +1,106 @@
+% \subsection{synaptic-notes}
+%    \begin{macrocode}
+%<*notes>
+\NeedsTeXFormat{LaTeX2e}[2023/11/01]
+\ProvidesExplPackage{synaptic-notes}{2026-09-18}{6.0.0}
+  {Synaptic~Notes~Mode}
+
+\RequirePackage[singlespacing=true]{scrlayer-scrpage}
+\RequirePackage{balance}
+
+\AddToHook{begindocument/before}
+  {
+    \setkomafont{section}
+      {\normalfont\large\bfseries\sffamily\color{syn-primary}}
+    \setkomafont{subsection}
+      {\normalfont\normalsize\bfseries\sffamily\color{syn-text-dark}}
+    \RedeclareSectionCommand[
+      beforeskip=-2.7ex plus -0.7ex minus -.2ex,
+      afterskip=1.2ex plus .15ex
+    ]{section}
+    \RedeclareSectionCommand[
+      beforeskip=-2.0ex plus -0.4ex minus -.1ex,
+      afterskip=0.8ex plus .1ex
+    ]{subsection}
+  }
+
+\cs_new:Npn \__synaptic_notes_running_title:
+  { \__synaptic_title_running: }
+
+\clearpairofpagestyles
+\ihead{\__synaptic_layout_header_mark:\__synaptic_notes_running_title:}
+\ohead{\headmark}
+\ofoot*{\__synaptic_layout_footer_mark:\enspace\pagemark}
+\automark{section}
+\setkomafont{pageheadfoot}
+  {\normalfont\footnotesize\sffamily\color{syn-muted-text}}
+\pagestyle{scrheadings}
+\__synaptic_layout_headsepline:
+
+% Notes cards.  All four share one surface and one rail geometry; only the rail
+% colour changes, so a page carrying a key idea, a question, and a summary still
+% reads as a single system.  The summary is the one card that also closes with a
+% rule, because it terminates a section of notes rather than annotating it.
+\tcbset{
+  synaptic/note-base/.style={
+    synaptic/card-railed,
+    breakable,
+    colback     = syn-surface,
+    coltext     = syn-text-dark,
+    fonttitle   = \bfseries\sffamily,
+    attach~title~to~upper = {\par\nobreak\smallskip},
+    before~skip = \c__synaptic_card_gap_dim,
+    after~skip  = \c__synaptic_card_gap_dim
+  },
+  synaptic/key-idea/.style={
+    synaptic/note-base,
+    coltitle = syn-primary
+  },
+  synaptic/question/.style={
+    synaptic/note-base,
+    coltitle = syn-secondary,
+    borderline~west = {\g__synaptic_rail_dim}{0pt}{syn-secondary}
+  },
+  synaptic/todo/.style={
+    synaptic/note-base,
+    coltitle = syn-warning,
+    borderline~west = {\g__synaptic_rail_dim}{0pt}{syn-warning}
+  },
+  synaptic/note-summary/.style={
+    synaptic/note-base,
+    coltitle = syn-primary,
+    borderline~south = {\g__synaptic_rule_hair_dim}{0pt}{syn-border}
+  }
+}
+
+\cs_new:Npn \__synaptic_notes_card_title:nn #1#2
+  { #1\tl_if_blank:nF {#2} {\c__synaptic_colon_tl\enspace#2} }
+
+\NewDocumentEnvironment{synkeyidea}{ O{} }
+  {\begin{tcolorbox}[synaptic/key-idea,
+     title={\__synaptic_notes_card_title:nn
+       {\c__synaptic_label_key_idea_tl}{#1}}]}
+  {\end{tcolorbox}}
+
+\NewDocumentEnvironment{synquestion}{ O{} }
+  {\begin{tcolorbox}[synaptic/question,
+     title={\__synaptic_notes_card_title:nn
+       {\c__synaptic_label_question_tl}{#1}}]}
+  {\end{tcolorbox}}
+
+\NewDocumentEnvironment{syntodo}{ O{} }
+  {\begin{tcolorbox}[synaptic/todo,
+     title={\__synaptic_notes_card_title:nn
+       {\c__synaptic_label_todo_tl}{#1}}]}
+  {\end{tcolorbox}}
+
+\NewDocumentEnvironment{synsummary}{ O{} }
+  {\begin{tcolorbox}[synaptic/note-summary,
+     title={\__synaptic_notes_card_title:nn
+       {\c__synaptic_label_summary_tl}{#1}}]}
+  {\end{tcolorbox}}
+
+\NewDocumentCommand{\SynapticBalanceColumns}{}{\balance}
+
+%</notes>
+%    \end{macrocode}

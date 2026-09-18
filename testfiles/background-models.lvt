@@ -1,0 +1,44 @@
+\input regression-test.tex
+\documentclass[11pt]{scrartcl}
+\usepackage{xcolor}
+\definecolor{model-hsb-dark}{hsb}{0.6,0.5,0.2}
+\definecolor{model-hsb-light}{hsb}{0.6,0.1,0.9}
+\definecolor{model-Hsb-dark}{Hsb}{216,0.5,0.2}
+\definecolor{model-cmyk-dark}{cmyk}{0.2,0.2,0.2,0.4}
+\definecolor{model-rgb-dark}{rgb}{0.1,0.14,0.2}
+\definecolor{model-gray-light}{gray}{0.9}
+\usepackage[background=model-hsb-dark]{synaptic}
+\ExplSyntaxOn
+\cs_new_protected:Npn \CheckBackground #1
+  {
+    \TYPE{#1=\__synaptic_color_bg_dark:TF {dark}{light}}
+    \group_begin:
+      \normalcolor
+      \exp_args:NNc \tl_set_eq:NN \l_tmpa_tl {current@color}
+      \color{syn-text-dark}
+      \exp_args:NNc \tl_if_eq:NNTF \l_tmpa_tl {current@color}
+        {\TYPE{#1-normal-ink=ok}}{\TYPE{#1-normal-ink=failed}}
+    \group_end:
+  }
+\ExplSyntaxOff
+\begin{document}
+\START
+\CheckBackground{hsb-initial}
+\ExplSyntaxOn
+\tl_set:Ne \l_tmpa_tl {\fp_to_decimal:N \l__synaptic_color_bg_lum_fp}
+\SynapticSetup{background=model-rgb-dark}
+\fp_compare:nTF
+  {abs(\l_tmpa_tl-\l__synaptic_color_bg_lum_fp)<0.0001}
+  {\TYPE{equivalent-rgb-brightness=ok}}{\TYPE{equivalent-rgb-brightness=failed}}
+\ExplSyntaxOff
+\CheckBackground{rgb-dark}
+\SynapticSetup{background=model-hsb-light}
+\CheckBackground{hsb-light}
+\SynapticSetup{background=model-Hsb-dark}
+\CheckBackground{Hsb-dark}
+\SynapticSetup{background=model-cmyk-dark}
+\CheckBackground{cmyk-dark}
+\SynapticSetup{background=model-gray-light}
+\CheckBackground{gray-light}
+\END
+\end{document}

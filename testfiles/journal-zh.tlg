@@ -6,33 +6,34 @@ Package hyperref Info: Option `unicode' set `true' on input line ....
 LaTeX Font Info:    Font shape `LTJY3/SourceHanSerifCN(0)/m/n' will be
 (Font)              scaled to size 9.49997pt on input line ....
 Package fontspec Info: 
-(fontspec)             SourceHanSansCN scale = 0.95.
+(fontspec)             Source Han Sans CN scale = 0.95.
 Package fontspec Info: 
-(fontspec)             SourceHanSansCN scale = 0.95.
-LaTeX Font Info:    Font shape `TU/LibertinusSans(0)/m/n' will be
-(Font)              scaled to size 10.40245pt on input line ....
+(fontspec)             Source Han Sans CN scale = 0.95.
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(0)/m/n' will be
+(Font)              scaled to size 9.80061pt on input line ....
 (load cache: extra_sourcehansanscn-bold.luc)
 Package fontspec Info: 
-(fontspec)             SourceHanSansCNBold scale = 0.95.
+(fontspec)             Source Han Sans CN Bold scale = 0.95.
 Package fontspec Info: 
-(fontspec)             LXGWWenKai scale = 0.95.
+(fontspec)             Source Han Sans CN Bold scale = 0.95.
+(load cache: extra_sourcehansanscn-heavy.luc)
 Package fontspec Info: 
-(fontspec)             LXGWWenKaiMedium scale = 0.95.
+(fontspec)             Source Han Sans CN Heavy scale = 0.95.
 Package fontspec Info: 
-(fontspec)             Font family 'SourceHanSansCN(0)' created for font 'SourceHanSansCN' with options [NFSSEncoding=LTJY3,JFM=zh_CN/quanjiao,BoldFont={SourceHanSansCNBold},ItalicFont={LXGWWenKai},BoldItalicFont={LXGWWenKaiMedium},Scale={0.95},LTJFONTUID=2].
+(fontspec)             Font family 'SourceHanSansCN(0)' created for font 'Source Han Sans CN' with options [NFSSEncoding=LTJY3,JFM=zh_CN/quanjiao,Scale={0.95},ItalicFont={* Bold},BoldItalicFont={* Bold},BoldFont={Source Han Sans CN Bold},ItalicFont={Source Han Sans CN Bold},BoldItalicFont={Source Han Sans CN Heavy},LTJFONTUID=2].
 (fontspec)              
 (fontspec)              This font family consists of the following NFSS series/shapes:
 (fontspec)              
-(fontspec)             - 'normal' (m/n) with NFSS spec.: <->s*[0.95]"name:SourceHanSansCN:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
-(fontspec)             - 'bold' (b/n) with NFSS spec.: <->s*[0.95]"name:SourceHanSansCNBold:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
-(fontspec)             - 'italic' (m/it) with NFSS spec.: <->s*[0.95]"name:LXGWWenKai:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
-(fontspec)             - 'bold italic' (b/it) with NFSS spec.: <->s*[0.95]"name:LXGWWenKaiMedium:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
-LaTeX Font Info:    Font shape `TU/LibertinusSans(0)/m/n' will be
-(Font)              scaled to size 9.49997pt on input line ....
+(fontspec)             - 'normal' (m/n) with NFSS spec.: <->s*[0.95]"name:Source Han Sans CN:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
+(fontspec)             - 'bold' (b/n) with NFSS spec.: <->s*[0.95]"name:Source Han Sans CN Bold:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
+(fontspec)             - 'italic' (m/it) with NFSS spec.: <->s*[0.95]"name:Source Han Sans CN Bold:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
+(fontspec)             - 'bold italic' (b/it) with NFSS spec.: <->s*[0.95]"name:Source Han Sans CN Heavy:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(0)/m/n' will be
+(Font)              scaled to size 8.95035pt on input line ....
 LaTeX Font Info:    Font shape `LTJY3/SourceHanSansCN(0)/m/n' will be
 (Font)              scaled to size 9.49997pt on input line ....
-LaTeX Font Info:    Font shape `TU/LibertinusSans(0)/b/n' will be
-(Font)              scaled to size 9.49997pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(0)/b/n' will be
+(Font)              scaled to size 8.68515pt on input line ....
 LaTeX Font Info:    Font shape `LTJY3/SourceHanSansCN(0)/b/n' will be
 (Font)              scaled to size 9.49997pt on input line ....
 LaTeX Font Info:    Font shape `LTJY3/SourceHanSerifCN(0)/m/n' will be
@@ -41,20 +42,20 @@ LaTeX Font Info:    Font shape `LTJY3/SourceHanSerifCN(0)/b/n' will be
 (Font)              scaled to size 16.41594pt on input line ....
 LaTeX Font Info:    Font shape `LTJY3/SourceHanSerifCN(0)/m/n' will be
 (Font)              scaled to size 11.39996pt on input line ....
-LaTeX Font Info:    Font shape `TU/LibertinusSans(0)/m/n' will be
-(Font)              scaled to size 11.39996pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(0)/m/n' will be
+(Font)              scaled to size 10.74042pt on input line ....
 LaTeX Font Info:    Font shape `LTJY3/SourceHanSansCN(0)/m/n' will be
 (Font)              scaled to size 11.39996pt on input line ....
-LaTeX Font Info:    Font shape `TU/LibertinusSans(0)/b/n' will be
-(Font)              scaled to size 11.39996pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(0)/b/n' will be
+(Font)              scaled to size 10.42218pt on input line ....
 LaTeX Font Info:    Font shape `LTJY3/SourceHanSansCN(0)/b/n' will be
 (Font)              scaled to size 11.39996pt on input line ....
 LaTeX Font Info:    Font shape `LTJY3/SourceHanSerifCN(0)/m/n' will be
 (Font)              scaled to size 7.59998pt on input line ....
 LaTeX Font Info:    Font shape `LTJY3/SourceHanSerifCN(0)/m/n' will be
 (Font)              scaled to size 5.69998pt on input line ....
-LaTeX Font Info:    Font shape `TU/LibertinusSans(0)/b/n' will be
-(Font)              scaled to size 7.59998pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(0)/b/n' will be
+(Font)              scaled to size 6.94812pt on input line ....
 LaTeX Font Info:    Font shape `LTJY3/SourceHanSansCN(0)/b/n' will be
 (Font)              scaled to size 7.59998pt on input line ....
 LaTeX Font Info:    Font shape `LTJY3/SourceHanSerifCN(0)/m/n' will be
@@ -64,34 +65,34 @@ LaTeX Font Info:    Font shape `LTJY3/SourceHanSerifCN(0)/m/n' will be
 LaTeX Font Info:    Font shape `LTJY3/SourceHanSerifCN(0)/m/it' will be
 (Font)              scaled to size 9.49997pt on input line ....
 Package fontspec Info: 
-(fontspec)             SourceHanSansCN scale = 0.95.
+(fontspec)             Source Han Sans CN scale = 0.95.
 Package fontspec Info: 
-(fontspec)             Could not resolve font "SourceHanSansCNBold/I" (it probably doesn't exist).
+(fontspec)             Source Han Sans CN scale = 0.95.
+LaTeX Font Info:    Font shape `TU/texgyrecursor-regular.otf(0)/m/n' will be
+(Font)              scaled to size 12.3154pt on input line ....
 Package fontspec Info: 
-(fontspec)             Could not resolve font "SourceHanSansCN/BI" (it probably doesn't exist).
+(fontspec)             Source Han Sans CN Bold scale = 0.95.
 Package fontspec Info: 
-(fontspec)             Could not resolve font "SourceHanSansCN/I" (it probably doesn't exist).
+(fontspec)             Source Han Sans CN Bold scale = 0.95.
 Package fontspec Info: 
-(fontspec)             SourceHanSansCN scale = 0.95.
-LaTeX Font Info:    Font shape `TU/LibertinusMono(0)/m/n' will be
-(Font)              scaled to size 9.49pt on input line ....
+(fontspec)             Source Han Sans CN Heavy scale = 0.95.
 Package fontspec Info: 
-(fontspec)             SourceHanSansCNBold scale = 0.95.
-Package fontspec Info: 
-(fontspec)             Font family 'SourceHanSansCN(1)' created for font 'SourceHanSansCN' with options [NFSSEncoding=LTJY3,JFM=zh_CN/quanjiao,BoldFont={SourceHanSansCNBold},Scale={0.95},LTJFONTUID=3].
+(fontspec)             Font family 'SourceHanSansCN(1)' created for font 'Source Han Sans CN' with options [NFSSEncoding=LTJY3,JFM=zh_CN/quanjiao,Scale={0.95},ItalicFont={* Bold},BoldItalicFont={* Bold},BoldFont={Source Han Sans CN Bold},ItalicFont={Source Han Sans CN Bold},BoldItalicFont={Source Han Sans CN Heavy},LTJFONTUID=3].
 (fontspec)              
 (fontspec)              This font family consists of the following NFSS series/shapes:
 (fontspec)              
-(fontspec)             - 'normal' (m/n) with NFSS spec.: <->s*[0.95]"name:SourceHanSansCN:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
-(fontspec)             - 'bold' (b/n) with NFSS spec.: <->s*[0.95]"name:SourceHanSansCNBold:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
-LaTeX Font Info:    Font shape `TU/LibertinusMono(0)/m/n' will be
-(Font)              scaled to size 8.66669pt on input line ....
+(fontspec)             - 'normal' (m/n) with NFSS spec.: <->s*[0.95]"name:Source Han Sans CN:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
+(fontspec)             - 'bold' (b/n) with NFSS spec.: <->s*[0.95]"name:Source Han Sans CN Bold:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
+(fontspec)             - 'italic' (m/it) with NFSS spec.: <->s*[0.95]"name:Source Han Sans CN Bold:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
+(fontspec)             - 'bold italic' (b/it) with NFSS spec.: <->s*[0.95]"name:Source Han Sans CN Heavy:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
+LaTeX Font Info:    Font shape `TU/texgyrecursor-regular.otf(0)/m/n' will be
+(Font)              scaled to size 11.24695pt on input line ....
 LaTeX Font Info:    Font shape `LTJY3/SourceHanSansCN(1)/m/n' will be
 (Font)              scaled to size 9.49997pt on input line ....
 LaTeX Font Info:    Font shape `LTJY3/SourceHanSansCN(0)/m/n' will be
 (Font)              scaled to size 10.40245pt on input line ....
-LaTeX Font Info:    Font shape `TU/LibertinusSans(0)/b/n' will be
-(Font)              scaled to size 10.40245pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(0)/b/n' will be
+(Font)              scaled to size 9.51022pt on input line ....
 LaTeX Font Info:    Font shape `LTJY3/SourceHanSansCN(0)/b/n' will be
 (Font)              scaled to size 10.40245pt on input line ....
 LaTeX Font Info:    Font shape `LTJY3/SourceHanSerifCN(0)/b/n' will be

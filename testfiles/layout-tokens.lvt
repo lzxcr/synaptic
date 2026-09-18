@@ -1,0 +1,54 @@
+\input regression-test.tex
+\documentclass[aspectratio=169]{beamer}
+\usepackage[mode=beamer,lang=zh,card-radius=-1pt,
+  rail-width=-1pt,rule-weight=-1pt]{synaptic}
+\SynapticLectureNumber{3}
+\newbox\lecturekickerbox
+
+\begin{document}
+\START
+\ExplSyntaxOn
+\cs_new_protected:Npn \__synaptic_test_geometry:n #1
+  {
+    \TYPE{#1-rule=\dim_use:N\g__synaptic_rule_hair_dim}
+    \TYPE{#1-rail=\dim_use:N\g__synaptic_rail_dim}
+    \TYPE{#1-radius=\dim_use:N\g__synaptic_card_radius_dim}
+  }
+\__synaptic_test_geometry:n { negative }
+\group_begin:
+  \dim_set:Nn \g__synaptic_rule_weight_dim {9pt}
+  \dim_set:Nn \g__synaptic_rail_width_dim {9pt}
+  \dim_set:Nn \g__synaptic_card_radius_dim {9pt}
+  \__synaptic_layout_normalise_tokens:
+  \__synaptic_test_geometry:n { oversized }
+\group_end:
+\group_begin:
+  \dim_set:Nn \g__synaptic_rule_weight_dim {1.2pt}
+  \dim_set:Nn \g__synaptic_rail_width_dim {0.2pt}
+  \dim_set:Nn \g__synaptic_card_radius_dim {2pt}
+  \__synaptic_layout_normalise_tokens:
+  \__synaptic_test_geometry:n { rail-floor }
+\group_end:
+\OMIT
+\hbox_set:Nn \lecturekickerbox { \__synaptic_beamer_title_kicker: }
+\TIMO
+\ExplSyntaxOff
+% Inspect the rendered glyph, since an escaped Unicode literal can compile
+% without errors while silently replacing the Chinese lecture suffix.
+\directlua{
+  local found = false
+  local function scan(head)
+    for n in node.traverse(head) do
+      if n.id == node.id("glyph") and n.char == 35762 then
+        found = true
+      elseif n.id == node.id("hlist") or n.id == node.id("vlist") then
+        scan(n.head)
+      end
+    end
+  end
+  scan(tex.box[\number\lecturekickerbox].head)
+  texio.write_nl("term and log", "chinese-lecture-suffix=" ..
+    (found and "ok" or "missing"))
+}
+\END
+\end{document}

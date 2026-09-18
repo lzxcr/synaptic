@@ -1,0 +1,42 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+main=lmroman10-regular.otf
+math=latinmodern-math.otf
+math-bold=latinmodern-math.otf
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `latinmodern-math.otf' (encoding: TU).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+LaTeX Font Info:    Font shape `TU/lmsans10-regular.otf(1)/m/n' will be
+(Font)              scaled to size 10.62935pt on input line ....
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `lmsans10-regular.otf' (encoding: TU).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+LaTeX Font Info:    Font shape `TU/lmsans10-regular.otf(1)/m/n' will be
+(Font)              scaled to size 7.44054pt on input line ....
+LaTeX Font Info:    Font shape `TU/lmsans10-regular.otf(1)/m/n' will be
+(Font)              scaled to size 5.31468pt on input line ....
+LaTeX Font Info:    Font shape `TU/lmmonolt10-regular.otf(1)/m/n' will be
+(Font)              scaled to size 10.95pt on input line ....
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `lmmonolt10-regular.otf' (encoding: TU).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+LaTeX Font Info:    Font shape `TU/lmmonolt10-regular.otf(1)/m/n' will be
+(Font)              scaled to size 7.665pt on input line ....
+LaTeX Font Info:    Font shape `TU/lmmonolt10-regular.otf(1)/m/n' will be
+(Font)              scaled to size 5.475pt on input line ....
+LaTeX Font Info:    Font shape `TU/lmsans10-regular.otf(1)/b/n' will be
+(Font)              scaled to size 10.30438pt on input line ....
+LaTeX Font Info:    Font shape `TU/lmsans10-regular.otf(1)/b/n' will be
+(Font)              scaled to size 7.21306pt on input line ....
+LaTeX Font Info:    Font shape `TU/lmsans10-regular.otf(1)/b/n' will be
+(Font)              scaled to size 5.15219pt on input line ....
+LaTeX Font Info:    Font shape `TU/lmmonolt10-regular.otf(1)/b/n' will be
+(Font)              scaled to size 10.95pt on input line ....
+LaTeX Font Info:    Font shape `TU/lmmonolt10-regular.otf(1)/b/n' will be
+(Font)              scaled to size 7.665pt on input line ....
+LaTeX Font Info:    Font shape `TU/lmmonolt10-regular.otf(1)/b/n' will be
+(Font)              scaled to size 5.475pt on input line ....
+normal-bold-script-scriptscript-restored=ok

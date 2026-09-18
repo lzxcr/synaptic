@@ -62,8 +62,9 @@
   \end{syntheorem}
 
   \begin{synproof}
-    Continuity gives neighbourhoods on which the oscillation of $f$ is small.
-    Choose a finite subcover and take the minimum of its finitely many radii.
+    Cover $K$ by neighbourhoods on which the oscillation of $f$ is less than
+    $\varepsilon$. A Lebesgue number for this cover supplies a single
+    $\delta>0$ that works at every point.
   \end{synproof}
 
   \[
@@ -80,7 +81,7 @@
     \item Start with the target tolerance $\varepsilon$.
     \item Build one local neighbourhood around every point.
     \item Extract a finite subcover using compactness.
-    \item Convert the finite family into one global $\delta$.
+    \item Use a Lebesgue number to obtain one global $\delta$.
   \end{enumerate}
 
   \begin{alertblock}{Common failure}
@@ -92,7 +93,7 @@
 \begin{frame}{Takeaway}
   \begin{synlecturesummary}
     Continuity supplies local control. Compactness makes that control finite.
-    A minimum over finitely many positive scales produces the uniform bound.
+    A Lebesgue number for the resulting cover produces the uniform bound.
   \end{synlecturesummary}
 
   \vfill

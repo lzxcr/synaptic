@@ -1,0 +1,334 @@
+% \subsection{synaptic-theorem}
+%    \begin{macrocode}
+%<*theorem>
+\NeedsTeXFormat{LaTeX2e}[2023/11/01]
+\ProvidesExplPackage{synaptic-theorem}{2026-09-18}{6.0.0}
+  {Synaptic~Theorem~Environments}
+
+\RequirePackage{amsthm}
+\RequirePackage{thmtools}
+% tcolorbox and its libraries are loaded by synaptic-layout, which also owns the
+% shared card primitive this module builds on.
+\RequirePackage{needspace}
+
+% ---------------------------------------------------------------------------
+% Labels (defined in synaptic-lang-*.def, loaded by synaptic-base)
+% ---------------------------------------------------------------------------
+
+% ---------------------------------------------------------------------------
+% Theorem card styles.  The primitive itself (`synaptic/card-base') is declared
+% once in synaptic-layout; everything here extends it, so the five modes keep
+% one corner radius, one hairline weight, and one padding scale instead of each
+% re-implementing them.  Presentation remains collapsible via
+% theorem-style=plain.
+% ---------------------------------------------------------------------------
+\tcbset{
+  synaptic/theorem-box/.style={
+    synaptic/card-base,
+    breakable,
+    before~skip = \c__synaptic_card_gap_dim,
+    after~skip  = \c__synaptic_card_gap_dim
+  }
+}
+\clist_map_inline:nn
+  { theorem, definition, problem, solution, remark, note, warning }
+  {
+    \tcbset{
+      synaptic/theorem-box-#1/.style={
+        synaptic/theorem-box,
+        colback = syn-#1-surface,
+        colframe = syn-#1-border,
+        borderline~west = {\g__synaptic_rail_dim}{0pt}{syn-#1}
+      }
+    }
+  }
+\tcbset{synaptic/theorem-box-plain/.style={synaptic/theorem-box-theorem}}
+
+% The semantic heading role is local to each statement, including nested
+% statements.  Retaining the three existing amsthm styles preserves Beamer's
+% style integration and the public custom-theorem interface.
+\tl_new:N \l__synaptic_theorem_role_tl
+\tl_set:Nn \l__synaptic_theorem_role_tl { theorem }
+\tl_new:N \l__synaptic_statement_title_tl
+\NewDocumentCommand{\SynapticStatementTitle}{m}
+  { \tl_set:Nn \l__synaptic_statement_title_tl {#1} }
+\cs_new_protected:Npn \__synaptic_theorem_head:n #1
+  {
+    \tl_if_empty:NTF \l__synaptic_statement_title_tl
+      {#1} {\tl_use:N \l__synaptic_statement_title_tl}
+  }
+\cs_new_protected:Npn \__synaptic_theorem_set_role:nn #1#2
+  {
+    \addtotheorempreheadhook[#1]
+      { \tl_set:Nn \l__synaptic_theorem_role_tl {#2} }
+  }
+
+% ---------------------------------------------------------------------------
+% Theorem style (journal/academic default)
+% ---------------------------------------------------------------------------
+\declaretheoremstyle[
+  spaceabove    = 10pt plus 2pt minus 1pt,
+  spacebelow    = 10pt plus 2pt minus 1pt,
+  headfont      = \normalfont\bfseries\color{syn-\l__synaptic_theorem_role_tl},
+  notefont      = \normalfont\upshape\color{syn-muted-text},
+  bodyfont      = \__synaptic_if_lang_zh:TF
+                    {\normalfont\upshape}{\normalfont\itshape},
+  postheadspace = 0.8em plus 0.2em,
+  headformat    = \__synaptic_theorem_head:n {\NAME\thmnumber{~\NUMBER}\NOTE},
+  headpunct     = {.}
+]{syn-theorem-plain}
+
+\declaretheoremstyle[
+  spaceabove    = 10pt plus 2pt minus 1pt,
+  spacebelow    = 10pt plus 2pt minus 1pt,
+  headfont      = \normalfont\bfseries\color{syn-\l__synaptic_theorem_role_tl},
+  notefont      = \normalfont\upshape\color{syn-muted-text},
+  bodyfont      = \normalfont\upshape,
+  postheadspace = 0.8em plus 0.2em,
+  headformat    = \__synaptic_theorem_head:n {\NAME\thmnumber{~\NUMBER}\NOTE},
+  headpunct     = {.}
+]{syn-theorem-definition}
+
+\declaretheoremstyle[
+  spaceabove    = 8pt plus 2pt minus 1pt,
+  spacebelow    = 8pt plus 2pt minus 1pt,
+  headfont      = \normalfont\bfseries\color{syn-\l__synaptic_theorem_role_tl},
+  notefont      = \normalfont\upshape\color{syn-muted-text},
+  bodyfont      = \normalfont\upshape,
+  postheadspace = 0.8em plus 0.2em,
+  headformat    = \__synaptic_theorem_head:n {\NAME\thmnumber{~\NUMBER}\NOTE},
+  headpunct     = {.}
+]{syn-theorem-remark}
+
+% ---------------------------------------------------------------------------
+% Statement environments (always available).  Books use chapter-level
+% numbering by default; shorter modes use sections.  This keeps book labels
+% such as 2.3 rather than the unnecessarily deep 2.1.3.
+% ---------------------------------------------------------------------------
+% The structural counter every statement environment shares.  thmtools'
+% numberwithin registers the parent only for display (\thesyntheorem) and for
+% the c<counter> reset, but not in hyperref's cl@<counter> list, so hyperref
+% leaves \theH<counter> as a bare \arabic{syntheorem}.  That anchor then repeats
+% across sections/chapters and the pdf backend reports duplicate destinations.
+% We record the real parent and rebuild the anchors after the declarations.
+\tl_new:N \g__synaptic_theorem_parent_tl
+
+\clist_const:Nn \c__synaptic_theorem_plain_clist
+  {
+    syntheorem,synlemma,synproposition,syncorollary,synaxiom,
+    synconjecture,synclaim,synproperty,synexample,synexercise
+  }
+\clist_const:Nn \c__synaptic_theorem_definition_clist
+  { syndefinition,syncriterion,synconvention,synproblem,synsolution }
+\clist_const:Nn \c__synaptic_theorem_remark_clist
+  { synremark,synnote,synwarning }
+
+\cs_new_protected:Npn \__synaptic_theorem_repair_anchor:n #1
+  {
+    \tl_if_empty:NF \g__synaptic_theorem_parent_tl
+      {
+        \cs_if_exist:cT { theH#1 }
+          {
+            % Build a live anchor: parent's H-value at use time, plus the
+            % shared theorem counter.  (Do not bake a scratch register — it is
+            % clobbered later, and a caught value would repeat across sections.)
+            \cs_set:cpn { theH#1 }
+              { \use:c { theH \g__synaptic_theorem_parent_tl } . \arabic{syntheorem} }
+          }
+      }
+  }
+
+\cs_new_protected:Npn \__synaptic_theorem_repair_anchors:
+  {
+    \clist_map_inline:Nn \c__synaptic_theorem_plain_clist
+      { \__synaptic_theorem_repair_anchor:n {##1} }
+    \clist_map_inline:Nn \c__synaptic_theorem_definition_clist
+      { \__synaptic_theorem_repair_anchor:n {##1} }
+    \clist_map_inline:Nn \c__synaptic_theorem_remark_clist
+      { \__synaptic_theorem_repair_anchor:n {##1} }
+  }
+
+\cs_new_protected:Npn \__synaptic_theorem_declare_sibling:nn #1#2
+  {
+    \declaretheorem[
+      style=syn-theorem-#2,
+      name=\use:c { c__synaptic_label_\str_range:nnn {#1} {4} {-1}_tl },
+      sibling=syntheorem
+    ]{#1}
+  }
+
+\cs_new_protected:Npn \__synaptic_theorem_declare_siblings:
+  {
+    \clist_map_inline:nn
+      { synlemma,synproposition,syncorollary,synaxiom,synconjecture,
+        synclaim,synproperty,synexample,synexercise }
+      { \__synaptic_theorem_declare_sibling:nn {##1} { plain } }
+    \clist_map_inline:Nn \c__synaptic_theorem_definition_clist
+      { \__synaptic_theorem_declare_sibling:nn {##1} { definition } }
+    \clist_map_inline:Nn \c__synaptic_theorem_remark_clist
+      { \__synaptic_theorem_declare_sibling:nn {##1} { remark } }
+  }
+
+\cs_new_protected:Npn \__synaptic_theorem_declare_within:n #1
+  {
+    \tl_gset:Nn \g__synaptic_theorem_parent_tl {#1}
+    \declaretheorem[
+      style=syn-theorem-plain,
+      name=\c__synaptic_label_theorem_tl,
+      numberwithin=#1
+    ]{syntheorem}
+    \__synaptic_theorem_declare_siblings:
+    % thmtools' numberwithin does not feed the parent to hyperref, so the
+    % shared counter's anchors repeat across structural numbers.  Rebuild the
+    % H-anchor for every theorem environment against the real parent.
+    \__synaptic_theorem_repair_anchors:
+  }
+
+\cs_new_protected:Npn \__synaptic_theorem_declare_continuous:
+  {
+    \tl_gclear:N \g__synaptic_theorem_parent_tl
+    \declaretheorem[
+      style=syn-theorem-plain,
+      name=\c__synaptic_label_theorem_tl
+    ]{syntheorem}
+    \__synaptic_theorem_declare_siblings:
+  }
+
+\cs_new_protected:Npn \__synaptic_theorem_declare_unnumbered_sibling:nn #1#2
+  {
+    \declaretheorem[
+      style=syn-theorem-#2,
+      name=\use:c { c__synaptic_label_\str_range:nnn {#1} {4} {-1}_tl },
+      numbered=no
+    ]{#1}
+  }
+
+\cs_new_protected:Npn \__synaptic_theorem_declare_unnumbered:
+  {
+    \tl_gclear:N \g__synaptic_theorem_parent_tl
+    \declaretheorem[style=syn-theorem-plain,
+      name=\c__synaptic_label_theorem_tl,numbered=no]{syntheorem}
+    \clist_map_inline:nn
+      { synlemma,synproposition,syncorollary,synaxiom,synconjecture,
+        synclaim,synproperty,synexample,synexercise }
+      { \__synaptic_theorem_declare_unnumbered_sibling:nn {##1} { plain } }
+    \clist_map_inline:Nn \c__synaptic_theorem_definition_clist
+      { \__synaptic_theorem_declare_unnumbered_sibling:nn {##1} { definition } }
+    \clist_map_inline:Nn \c__synaptic_theorem_remark_clist
+      { \__synaptic_theorem_declare_unnumbered_sibling:nn {##1} { remark } }
+  }
+
+\str_case:VnF \g__synaptic_numbering_tl
+  {
+    { section }    { \__synaptic_theorem_declare_within:n { section } }
+    { chapter }
+      { \__synaptic_theorem_declare_within:n { chapter } }
+    { continuous } { \__synaptic_theorem_declare_continuous: }
+    { none }       { \__synaptic_theorem_declare_unnumbered: }
+  }
+  {
+    \str_if_eq:VnTF \g__synaptic_mode_tl { book }
+      { \__synaptic_theorem_declare_within:n { chapter } }
+      { \__synaptic_theorem_declare_within:n { section } }
+  }
+
+% ---------------------------------------------------------------------------
+% Boxed presentation and semantic heading roles.  Wrapping is deferred until
+% the environment definitions have been finalised at begin document.
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__synaptic_theorem_box_custom:nn #1#2
+  {
+    \str_if_eq:VnT \g__synaptic_theorem_style_tl { boxed }
+      {
+        \tcolorboxenvironment{#1}{synaptic/theorem-box-#2}
+        \AddToHook{env/#1/before}
+          {\__synaptic_if_beamer:TF{}{\Needspace{5\baselineskip}}}
+      }
+  }
+\cs_new_protected:Npn \__synaptic_theorem_register:nn #1#2
+  {
+    \__synaptic_theorem_set_role:nn {#1}{#2}
+    \__synaptic_theorem_box_custom:nn {#1}{#2}
+  }
+\cs_new_protected:Npn \__synaptic_theorem_apply_boxes:
+  {
+    \clist_map_inline:Nn \c__synaptic_theorem_plain_clist
+      { \__synaptic_theorem_register:nn {##1}{theorem} }
+    \clist_map_inline:nn { syndefinition, syncriterion, synconvention }
+      { \__synaptic_theorem_register:nn {##1}{definition} }
+    \clist_map_inline:nn { problem, solution, remark, note, warning }
+      { \__synaptic_theorem_register:nn {syn##1}{##1} }
+  }
+\AddToHook{begindocument/before}{\__synaptic_theorem_apply_boxes:}
+
+% ---------------------------------------------------------------------------
+% \SynapticNewTheorem
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__synaptic_theorem_declare_custom_valid:nnn #1#2#3
+  {
+    \str_if_eq:VnTF \g__synaptic_numbering_tl { none }
+      { \declaretheorem[style=syn-theorem-#1,name=#3,numbered=no]{#2} }
+      { \declaretheorem[style=syn-theorem-#1,name=#3,sibling=syntheorem]{#2} }
+    \__synaptic_theorem_repair_anchor:n {#2}
+    \str_if_eq:nnTF {#1}{plain}
+      { \__synaptic_theorem_register:nn {#2}{theorem} }
+      { \__synaptic_theorem_register:nn {#2}{#1} }
+  }
+
+\cs_new_protected:Npn \__synaptic_theorem_declare_custom:nnn #1#2#3
+  {
+    \regex_match:nnTF { \A syn [a-z] [a-z0-9]* \Z } {#2}
+      {
+        \bool_lazy_or:nnTF
+          { \cs_if_exist_p:c {#2} }
+          { \cs_if_exist_p:c { c@#2 } }
+          {
+            \PackageError{synaptic-theorem}
+              {Statement~environment~`#2'~already~exists}
+              {Choose~a~new~environment~name~in~the~synaptic~namespace.}
+          }
+          {
+            \str_case:nnF {#1}
+              {
+                { plain }
+                  { \__synaptic_theorem_declare_custom_valid:nnn {#1}{#2}{#3} }
+                { definition }
+                  { \__synaptic_theorem_declare_custom_valid:nnn {#1}{#2}{#3} }
+                { remark }
+                  { \__synaptic_theorem_declare_custom_valid:nnn {#1}{#2}{#3} }
+              }
+              {
+                \PackageError{synaptic-theorem}{Unknown~statement~style~`#1'}
+                  {Use~plain,~definition,~or~remark.}
+              }
+          }
+      }
+      {
+        \PackageError{synaptic-theorem}{Invalid~statement~name~`#2'}
+          {Use~a~lowercase~alphanumeric~environment~name~beginning~with~`syn'.}
+      }
+  }
+
+\NewDocumentCommand{\SynapticNewTheorem}{O{plain} m m}
+  { \__synaptic_theorem_declare_custom:nnn {#1} {#2} {#3} }
+
+% ---------------------------------------------------------------------------
+% Namespaced proof environment; amsthm's global proof remains untouched.
+% ---------------------------------------------------------------------------
+\cs_new:Npn \__synaptic_theorem_qed_symbol:
+  { \textcolor{syn-primary}{\rule[0.05em]{0.5em}{0.5em}} }
+
+\NewDocumentEnvironment{synproof}{ O{\c__synaptic_label_proof_tl} }
+  {
+    \par\addvspace{6pt plus 2pt}
+    \pushQED{\__synaptic_theorem_qed_symbol:}
+    \normalfont
+    \trivlist
+    \item[\hskip\labelsep \normalfont\bfseries\color{syn-primary} #1.]\ignorespaces
+  }
+  {
+    \popQED\endtrivlist
+  }
+
+%</theorem>
+%    \end{macrocode}

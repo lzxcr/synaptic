@@ -1,0 +1,28 @@
+% \subsection{synaptic-package}
+%    \begin{macrocode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}[2023/11/01]
+\ProvidesExplPackage{synaptic}{2026-09-18}{6.0.0}
+  {Modern~Academic~Typesetting~Framework}
+
+% Forward all user options to synaptic-base
+\RequirePackageWithOptions{synaptic-base}
+
+% ---------------------------------------------------------------------------
+% Acknowledgments; the starred form is omitted from the table of contents.
+% ---------------------------------------------------------------------------
+\NewDocumentCommand{\SynapticAcknowledgments}{s O{\c__synaptic_label_acknowledgments_tl}}
+  {
+    \str_if_eq:VnTF \g__synaptic_mode_tl { book }
+      { \chapter*{#2} }
+      { \section*{#2} }
+    \IfBooleanF{#1}
+      {
+        \str_if_eq:VnTF \g__synaptic_mode_tl { book }
+          { \addcontentsline{toc}{chapter}{#2} }
+          { \addcontentsline{toc}{section}{#2} }
+      }
+  }
+
+%</package>
+%    \end{macrocode}

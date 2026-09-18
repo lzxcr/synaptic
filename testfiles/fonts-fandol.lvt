@@ -1,0 +1,17 @@
+\input regression-test.tex
+\documentclass[11pt]{scrartcl}
+\usepackage[lang=zh,cjk-profile=fandol,cjk-emphasis=font]{synaptic}
+\input font-assertions.tex
+\begin{document}
+\START
+\TYPE{main=\SynapticFontFamily{main}}
+\TYPE{math=\SynapticFontFamily{math}}
+\TYPE{math-bold=\SynapticFontFamily{math-bold}}
+\CheckChineseFace{中}{FandolSong-Regular.otf}
+\CheckChineseFace{\emph{中}}{FandolKai-Regular.otf}
+\CheckChineseFace{\sffamily\emph{中}}{FandolKai-Regular.otf}
+\CheckChineseFace{\ttfamily\emph{中}}{FandolKai-Regular.otf}
+\TYPE{portable-cjk-profile=ok}
+\CheckMathStyles{1.5}
+\END
+\end{document}

@@ -29,13 +29,24 @@ mkdir -p "$TEXMFVAR"
 l3build check
 l3build doc
 
-mapfile -d '' logs < <(find build/doc -type f -name '*.log' -print0)
-if (( ${#logs[@]} == 0 )); then
-  echo 'No documentation or example logs were produced.' >&2
-  exit 1
-fi
+logs=()
+for pdf in "${generated_pdfs[@]}"; do
+  log="build/doc/${pdf%.pdf}.log"
+  if [[ ! -s "build/doc/$pdf" || ! -s "$log" ]]; then
+    printf 'Missing documentation or example output: %s\n' "$pdf" >&2
+    exit 1
+  fi
+  logs+=("$log")
+done
 
-if grep -En 'LaTeX Warning|Package .* Warning|Class .* Warning|Overfull|Missing character|^!' "${logs[@]}"; then
+scan_status=0
+grep -En 'LaTeX (Font )?Warning|Package .* Warning|Class .* Warning|Overfull|Missing character|warning[[:space:]]+\(pdf backend\)|^!' "${logs[@]}" || scan_status=$?
+if (( scan_status == 0 )); then
   echo 'Documentation or example compilation emitted diagnostics.' >&2
   exit 1
+elif (( scan_status != 1 )); then
+  echo 'Could not scan documentation or example diagnostics.' >&2
+  exit "$scan_status"
 fi
+
+printf 'Verified regression tests and %s documentation/example PDFs.\n' "${#generated_pdfs[@]}"

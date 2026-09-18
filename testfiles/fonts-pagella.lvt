@@ -1,0 +1,26 @@
+\input regression-test.tex
+\documentclass[11pt]{scrartcl}
+\usepackage[font-profile=pagella]{synaptic}
+\input font-assertions.tex
+\begin{document}
+\START
+\TYPE{main=\SynapticFontFamily{main}}
+\TYPE{math=\SynapticFontFamily{math}}
+\TYPE{math-bold=\SynapticFontFamily{math-bold}}
+\CheckMathStyles{1.5}
+\CheckMathTextFace{\mathrm}{texgyrepagella-regular.otf}
+\CheckMathTextFace{\mathit}{texgyrepagella-italic.otf}
+\CheckMathTextFace{\mathbf}{texgyrepagella-bold.otf}
+\CheckMathTextFace{\mathsf}{texgyreheros-regular.otf}
+\CheckMathTextFace{\mathtt}{texgyrecursor-regular.otf}
+{\boldmath
+\CheckMathTextFace{\mathrm}{texgyrepagella-bold.otf}
+\CheckMathTextFace{\mathit}{texgyrepagella-bolditalic.otf}
+\CheckMathTextFace{\mathbf}{texgyrepagella-bold.otf}
+\CheckMathTextFace{\mathsf}{texgyreheros-bold.otf}
+\CheckMathTextFace{\mathtt}{texgyrecursor-bold.otf}
+}
+\CheckMathTextFace{\mathrm}{texgyrepagella-regular.otf}
+\TYPE{text-math-alphabets-use-real-faces-and-restore=ok}
+\END
+\end{document}

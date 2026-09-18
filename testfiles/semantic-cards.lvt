@@ -1,0 +1,49 @@
+\input regression-test.tex
+\documentclass{scrartcl}
+\usepackage[mode=journal,theme=jade,background=syn-paper,numbering=continuous]{synaptic}
+\SynapticNewTheorem[remark]{synobservation}{Observation}
+\ExplSyntaxOn
+\prop_new:N \g__synaptic_test_roles_prop
+\NewDocumentCommand\RecordStatement{m}
+  {
+    \prop_gput:Nnx \g__synaptic_test_roles_prop {#1}
+      {\l__synaptic_theorem_role_tl/\l__synaptic_statement_title_tl}
+  }
+\ExplSyntaxOff
+\begin{document}
+\START
+\OMIT
+\begingroup
+\SynapticStatementTitle{Problem A}
+\begin{synproblem}[Replaced note]\label{semantic:problem}
+\RecordStatement{problem}A statement with a complete replacement title.
+\end{synproblem}
+\endgroup
+\begin{synsolution}[A method]\RecordStatement{solution}A solution.\end{synsolution}
+\begin{synremark}\RecordStatement{remark}A remark.\end{synremark}
+\begin{synnote}\RecordStatement{note}A note.\end{synnote}
+\begin{synwarning}\RecordStatement{warning}A warning.\end{synwarning}
+\begin{synobservation}\RecordStatement{custom}A custom remark.\end{synobservation}
+\clearpage
+\TIMO
+\ExplSyntaxOn
+\prop_map_inline:Nn \g__synaptic_test_roles_prop {\TYPE{role-#1=#2}}
+\TYPE{title-after-group=\tl_to_str:N\l__synaptic_statement_title_tl}
+\TYPE{shared-counter=\arabic{syntheorem}}
+\TYPE{problem-reference=\getrefnumber{semantic:problem}}
+\extractcolorspecs{syn-solution-surface}\l_tmpa_tl\l_tmpb_tl
+\tl_new:N\l__synaptic_test_surface_tl
+\tl_set_eq:NN\l__synaptic_test_surface_tl\l_tmpb_tl
+\SynapticSetup{theme=forest,background=black}
+\SynapticSetup{theme=jade,background=syn-paper}
+\extractcolorspecs{syn-solution-surface}\l_tmpa_tl\l_tmpb_tl
+\tl_if_eq:NNTF\l_tmpb_tl\l__synaptic_test_surface_tl
+  {\TYPE{surface-roundtrip=ok}}{\TYPE{surface-roundtrip=failed}}
+\group_begin:
+  \color{syn-text-dark}
+  \exp_args:Ncc \cs_if_eq:NNTF {current@color}{default@color}
+    {\TYPE{normal-ink=ok}}{\TYPE{normal-ink=failed}}
+\group_end:
+\ExplSyntaxOff
+\END
+\end{document}

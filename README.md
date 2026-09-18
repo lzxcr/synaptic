@@ -10,12 +10,12 @@
 
 `synaptic` provides mode-aware layouts, Unicode mathematics, bilingual labels,
 semantic colour tokens, and a fully namespaced public API. It requires
-LuaLaTeX and a recent LaTeX format. Print-oriented modes use KOMA-Script;
+LuaLaTeX and LaTeX 2023-11-01 or later. Print-oriented modes use KOMA-Script;
 presentation mode uses the `beamer` class.
 
 ## Quick start
 
-Install the package from the repository root:
+Install the package into your user TeX tree from the repository root:
 
 ```bash
 l3build install
@@ -43,6 +43,8 @@ Then compile a KOMA-Script document with LuaLaTeX:
 ```
 
 Ready-to-compile documents for every mode live in [`examples/`](examples/).
+Compile twice to resolve contents, cross-references, and presentation progress.
+For Chinese text, add `lang=zh`; `cjk-profile=fandol` uses fonts included with TeX.
 
 ## Requirements
 
@@ -51,10 +53,11 @@ Ready-to-compile documents for every mode live in [`examples/`](examples/).
   `scrbook` for `mode=book`; the shorter print modes normally use `scrartcl`
   or `scrreprt`.
 - The `beamer` class for `mode=beamer`; `aspectratio=169` is recommended.
-- The Libertinus Serif, Sans, Mono, and Math system fonts.
+- TeX Gyre and Latin Modern fonts, supplied by standard TeX distributions.
 - A recent TeX distribution containing `expl3`, `fontspec`, `unicode-math`,
   `geometry`, `microtype`, `thmtools`, `tcolorbox`, and PGF.
-- For `lang=zh`: `ctex`, Source Han Serif/Sans CN, and LXGW WenKai.
+- For `lang=zh`: `ctex` and Source Han Serif/Sans CN, or `cjk-profile=fandol`
+  for distribution-supplied Chinese fonts.
 
 The package respects the paper size selected by the class and never forces A4.
 
@@ -63,8 +66,11 @@ The package respects the paper size selected by the class and never forces A4.
 | Key | Default | Values | Runtime? |
 |---|---:|---|:---:|
 | `mode` | `journal` | `journal`, `book`, `lecture`, `notes`, `beamer` | No |
-| `theme` | `ocean` | `ocean`, `graphite`, `forest`, `midnight`, `paper` | Yes |
+| `theme` | `ocean` | `ocean`, `jade`, `graphite`, `forest`, `midnight`, `paper` | Yes |
 | `background` | `white` | Any xcolor expression | Yes |
+| `font-profile` | `pagella` | `pagella`, `termes`, `latin-modern` | No |
+| `cjk-profile` | `source-han` | `source-han`, `fandol` | No |
+| `cjk-emphasis` | `weight` | `weight`, `font` | No |
 | `lang` | `en` | `en`, `zh` | No |
 | `toc` | `false` | Boolean | Yes |
 | `toc-layout` | `top` | `top`, `inline`, `page` | Yes |
@@ -75,8 +81,8 @@ The package respects the paper size selected by the class and never forces A4.
 | `measure` | `auto` | `auto`, `narrow`, `standard`, `wide` | No |
 | `theorem-style` | `boxed` | `boxed`, `plain` | No |
 | `card-radius` | `2pt` | Any dimension, clamped to `0pt`–`6pt` | No |
-| `rail-width` | `2.2pt` | Any dimension, clamped to `rule-weight`–`3pt` | No |
-| `rule-weight` | `0.4pt` | Any dimension | No |
+| `rail-width` | `2.2pt` | Clamped between the effective `rule-weight` and `3pt` | No |
+| `rule-weight` | `0.4pt` | Any dimension, clamped to `0pt`–`3pt` | No |
 | `binding-offset` | `0pt` | Any dimension | No |
 
 Only `theme`, `background`, `toc`, and `toc-layout` change after loading:
@@ -89,9 +95,11 @@ Only `theme`, `background`, `toc`, and `toc-layout` change after loading:
 Corner radius, rail width, hairline weight, card padding, and the title vertical
 rhythm are declared once in `synaptic-layout` and read by name in all five modes,
 so one value reaches every card. Every card derives from one of two styles:
-`synaptic/card-base` (a plain surface closed by a hairline) or
-`synaptic/card-railed` (the same surface with a semantic west rail instead of the
-hairline, so a card carries exactly one edge that means something).
+`synaptic/card-base` (a softly tinted surface with a thin enclosing border) or
+`synaptic/card-railed` (the same surface with a semantic west rail). Problems,
+solutions, and remarks have distinct, coordinated ink, surface, and border
+roles. The `jade` theme and `background=syn-paper` provide a warm, lightly tinted
+reading surface. See [the colour guide](docs/color-system.md).
 
 `background` accepts any xcolor expression and re-derives every semantic
 colour role against the selected page colour. Surfaces, borders, and hairlines
@@ -99,6 +107,9 @@ blend with the background; on dark canvases, neutral ink and the theme's brand,
 accent, and status colours all lift automatically. Switching back to a light
 background restores the registered palette exactly. In Beamer mode the
 per-frame background canvas follows the same setting.
+Apply background changes at page or frame boundaries; use `\clearpage` before
+changing a print document's page colour. `color-mode=mono` produces neutral
+greys with a neutral background; an explicitly coloured canvas retains its hue.
 
 Unknown package options and attempts to mutate load-time settings are errors;
 configuration mistakes are never silently ignored.
@@ -136,23 +147,36 @@ navigation. With `toc=true`, `toc-layout=inline`, `top`, and `page` select an
 agenda on the title frame, a regular agenda frame, or a plain agenda frame.
 The standard `\titlegraphic{...}` command is typeset right-aligned in the
 bottom row of the title frame (next to or instead of the `\SynapticTags`
-line). Numbered agenda entries, signal-rail frame headings, and a tracked
-progress footer preserve a consistent reading edge. Namespaced statement
-environments render as semantic cards: the theorem template typesets only the
-amsthm-style head line inside the surrounding tcolorbox card, so a statement
-is never double-carded. Native blocks and native `theorem`, `definition`, and
-`example` environments use the same light surface and semantic side-rail
-language.
+line). Numbered agenda entries, aligned frame headings, and a progress footer
+keep navigation consistent. Namespaced statements render as single semantic
+cards; native blocks and native `theorem`, `definition`, and `example`
+environments use the same surfaces and side rails.
 
 ### Typography
 
-Synaptic uses one deterministic font stack so a document cannot silently
-change appearance between machines.
+Fonts resolve through a profile, role overrides, and role-specific fontspec
+features. Resolution is deterministic; a missing selected font is an error.
 
-| Script | Roman | Sans | Mono | Math / emphasis |
-|---|---|---|---|---|
-| Latin | Libertinus Serif | Libertinus Sans | Libertinus Mono | Libertinus Math |
-| Simplified Chinese | Source Han Serif CN | Source Han Sans CN | Source Han Sans CN | LXGW WenKai emphasis |
+| Role | Default (`font-profile=pagella`) |
+|---|---|
+| Latin text / mathematics | TeX Gyre Pagella / TeX Gyre Pagella Math |
+| Sans / mono | TeX Gyre Heros / TeX Gyre Cursor |
+| Chinese (`cjk-profile=source-han`) | Source Han Serif / Sans CN |
+| Chinese emphasis | Upright weight from the current family |
+
+`font-profile=termes` and `font-profile=latin-modern` offer complete alternative
+profiles. `font-main`, `font-sans`, `font-mono`, `font-math` and the CJK role
+keys override individual families; matching `font-...-features` keys control
+OpenType features. Explicit overrides take precedence regardless of key order.
+A named `font-math-bold` uses a real bold mathematics face; otherwise one
+synthetic bold version of the chosen math font is registered. The default
+math font includes the double-subset symbols without range patches.
+
+`cjk-profile=fandol` works with TeX-distributed Chinese fonts.
+`cjk-emphasis=font` selects a separate emphasis family; the default weight
+policy has no WenKai dependency and never synthesizes Chinese slant.
+See [the font system guide](docs/font-system.md) for every role and examples.
+
 
 ## Public API
 
@@ -188,9 +212,21 @@ The statement family is `syntheorem`, `synlemma`, `synproposition`,
 `synproof` provides the matching proof presentation without changing the
 standard `proof` environment.
 
-All statements share one counter. Books use chapter scope by default; shorter
+Numbered statements share one counter. Books use chapter scope by default; shorter
 modes use section scope. Hyperlink anchors include the structural parent, so
 the same displayed counter value in different sections never collides.
+`numbering=none` removes statement numbers while retaining the selected card
+style. `numbering=chapter` requires a class with chapters.
+
+A local `\SynapticStatementTitle{...}` replaces the visible heading without
+changing its counter or hyperlink behavior:
+
+```latex
+\begingroup
+\SynapticStatementTitle{Problem 1}
+\begin{synproblem}A statement.\end{synproblem}
+\endgroup
+```
 
 Declare a custom statement with a namespaced environment name:
 
@@ -198,8 +234,10 @@ Declare a custom statement with a namespaced environment name:
 \SynapticNewTheorem[remark]{synobservation}{Observation}
 ```
 
-The style is `plain`, `definition`, or `remark`. Custom names must be lowercase
-alphanumeric identifiers beginning with `syn`; duplicate names are errors.
+Declare custom statements in the preamble. The style is `plain`, `definition`,
+or `remark`; `theorem-style` controls whether they receive a card. Custom names
+must begin with `syn` followed by a lowercase letter; remaining characters
+may be lowercase letters or digits. Duplicate names are errors.
 
 ### Themes
 
@@ -226,7 +264,9 @@ l3build ctan      # build tested TDS and CTAN archives
 l3build install   # install into the selected texmf tree
 ```
 
-[`synaptic.dtx`](synaptic.dtx) is the only implementation source. Extracted
+[`modules/`](modules/) contains the fourteen implementation sources;
+[`synaptic.dtx`](synaptic.dtx) is the documentation driver. Edit the matching
+module and run `l3build check` / `l3build install`. Extracted
 `.sty`/`.def` modules, compiled manuals, and archives are generated artifacts
 and are deliberately not tracked. This removes sync drift between source,
 checkout convenience copies, and release output.
@@ -244,7 +284,9 @@ TEXINPUTS="$PWD/build/unpacked//:" lualatex document.tex
 - [中文用户手册源码](docs/synaptic-user-zh.tex)
 - [English technical reference source](docs/synaptic-tech-en.tex)
 - [中文技术参考源码](docs/synaptic-tech-zh.tex)
-- [`synaptic.dtx`](synaptic.dtx) for the documented implementation
+- [Font roles, profiles, and migration](docs/font-system.md)
+- [Colour roles, backgrounds, and statement titles](docs/color-system.md)
+- [`modules/`](modules/) for implementation, [`synaptic.dtx`](synaptic.dtx) for its documentation driver
 
 Run `l3build doc`; all PDFs are written under `build/doc/` and included in
 release archives.

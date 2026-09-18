@@ -1,0 +1,13 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+role-problem=problem/Problem A
+role-solution=solution/
+role-remark=remark/
+role-note=note/
+role-warning=warning/
+role-custom=remark/
+title-after-group=
+shared-counter=6
+problem-reference=1
+surface-roundtrip=ok
+normal-ink=ok

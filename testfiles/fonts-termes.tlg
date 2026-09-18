@@ -1,0 +1,42 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+main=texgyretermes-regular.otf
+math=texgyretermes-math.otf
+math-bold=texgyretermes-math.otf
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `texgyretermes-math.otf' (encoding: TU).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(1)/m/n' will be
+(Font)              scaled to size 9.40363pt on input line ....
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `texgyreheros-regular.otf' (encoding: TU).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(1)/m/n' will be
+(Font)              scaled to size 6.95868pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(1)/m/n' will be
+(Font)              scaled to size 5.172pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyrecursor-regular.otf(1)/m/n' will be
+(Font)              scaled to size 11.81648pt on input line ....
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `texgyrecursor-regular.otf' (encoding: TU).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+LaTeX Font Info:    Font shape `TU/texgyrecursor-regular.otf(1)/m/n' will be
+(Font)              scaled to size 8.7442pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyrecursor-regular.otf(1)/m/n' will be
+(Font)              scaled to size 6.49907pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(1)/b/n' will be
+(Font)              scaled to size 9.12494pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(1)/b/n' will be
+(Font)              scaled to size 6.75244pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(1)/b/n' will be
+(Font)              scaled to size 5.01872pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyrecursor-regular.otf(1)/b/n' will be
+(Font)              scaled to size 11.2758pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyrecursor-regular.otf(1)/b/n' will be
+(Font)              scaled to size 8.34409pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyrecursor-regular.otf(1)/b/n' will be
+(Font)              scaled to size 6.20169pt on input line ....
+normal-bold-script-scriptscript-restored=ok

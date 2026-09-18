@@ -1,0 +1,14 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+main=texgyrepagella-regular.otf
+math=texgyrepagella-math.otf
+math-bold=texgyrepagella-math.otf
+luaotfload | cache : Lookup cache loaded from ../luaotfload-lookup-cache.luc.
+luaotfload | db : Reload initiated (formats: otf,ttf,ttc); reason: Font "SynapticMissingFontForRegression" not found.
+Package synaptic Warning: Font `SynapticMissingFontForRegression' for role `main' was not found.
+(synaptic)                Install the selected profile's fonts or set font-main explicitly.
+Package synaptic Warning: Feature `range' cannot be used in a math font role.
+(synaptic)                Use font-math and font-math-bold to select complete math families.
+Package synaptic Warning: Feature `version' cannot be used in a math font role.
+(synaptic)                Use font-math and font-math-bold to select complete math families.
+missing-font-and-reserved-math-features-diagnosed=ok

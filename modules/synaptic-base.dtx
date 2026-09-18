@@ -1,0 +1,355 @@
+% \subsection{synaptic-base}
+%    \begin{macrocode}
+%<*base>
+\NeedsTeXFormat{LaTeX2e}[2023/11/01]
+\ProvidesExplPackage{synaptic-base}{2026-09-18}{6.0.0}
+  {Synaptic~Core~Infrastructure}
+
+\msg_new:nnn { synaptic } { luatex-required }
+  { The~synaptic~package~requires~LuaLaTeX. }
+\msg_new:nnn { synaptic } { koma-required }
+  { This~synaptic~mode~requires~a~KOMA-Script~document~class. }
+\msg_new:nnn { synaptic } { beamer-class-required }
+  { mode=beamer~requires~the~beamer~document~class. }
+\msg_new:nnn { synaptic } { beamer-title-layout }
+  { title-layout=#1~is~not~available~in~beamer~mode;~use~auto,~page,~or~compact. }
+\msg_new:nnn { synaptic } { book-class-required }
+  { mode=book~requires~a~chapter-based~KOMA-Script~class,~normally~scrbook. }
+\msg_new:nnn { synaptic } { chapter-numbering-required }
+  { numbering=chapter~requires~a~chapter-based~KOMA-Script~class. }
+
+% ---------------------------------------------------------------------------
+% Engine and class checks
+% ---------------------------------------------------------------------------
+\sys_if_engine_luatex:F
+  { \msg_fatal:nn { synaptic } { luatex-required } }
+
+% ---------------------------------------------------------------------------
+% Option variables
+% ---------------------------------------------------------------------------
+\tl_new:N  \g__synaptic_mode_tl
+\tl_new:N  \g__synaptic_theme_tl
+\tl_new:N  \g__synaptic_lang_tl
+\tl_new:N  \g__synaptic_toc_layout_tl
+\tl_new:N  \g__synaptic_title_layout_tl
+\tl_new:N  \g__synaptic_numbering_tl
+\tl_new:N  \g__synaptic_color_mode_tl
+\tl_new:N  \g__synaptic_density_tl
+\tl_new:N  \g__synaptic_measure_tl
+\tl_new:N  \g__synaptic_theorem_style_tl
+% Font roles are resolved after option processing, so profile and role
+% overrides have the same meaning in either order.
+\tl_new:N \g__synaptic_font_profile_tl
+\tl_new:N \g__synaptic_cjk_profile_tl
+\tl_new:N \g__synaptic_cjk_emphasis_tl
+\prop_new:N \g__synaptic_font_overrides_prop
+\bool_new:N \g__synaptic_toc_bool
+\dim_new:N  \g__synaptic_binding_offset_dim
+% Configurable design tokens.  They are declared here rather than in
+% synaptic-layout because \ProcessKeyOptions runs before any module is loaded,
+% so a key that assigns to a token must have a live variable to write to.  The
+% layout module clamps and derives from them once they are final.
+\dim_new:N  \g__synaptic_card_radius_dim
+\dim_new:N  \g__synaptic_rail_width_dim
+\dim_new:N  \g__synaptic_rule_weight_dim
+% Page background expression (any xcolor mixture), defaulting to white.
+\tl_new:N  \g__synaptic_background_tl
+\tl_gset:Nn \g__synaptic_background_tl { white }
+
+% ---------------------------------------------------------------------------
+% \SynapticSetup — unified configuration interface
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__synaptic_base_unknown_error:n #1
+  {
+    \PackageError{synaptic-base}{Unknown~option~`#1'}
+      {Remove~the~option~or~use~a~documented~synaptic~key.}
+  }
+
+\keys_define:nn { synaptic }
+  {
+    % --- mode system ---
+    mode .choice:,
+    mode / journal .code:n = \tl_gset:Nn \g__synaptic_mode_tl { journal },
+    mode / book    .code:n = \tl_gset:Nn \g__synaptic_mode_tl { book },
+    mode / lecture .code:n = \tl_gset:Nn \g__synaptic_mode_tl { lecture },
+    mode / notes   .code:n = \tl_gset:Nn \g__synaptic_mode_tl { notes },
+    mode / beamer  .code:n = \tl_gset:Nn \g__synaptic_mode_tl { beamer },
+    mode .initial:n = journal,
+
+    % --- theme system ---
+    theme .choice:,
+    theme / ocean    .code:n = \tl_gset:Nn \g__synaptic_theme_tl { ocean },
+    theme / graphite .code:n = \tl_gset:Nn \g__synaptic_theme_tl { graphite },
+    theme / forest   .code:n = \tl_gset:Nn \g__synaptic_theme_tl { forest },
+    theme / midnight .code:n = \tl_gset:Nn \g__synaptic_theme_tl { midnight },
+    theme / jade     .code:n = \tl_gset:Nn \g__synaptic_theme_tl { jade },
+    theme / paper    .code:n = \tl_gset:Nn \g__synaptic_theme_tl { paper },
+    theme .initial:n = ocean,
+
+    % --- language ---
+    lang .choice:,
+    lang / en .code:n = \tl_gset:Nn \g__synaptic_lang_tl { en },
+    lang / zh .code:n = \tl_gset:Nn \g__synaptic_lang_tl { zh },
+    lang .initial:n = en,
+
+    % --- deterministic font profiles ---
+    font-profile .choices:nn = { pagella, termes, latin-modern }
+      { \tl_gset:NV \g__synaptic_font_profile_tl \l_keys_choice_tl },
+    font-profile .initial:n = pagella,
+    cjk-profile .choices:nn = { source-han, fandol }
+      { \tl_gset:NV \g__synaptic_cjk_profile_tl \l_keys_choice_tl },
+    cjk-profile .initial:n = source-han,
+    cjk-emphasis .choices:nn = { weight, font }
+      { \tl_gset:NV \g__synaptic_cjk_emphasis_tl \l_keys_choice_tl },
+    cjk-emphasis .initial:n = weight,
+
+    % --- generic booleans ---
+    toc .bool_gset:N = \g__synaptic_toc_bool,
+    toc .default:n  = true,
+    toc .initial:n  = false,
+
+    % --- toc layout ---
+    toc-layout .choice:,
+    toc-layout / top    .code:n = \tl_gset:Nn \g__synaptic_toc_layout_tl { top },
+    toc-layout / inline .code:n = \tl_gset:Nn \g__synaptic_toc_layout_tl { inline },
+    toc-layout / page   .code:n = \tl_gset:Nn \g__synaptic_toc_layout_tl { page },
+    toc-layout .initial:n = top,
+
+    % --- title composition ---
+    title-layout .choice:,
+    title-layout / auto     .code:n = \tl_gset:Nn \g__synaptic_title_layout_tl { auto },
+    title-layout / inline   .code:n = \tl_gset:Nn \g__synaptic_title_layout_tl { inline },
+    title-layout / compact  .code:n = \tl_gset:Nn \g__synaptic_title_layout_tl { compact },
+    title-layout / page     .code:n = \tl_gset:Nn \g__synaptic_title_layout_tl { page },
+    title-layout / sequence .code:n = \tl_gset:Nn \g__synaptic_title_layout_tl { sequence },
+    title-layout .initial:n = auto,
+
+    % --- structural numbering ---
+    numbering .choice:,
+    numbering / auto       .code:n = \tl_gset:Nn \g__synaptic_numbering_tl { auto },
+    numbering / section    .code:n = \tl_gset:Nn \g__synaptic_numbering_tl { section },
+    numbering / chapter    .code:n = \tl_gset:Nn \g__synaptic_numbering_tl { chapter },
+    numbering / continuous .code:n = \tl_gset:Nn \g__synaptic_numbering_tl { continuous },
+    numbering / none       .code:n = \tl_gset:Nn \g__synaptic_numbering_tl { none },
+    numbering .initial:n = auto,
+
+    % --- visual delivery and rhythm ---
+    color-mode .choice:,
+    color-mode / screen .code:n = \tl_gset:Nn \g__synaptic_color_mode_tl { screen },
+    color-mode / print  .code:n = \tl_gset:Nn \g__synaptic_color_mode_tl { print },
+    color-mode / mono   .code:n = \tl_gset:Nn \g__synaptic_color_mode_tl { mono },
+    color-mode .initial:n = screen,
+
+    density .choice:,
+    density / compact  .code:n = \tl_gset:Nn \g__synaptic_density_tl { compact },
+    density / balanced .code:n = \tl_gset:Nn \g__synaptic_density_tl { balanced },
+    density / airy     .code:n = \tl_gset:Nn \g__synaptic_density_tl { airy },
+    density .initial:n = balanced,
+
+    measure .choice:,
+    measure / auto     .code:n = \tl_gset:Nn \g__synaptic_measure_tl { auto },
+    measure / narrow   .code:n = \tl_gset:Nn \g__synaptic_measure_tl { narrow },
+    measure / standard .code:n = \tl_gset:Nn \g__synaptic_measure_tl { standard },
+    measure / wide     .code:n = \tl_gset:Nn \g__synaptic_measure_tl { wide },
+    measure .initial:n = auto,
+
+    theorem-style .choice:,
+    theorem-style / boxed  .code:n = \tl_gset:Nn \g__synaptic_theorem_style_tl { boxed },
+    theorem-style / plain  .code:n = \tl_gset:Nn \g__synaptic_theorem_style_tl { plain },
+    theorem-style .initial:n = boxed,
+
+    binding-offset .dim_gset:N = \g__synaptic_binding_offset_dim,
+    binding-offset .initial:n = 0pt,
+
+    % --- design tokens (structural: fixed after loading) ---
+    card-radius .dim_gset:N = \g__synaptic_card_radius_dim,
+    card-radius .initial:n  = 2pt,
+    rail-width  .dim_gset:N = \g__synaptic_rail_width_dim,
+    rail-width  .initial:n  = 2.2pt,
+    rule-weight .dim_gset:N = \g__synaptic_rule_weight_dim,
+    rule-weight .initial:n  = 0.4pt,
+
+    % --- page background ---
+    background .code:n =
+      \tl_gset:Nn \g__synaptic_background_tl {#1},
+
+    % --- unknown ---
+    unknown .code:n = \__synaptic_base_unknown_error:n { \l_keys_key_tl },
+  }
+
+% A role's feature list follows fontspec/unicode-math syntax. Changing a
+% family discards that profile's family-specific face assignments.
+\clist_map_inline:nn
+  { main, sans, mono, math, math-bold,
+    cjk-main, cjk-sans, cjk-mono, cjk-emphasis, cjk-emphasis-bold }
+  {
+    \keys_define:nn { synaptic }
+      {
+        font-#1 .code:n =
+          \prop_gput:Nnn \g__synaptic_font_overrides_prop { #1 / family } {##1},
+        font-#1-features .code:n =
+          \prop_gput:Nnn \g__synaptic_font_overrides_prop { #1 / features } {##1},
+      }
+  }
+
+% Runtime settings deliberately exclude options which require module reloads.
+% Attempting to change a structural key after loading is a clear error rather
+% than a silent no-op; only theme, background, contents, and contents layout
+% may change.
+\NewDocumentCommand{\SynapticSetup}{m}
+  {
+    \keys_set:nn { synaptic / runtime } {#1}
+  }
+
+\keys_define:nn { synaptic / runtime }
+  {
+    toc .bool_gset:N = \g__synaptic_toc_bool,
+    toc-layout .choice:,
+    toc-layout / top    .code:n = \tl_gset:Nn \g__synaptic_toc_layout_tl { top },
+    toc-layout / inline .code:n = \tl_gset:Nn \g__synaptic_toc_layout_tl { inline },
+    toc-layout / page   .code:n = \tl_gset:Nn \g__synaptic_toc_layout_tl { page },
+    theme .code:n = \__synaptic_color_use_theme:n {#1},
+    background .code:n =
+      \tl_gset:Nn \g__synaptic_background_tl {#1}
+      \__synaptic_color_apply_background:,
+    unknown .code:n =
+      {
+        \PackageError{synaptic-base}
+          {Option~`\l_keys_key_tl'~is~structural~and~fixed~after~loading}
+          {Set~it~in~the~\string\usepackage~options,~or~use~theme,~
+            background,~toc,~and~toc-layout~here.}
+      },
+  }
+
+% Also accept options via \usepackage[...]
+\ProcessKeyOptions[synaptic]
+
+% The selected mode determines the class contract.  This check deliberately
+% follows option processing: Beamer is not a KOMA-Script class, while the four
+% print-oriented modes rely on KOMA's sectioning and page-style interfaces.
+\str_if_eq:VnTF \g__synaptic_mode_tl { beamer }
+  {
+    \@ifclassloaded{beamer}
+      { }
+      { \msg_fatal:nn { synaptic } { beamer-class-required } }
+  }
+  {
+    \cs_if_exist:cF { KOMAoptions }
+      { \msg_fatal:nn { synaptic } { koma-required } }
+  }
+\str_if_eq:VnT \g__synaptic_mode_tl { beamer }
+  {
+    \str_case:VnF \g__synaptic_title_layout_tl
+      {
+        { auto }    { }
+        { page }    { }
+        { compact } { }
+      }
+      {
+        \msg_fatal:nnn { synaptic } { beamer-title-layout }
+          { \g__synaptic_title_layout_tl }
+      }
+  }
+
+% Automatic contents are opt-in: only a document that asks for `toc=${true}`
+% gets one.  Book users normally call \tableofcontents from the front matter.
+% A display-numbering request of `none` also suppresses box numbers.
+
+% ---------------------------------------------------------------------------
+% Private shared accessors (for extracted modules in this bundle)
+% ---------------------------------------------------------------------------
+\cs_new:Npn \__synaptic_mode:    { \g__synaptic_mode_tl }
+\cs_new:Npn \__synaptic_theme:   { \g__synaptic_theme_tl }
+\cs_new:Npn \__synaptic_lang:    { \g__synaptic_lang_tl }
+\cs_new:Npn \__synaptic_title_layout: { \g__synaptic_title_layout_tl }
+\cs_new:Npn \__synaptic_numbering: { \g__synaptic_numbering_tl }
+\cs_new:Npn \__synaptic_color_mode: { \g__synaptic_color_mode_tl }
+\cs_new:Npn \__synaptic_density: { \g__synaptic_density_tl }
+\cs_new:Npn \__synaptic_measure: { \g__synaptic_measure_tl }
+\cs_new:Npn \__synaptic_theorem_style: { \g__synaptic_theorem_style_tl }
+\cs_new:Npn \__synaptic_background: { \g__synaptic_background_tl }
+
+\cs_new_protected:Npn \__synaptic_if_lang_zh:TF #1#2
+  {
+    \str_if_eq:eeTF { \g__synaptic_lang_tl } { zh } {#1} {#2}
+  }
+
+\cs_new:Npn \__synaptic_if_beamer:TF #1#2
+  {
+    \str_if_eq:VnTF \g__synaptic_mode_tl { beamer } {#1} {#2}
+  }
+
+\cs_new:Npn \__synaptic_if_toc:TF #1#2
+  {
+    \bool_if:NTF \g__synaptic_toc_bool {#1} {#2}
+  }
+
+\cs_new:Npn \__synaptic_toc_layout: { \g__synaptic_toc_layout_tl }
+
+% ---------------------------------------------------------------------------
+% Load language definitions (must be before module loading)
+% ---------------------------------------------------------------------------
+\__synaptic_if_lang_zh:TF
+  { \file_input:n { synaptic-lang-zh.def } }
+  { \file_input:n { synaptic-lang-en.def } }
+
+% Keep document-structure labels consistent with the selected Synaptic
+% language even when ctex is loaded with its deliberately neutral scheme.
+\str_if_eq:VnT \g__synaptic_mode_tl { book }
+  {
+    \cs_if_exist:NF \chapter
+      { \msg_fatal:nn { synaptic } { book-class-required } }
+    \cs_if_exist:NF \frontmatter
+      { \msg_fatal:nn { synaptic } { book-class-required } }
+  }
+\str_if_eq:VnT \g__synaptic_numbering_tl { chapter }
+  {
+    \cs_if_exist:NF \chapter
+      { \msg_fatal:nn { synaptic } { chapter-numbering-required } }
+  }
+
+% ---------------------------------------------------------------------------
+% Mode-aware module loader
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__synaptic_load_core_modules:
+  {
+    \RequirePackage{synaptic-color}
+    \RequirePackage{synaptic-fonts}
+    \RequirePackage{synaptic-layout}
+    \RequirePackage{synaptic-theorem}
+    \RequirePackage{synaptic-title}
+  }
+
+\cs_new_protected:Npn \__synaptic_load_mode_modules:
+  {
+    \str_case:Vn \g__synaptic_mode_tl
+      {
+        { journal }
+          {
+            \RequirePackage{synaptic-journal}
+          }
+        { book }
+          {
+            \RequirePackage{synaptic-book}
+          }
+        { lecture }
+          {
+            \RequirePackage{synaptic-lecture}
+          }
+        { notes }
+          {
+            \RequirePackage{synaptic-notes}
+          }
+        { beamer }
+          {
+            \RequirePackage{synaptic-beamer}
+          }
+      }
+  }
+
+% Load everything at package end
+\__synaptic_load_core_modules:
+\__synaptic_load_mode_modules:
+
+%</base>
+%    \end{macrocode}

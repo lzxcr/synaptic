@@ -1,0 +1,39 @@
+% \subsection{synaptic-journal}
+%    \begin{macrocode}
+%<*journal>
+\NeedsTeXFormat{LaTeX2e}[2023/11/01]
+\ProvidesExplPackage{synaptic-journal}{2026-09-18}{6.0.0}
+  {Synaptic~Journal~Mode}
+
+\RequirePackage[singlespacing=true]{scrlayer-scrpage}
+
+\cs_new:Npn \__synaptic_journal_running_author:
+  {
+    \seq_if_empty:NF \g__synaptic_authors_seq
+      { \seq_item:Nn \g__synaptic_authors_seq {1} }
+  }
+
+\cs_new:Npn \__synaptic_journal_running_title:
+  { \__synaptic_title_running: }
+
+\clearpairofpagestyles
+\ihead{\__synaptic_layout_header_mark:\__synaptic_journal_running_author:}
+\ohead{\__synaptic_journal_running_title:}
+\ofoot*{\__synaptic_layout_footer_mark:\enspace\pagemark}
+\setkomafont{pageheadfoot}
+  {\normalfont\footnotesize\sffamily\color{syn-muted-text}}
+\pagestyle{scrheadings}
+\__synaptic_layout_headsepline:
+
+% A restrained generic back-matter statement avoids imposing a particular
+% publisher's vocabulary while covering funding, data, ethics, and conflicts.
+\NewDocumentCommand{\SynapticStatement}{s m +m}
+  {
+    \section*{#2}
+    \IfBooleanF{#1}{\addcontentsline{toc}{section}{#2}}
+    \noindent\textcolor{syn-rule}{\rule{2.5em}{\g__synaptic_rule_hair_dim}}\par\smallskip
+    #3\par
+  }
+
+%</journal>
+%    \end{macrocode}

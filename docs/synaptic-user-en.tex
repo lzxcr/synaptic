@@ -15,12 +15,11 @@
 \SynapticNewTheorem[remark]{synobservation}{Observation}
 \SynapticHeader{Synaptic User Manual}
 \SynapticSubHeader{Reliable academic typesetting with LuaLaTeX}
-\SynapticPreprint{v5.3.0}
+\SynapticPreprint{v6.0.0}
 \SynapticTitle{The synaptic Package: User Manual}
 \SynapticAuthor{synaptic project}
 \SynapticAffiliation{Open-source LaTeX community}
-\SynapticEmail{synaptic@example.com}
-\SynapticSubject{User manual for synaptic version 5.3.0}
+\SynapticSubject{User manual for synaptic version 6.0.0}
 \SynapticKeywords{synaptic, LaTeX3, LuaLaTeX, academic typesetting}
 
 \begin{synabstract}
@@ -55,13 +54,16 @@ Text.
 
 Use \texttt{scrbook} for book mode. The selected class controls the paper size;
 synaptic does not silently force A4.
+Compile with LuaLaTeX twice to resolve contents, references, and frame progress.
 
 For a widescreen presentation, select both the Beamer class and Synaptic's
 matching mode:
 
 \begin{verbatim}
 \documentclass[aspectratio=169]{beamer}
-\usepackage[mode=beamer,theme=midnight,numbering=none]{synaptic}
+\usepackage[
+  mode=beamer,theme=midnight,numbering=none
+]{synaptic}
 \SynapticTitle{A Short Presentation}
 \SynapticInstructor{Ada Lecturer}
 \begin{document}
@@ -74,15 +76,16 @@ matching mode:
 
 \subsection{Using a checkout without installation}
 
-Extract the package modules, then point \texttt{TEXINPUTS} at the build output:
+From the repository root, extract the package modules and point
+\texttt{TEXINPUTS} at the build output:
 
 \begin{verbatim}
 l3build unpack
-export TEXINPUTS=/path/to/synaptic/build/unpacked//:$TEXINPUTS
+export TEXINPUTS="$PWD/build/unpacked//:$TEXINPUTS"
 lualatex document.tex
 \end{verbatim}
 
-\subsection{System installation}
+\subsection{Installation into the user TeX tree}
 
 A TeX Live installation can install (and, when versions change, replace) the
 bundle from the repository root:
@@ -93,24 +96,24 @@ l3build uninstall # remove a previous installation
 l3build ctan      # produce TDS/CTAN archives
 \end{verbatim}
 
-Any standard \texttt{texmf} tree works; the generated files belong in
-\texttt{tex/latex/synaptic/}. Archives from \texttt{l3build ctan} unpack
-directly into the same structure.
+Generated files go in \path{tex/latex/synaptic/} within your \texttt{texmf}
+tree. For a manual installation, extract \texttt{synaptic.tds.zip} into a TeX
+tree; the outer CTAN archive also contains source and documentation.
 
 \subsection{Requirements}
 
 \begin{itemize}
+  \raggedright
   \item LuaLaTeX; pdfLaTeX and XeLaTeX are rejected with an explicit error.
   \item A KOMA-Script class (\texttt{scrartcl}, \texttt{scrreprt}, or
     \texttt{scrbook}) for the four print modes, or \texttt{beamer} for
     \texttt{mode=beamer}.
-  \item A recent TeX distribution with \texttt{expl3}, \texttt{fontspec},
+  \item LaTeX 2023-11-01 or later with \texttt{expl3}, \texttt{fontspec},
     \texttt{unicode-math}, \texttt{geometry}, \texttt{microtype},
     \texttt{thmtools}, and the other standard dependencies.
-  \item Libertinus Serif, Sans, Mono, and Math as system fonts.
-  \item \texttt{tcolorbox} and PGF for teaching and notes cards. For
-    \texttt{lang=zh}, install \texttt{ctex}, Source Han Serif/Sans CN, and
-    LXGW WenKai.
+  \item TeX Gyre and Latin Modern fonts, supplied by standard TeX distributions.
+  \item \texttt{tcolorbox} and PGF for the shared card and layout system. For
+    \texttt{lang=zh}, install \texttt{ctex}, Source Han Serif/Sans CN (or select \texttt{cjk-profile=fandol}).
 \end{itemize}
 
 \section{Configuration}
@@ -120,8 +123,11 @@ directly into the same structure.
   \textbf{Key} & \textbf{Default} & \textbf{Values and purpose} \\
   \midrule
   \texttt{mode} & journal & journal, book, lecture, notes, or beamer \\
-  \texttt{theme} & ocean & ocean, graphite, forest, midnight, or paper \\
+  \texttt{theme} & ocean & ocean, jade, graphite, forest, midnight, or paper \\
   \texttt{background} & white & any xcolor expression for the page colour \\
+  \texttt{font-profile} & pagella & pagella, termes, latin-modern \\
+  \texttt{cjk-profile} & source-han & source-han, fandol \\
+  \texttt{cjk-emphasis} & weight & weight, font \\
   \texttt{lang} & en & en or zh; selects labels and CJK support \\
   \texttt{toc} & false & whether the title workflow prints a TOC \\
   \texttt{toc-layout} & top & top, inline, or page \\
@@ -132,8 +138,8 @@ directly into the same structure.
   \texttt{measure} & auto & narrow, standard, wide, or mode default \\
   \texttt{theorem-style} & boxed & boxed or plain \\
   \texttt{card-radius} & 2pt & card corner radius, clamped to 0pt--6pt \\
-  \texttt{rail-width} & 2.2pt & semantic west-rail width, clamped to rule-weight--3pt \\
-  \texttt{rule-weight} & 0.4pt & hairline weight for card borders and rules \\
+  \texttt{rail-width} & 2.2pt & rail width, between effective rule-weight and 3pt \\
+  \texttt{rule-weight} & 0.4pt & border and rule weight, clamped to 0pt--3pt \\
   \texttt{binding-offset} & 0pt & additional book binding correction \\
   \bottomrule
 \end{tabularx}}
@@ -188,25 +194,41 @@ control instead of inserting slides implicitly. The standard
 \DocCmd{titlegraphic} typesets a graphic right-aligned in the bottom row of the
 title frame, on the tag line when tags are present. Namespaced statement
 environments render as one tcolorbox card each, with the amsthm-style head
-line typeset inside the box, so a Beamer block is never nested in the card
-(which previously reproduced the card chrome and added height). Native
+line typeset inside the box. Native
 \texttt{theorem}, \texttt{definition}, and \texttt{example} environments keep
 standard block semantics, rendered by Synaptic's light native-block card with
 an inline title and semantic west rail.
 
 \subsection{Fonts}
 
-Synaptic deliberately uses one stack on every machine: Libertinus Serif,
-Sans, Mono, and Math for Latin text and mathematics. Because Libertinus Math
-has no separate bold face, bold mathematics uses a deterministic synthetic
-weight of the same design. Source Han Serif/Sans CN
-for Simplified Chinese; and LXGW WenKai for emphasized Chinese text. Missing
-fonts are configuration errors, so typography never changes silently.
+Font configuration has three layers: a named profile, per-role font overrides,
+and per-role fontspec features. The default \texttt{font-profile=pagella}
+uses TeX Gyre Pagella text and mathematics with Heros sans and Cursor mono.
+The other profiles are \texttt{termes} and \texttt{latin-modern}; all use
+explicit TeX-distributed files, so font discovery never selects a different design.
+The \texttt{font-main}, \texttt{font-sans}, \texttt{font-mono}, and
+\texttt{font-math} keys override individual roles. Corresponding
+\texttt{font-...-features} keys add fontspec features at load time.
+
+Chinese uses \texttt{cjk-profile=source-han} by default;
+\texttt{cjk-profile=fandol} provides a TeX-distributed alternative.
+Chinese emphasis uses upright weight changes within the selected family;
+\texttt{cjk-emphasis=font} enables a separate emphasis family.
+No Chinese slant is synthesized. A missing selected font is a configuration error.
+
+The complete default mathematics font includes \DocCmd{Subset} and
+\DocCmd{Supset}, without per-symbol substitutions. An explicit
+\texttt{font-math-bold} selects a true bold mathematics face; otherwise the
+chosen regular mathematics face supplies one deterministic synthetic bold
+version. The normal version is restored outside the bold group.
+Use \verb|\SynapticFontFamily{main}| to inspect a resolved role. Font overrides
+take precedence over profiles regardless of their order in the option list.
+See \texttt{docs/font-system.md} for all roles and feature precedence.
 
 \section{The typographic system}
 
-Synaptic's default appearance is deterministic rather than decorative. A
-handful of design decisions repeat throughout every mode.
+Shared typography, spacing, and semantic colours give all five modes a
+consistent visual hierarchy.
 
 \subsection{Colour delivery}
 
@@ -215,13 +237,16 @@ handful of design decisions repeat throughout every mode.
   \textbf{color-mode} & \textbf{Use} & \textbf{Effect} \\
   \midrule
   screen & on-screen reading & full theme colours, coloured links \\
-  print & paper output & theme colours, dark (print-safe) links \\
-  mono & monochrome delivery & black-grey tokens only; semantic colours map
-  to greys \\
+  print & paper output & lighter statement surfaces; body-colour links \\
+  mono & monochrome delivery & grey role colours on a neutral background \\
   \bottomrule
 \end{tabularx}}
 
 \subsection{Page background}
+
+Use \texttt{theme=jade,background=syn-paper} for warm, lightly tinted reading
+pages. White remains the default and is available for print output.
+
 
 \textbf{background} selects the page colour with any xcolor expression and is
 runtime-adjustable:
@@ -233,13 +258,17 @@ runtime-adjustable:
 
 Every derived role knows the active background. Cards, borders, hairlines, and
 title rules blend against the literal page colour, so a light tinted document
-stays coherent without touching the theme. When relative luminance falls below
+stays coherent without touching the theme. When weighted RGB brightness falls below
 the mid-point, neutral text flips to light ink and the primary, secondary,
 accent, danger, warning, and success roles lift to remain legible. Registered
 theme colours stay stable, so returning to a light background is exactly
 reversible. In Beamer mode the frame canvas follows the same setting; dark
 presentations need no separate theme machinery. Restore the default with
 \texttt{background=white}.
+Change the background at page or frame boundaries; use \DocCmd{clearpage}
+before a change in print modes. A coloured background retains its hue in
+\texttt{mono} mode. The light/dark switch is a brightness heuristic;
+check custom palettes against their actual background.
 
 \subsection{Density and measure}
 
@@ -261,19 +290,16 @@ Beamer accepts \texttt{auto}, \texttt{page}, and \texttt{compact}; the last
 reduces the title scale for metadata-heavy decks.
 All title renderers reuse a single “synaptic rail”: a semantically coloured
 lead rule that hands over to a quiet continuation rule of the same optical
-weight, spanning the full measure. There is no detached ornament between the
-two segments — an earlier accent square sat visibly below the baseline of the rule
-and read as a stray dot at this scale. Book title and verso pages use the motif
-at architectural edges; lecture and notes place it beside compact metadata
-panels, while journal mode keeps the treatment editorial and inline.
+weight, spanning the full measure. Book title and verso pages use it at page
+boundaries; lecture and notes pair it with compact metadata panels, while
+journal mode keeps an inline title.
 
 \subsection{Navigation}
 
 Every paged mode draws a hairline beneath its running heads. The hairline uses a
 separate, deliberately lighter decorative token so navigation stays quiet.
 Running-head labels and outer folios carry a small accent node that terminates a
-short rule; at this scale the node reads as a node and sits optically centred on
-the rule. Book mode additionally gives forced duplex blank pages a quiet footer
+short rule, with the node centred on the rule. Book mode additionally gives forced duplex blank pages a quiet footer
 anchor.
 Beamer extends the motif beneath each frame title: a short primary signal leads
 into a quiet hairline across the usable measure. Its footer places a clamped
@@ -295,12 +321,13 @@ theme token to keep them consistent with the rest of the design.
 
 Theorem, title-metadata, teaching, notes, and Beamer cards share two base visual
 primitives declared once in the layout module. \texttt{card-base} is a plain
-surface closed by a single hairline; \texttt{card-railed} is the semantic variant
-and replaces that hairline with an accent west rail, so a card carries exactly
-one edge that means something. Both take their corner radius, stroke weights,
+surface with a thin enclosing border; \texttt{card-railed} adds a semantic west
+rail. Problems, solutions, and remarks use distinct coordinated colour roles. Both take their corner radius, stroke weights,
 padding, and inter-card gap from the design-token layer, and the
 \texttt{card-radius}, \texttt{rail-width}, and \texttt{rule-weight} load-time
 options write back to those tokens.
+Notes cards place their headings above the body on the same surface. Lecture
+and notes title groups share a left alignment and muted subtitle colour.
 Rules and hairlines derive from the theme's primary colour at low tint, so
 decoration never competes with text.
 
@@ -341,19 +368,33 @@ PDF metadata receives one Unicode-safe conversion.
 
 \section{Statements and mathematics}
 
-The built-in \texttt{syntheorem}, \texttt{synlemma}, \texttt{synproposition},
-\texttt{syndefinition}, \texttt{syncorollary}, \texttt{synaxiom}, \texttt{synconjecture},
-\texttt{synclaim}, \texttt{synproperty}, \texttt{syncriterion}, \texttt{synconvention},
-\texttt{synproblem}, \texttt{synsolution}, \texttt{synexample}, \texttt{synexercise},
-\texttt{synremark}, \texttt{synnote}, and \texttt{synwarning} environments share one
-counter. Books use chapter scope by default; shorter modes use sections.
-Definitions use upright body text; proposition-style statements use italics in
-English and upright CJK text. Examples and exercises are plain-style
-statements; warnings use the remark presentation.
+All numbered statement environments share one counter. Books use chapter
+scope by default; shorter modes use sections.
+Use \texttt{numbering=none} for unnumbered statements with the same card
+presentation. \texttt{numbering=chapter} requires a class with chapters.
 
-By default (\texttt{theorem-style=boxed}) the numbered statement environments
+\noindent\begin{tabularx}{\textwidth}{@{}l Y@{}}
+  \toprule
+  \textbf{Family} & \textbf{Environments} \\
+  \midrule
+  Theorems & \texttt{syntheorem}, \texttt{synlemma},
+    \texttt{synproposition}, \texttt{syncorollary}, \texttt{synaxiom},
+    \texttt{synconjecture}, \texttt{synclaim}, \texttt{synproperty} \\
+  Definitions & \texttt{syndefinition}, \texttt{syncriterion},
+    \texttt{synconvention} \\
+  Problems & \texttt{synproblem}, \texttt{synsolution} \\
+  Examples & \texttt{synexample}, \texttt{synexercise} \\
+  Commentary & \texttt{synremark}, \texttt{synnote}, \texttt{synwarning} \\
+  \bottomrule
+\end{tabularx}
+
+Definitions use upright body text. Theorems, examples, and exercises use
+italics in English and upright CJK text. Warnings share remark typography and
+have their own semantic warning colour.
+
+By default (\texttt{theorem-style=boxed}) the statement environments
 are presented as refined cards: a subtle theme-tinted background, a semantic
-west accent bar, a faint hairline, and the same restrained corner treatment as
+west accent bar, a fine enclosing border, and the same corner treatment as
 the teaching and notes card language.
 \texttt{synproof} stays clean and unboxed. The standard \texttt{proof}
 environment remains untouched. Select \texttt{theorem-style=plain} for
@@ -371,16 +412,31 @@ the classic unboxed look.
   integral.
 \end{synproof}
 
-New theorem types accept a style:
+Declare new theorem types in the preamble with an optional style:
 
 \begin{verbatim}
 \SynapticNewTheorem[remark]{synobservation}{Observation}
 \end{verbatim}
 
 The available styles are \texttt{plain}, \texttt{definition}, and
-\texttt{remark}; a custom statement is boxed automatically. Its environment
-name must be a lowercase alphanumeric identifier beginning with \texttt{syn}.
+\texttt{remark}; \texttt{theorem-style} also controls custom statements. Its environment
+name must begin with \texttt{syn} and a lowercase letter; remaining characters
+may be lowercase letters or digits.
 Duplicate or unnamespaced names are errors.
+
+To replace the complete visible heading, use:
+\begin{verbatim}
+\begingroup
+\SynapticStatementTitle{Problem 1}
+\begin{synproblem}
+  ...
+\end{synproblem}
+\endgroup
+\end{verbatim}
+This setting applies to every statement in its local group; end the group or
+use \verb|\SynapticStatementTitle{}| to restore the normal heading. Counters,
+numeric references, and reference anchors keep their original behaviour.
+See \path{docs/color-system.md} for details.
 
 \begin{synobservation}
   Unicode-math commands such as \(\symbb{R}\), \(\symcal{F}\), and
@@ -393,14 +449,16 @@ Themes are switched through \verb|\SynapticSetup{theme=name}|. Define an
 immutable custom theme with xcolor expressions, then activate it explicitly:
 
 \begin{verbatim}
-\SynapticDefineTheme{brand}{blue!70!black}{gray!80!black}[orange]
+\SynapticDefineTheme{brand}{blue!70!black}
+  {gray!80!black}[orange]
 \SynapticSetup{theme=brand}
 \end{verbatim}
 
 The arguments are a lowercase slug, primary and secondary colours, and an
 optional accent. Existing theme names cannot be replaced.
-The semantic tokens below are always available for extensions and always
-derive from the active theme:
+The tokens below are available for extensions. Brand roles follow the active
+theme, status roles retain their semantic bases, and derived roles adapt to
+the background and delivery mode:
 
 {\setlength{\parindent}{0pt}\noindent\begin{tabularx}{\textwidth}{@{}l l Y@{}}
   \toprule
@@ -411,26 +469,27 @@ derive from the active theme:
   \texttt{syn-accent} & accent colour & optional emphasis \\
   \texttt{syn-text-dark} & body ink & readable text \\
   \texttt{syn-muted-text} & readable muted & auxiliary labels \\
-  \texttt{syn-surface} & middle surface & semantic cards and panels \\
+  \texttt{syn-surface} & middle surface & general panel backgrounds \\
   \texttt{syn-border} & card border & box frames \\
   \texttt{syn-rule} & decorative hairline & separators \\
   \texttt{syn-bg} & page background & follows the \texttt{background} key \\
   \texttt{syn-danger} & semantic danger & warnings on the red side \\
   \texttt{syn-warning} & semantic warning & warnings on the amber side \\
-  \texttt{syn-success} & semantic success & exercises, todo lists \\
+  \texttt{syn-success} & semantic success & todo lists and success indicators \\
   \bottomrule
 \end{tabularx}}
 
 Adjacent \texttt{syn-surface-soft} and \texttt{syn-surface-strong} tokens
-complete the surface ladder. Plain cards --- title metadata and the lecture
-goals band --- sit on \texttt{syn-surface-soft}, while every semantic card
-carries its meaning in the rail and stays on \texttt{syn-surface}, so a page of
-mixed cards reads as one system rather than as several competing tints.
+complete the surface ladder. Title metadata and the lecture goals band use
+\texttt{syn-surface-soft}. Statement cards derive their surfaces and borders
+from their semantic roles; see \path{docs/color-system.md} for the complete
+token map.
 \texttt{syn-on-primary} and \texttt{syn-on-danger} provide inverse ink for solid
 semantic fills.
 
 Lecture and Beamer modes include two teaching cards:
 \begin{itemize}
+  \raggedright
   \item \texttt{synlearninggoals} for the goals of a session;
   \item \texttt{synlecturesummary} for its closing summary.
 \end{itemize}
@@ -440,28 +499,52 @@ Notes mode provides \texttt{synkeyidea}, \texttt{synquestion},
 
 \subsection{Beamer agenda and section workflow}
 
-With \texttt{toc=true}, \texttt{toc-layout=inline} places a compact agenda on
-the title frame, \texttt{top} creates a regular numbered agenda frame, and
-\texttt{page} creates a plain unnumbered agenda frame. Use
-\DocCmd{SynapticAgendaFrame}\texttt{[Optional title]} to insert another agenda
-later. After a normal \verb|\section{...}|, call
-\DocCmd{SynapticSectionFrame} when a visual divider is useful. Plain title,
-agenda, and divider frames do not inflate the visible progress count.
+With \texttt{toc=true}, the \texttt{toc-layout} key selects the agenda placement:
+\begin{itemize}
+  \raggedright
+  \item \texttt{inline}: a compact agenda on the title frame;
+  \item \texttt{top}: a regular numbered agenda frame;
+  \item \texttt{page}: a plain unnumbered agenda frame.
+\end{itemize}
+
+To insert another agenda later, call:
+\begin{verbatim}
+\SynapticAgendaFrame[Optional title]
+\end{verbatim}
+After a normal \verb|\section{...}|, use \DocCmd{SynapticSectionFrame} when a
+visual divider is useful. Plain title, agenda, and divider frames do not
+inflate the visible progress count.
+Regular agenda frames, including \DocCmd{SynapticAgendaFrame}, count as
+content frames.
 
 \section{Book workflow and acknowledgments}
 
-Use \DocCmd{SynapticFrontMatter}, \DocCmd{SynapticMainMatter}, and
-\DocCmd{SynapticBackMatter} around the corresponding parts of a book.
-\DocCmd{SynapticBookContents}, chapter subtitles, epigraphs, and
-list/appendix helpers complete the long-form workflow. Notes mode provides
-\texttt{synkeyidea}, \texttt{synquestion}, \texttt{syntodo}, and
-\texttt{synsummary}; class-level two-column layouts are supported. The
-\DocCmd{SynapticAcknowledgments} command creates a chapter in book mode and
-a section in other modes. Its starred form suppresses the TOC entry.
+Select the current part of a book with these commands:
+
+\noindent\begin{tabularx}{\textwidth}{@{}l Y@{}}
+  \toprule
+  \textbf{Command} & \textbf{Part of the book} \\
+  \midrule
+  \DocCmd{SynapticFrontMatter} & Preliminary pages \\
+  \DocCmd{SynapticMainMatter} & Main chapters \\
+  \DocCmd{SynapticBackMatter} & Closing material \\
+  \bottomrule
+\end{tabularx}
+
+The book workflow also supports a contents page, chapter subtitles, epigraphs,
+and list/appendix helpers. The following commands create the contents and
+acknowledgments:
+\begin{verbatim}
+\SynapticBookContents
+\SynapticAcknowledgments
+\end{verbatim}
+Acknowledgments form a chapter in book mode and a section in other modes.
+The starred form suppresses the TOC entry.
 
 \section{Troubleshooting}
 
 \begin{itemize}
+  \raggedright
   \item \textbf{``The synaptic package requires LuaLaTeX''} --- you are running
     pdfLaTeX or XeLaTeX. Engines other than LuaLaTeX are rejected on purpose.
   \item \textbf{``requires a KOMA-Script document class''} --- use a KOMA class
@@ -471,14 +554,15 @@ a section in other modes. Its starred form suppresses the TOC entry.
   \item \textbf{``mode=book requires a chapter-based class''} --- use
     \texttt{scrbook} (or another KOMA class defining \texttt{chapter} and
     \texttt{frontmatter}).
-  \item \textbf{``Required font ... not found''} --- install the documented
-    system font packages; Synaptic does not substitute a different design.
+  \item \textbf{``Font ... for role ... was not found''} --- install the documented
+    font or select another documented profile. Synaptic does not substitute
+    a different design automatically.
   \item \textbf{``Options frozen after loading''} --- \texttt{mode},
     \texttt{lang}, and typography keys are structural.
     Re-select them in \verb|\usepackage|; runtime changes via
     \verb|\SynapticSetup| are errors.
-  \item \textbf{No CJK font found} --- install Source Han Serif/Sans CN and
-    LXGW WenKai.
+  \item \textbf{No CJK font found} --- install Source Han Serif/Sans CN or
+    select \texttt{cjk-profile=fandol}. Separate emphasis fonts are optional.
   \item \textbf{``Document title is empty''} --- set
     \verb|\SynapticTitle| before calling \verb|\SynapticMakeTitle|.
   \item \textbf{Paper size unwanted} --- the package never overrides the class
@@ -488,9 +572,12 @@ a section in other modes. Its starred form suppresses the TOC entry.
 \section{Development commands}
 
 \begin{verbatim}
-./scripts/verify # tests, manuals, examples, diagnostic scan
-l3build unpack   # extract .sty and .def files from synaptic.dtx
-l3build ctan     # create tested TDS and CTAN archives
+# Run tests, manuals, examples, and diagnostic checks.
+./scripts/verify
+# Extract .sty and .def files from modules/.
+l3build unpack
+# Create tested TDS and CTAN archives.
+l3build ctan
 \end{verbatim}
 
 \SynapticAcknowledgments*

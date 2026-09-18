@@ -1,0 +1,29 @@
+\input regression-test.tex
+\documentclass{scrartcl}
+\usepackage[mode=journal,theme=jade,color-mode=mono,numbering=none]{synaptic}
+\begin{document}
+\START
+\ExplSyntaxOn
+\clist_map_inline:nn {problem,solution,remark,problem-surface,solution-border}
+  {
+    \extractcolorspecs{syn-#1}\l_tmpa_tl\l_tmpb_tl
+    \TYPE{#1=\l_tmpa_tl/\l_tmpb_tl}
+  }
+\SynapticSetup{background=black}
+\extractcolorspecs{syn-solution}\l_tmpa_tl\l_tmpb_tl
+\TYPE{solution-dark=\l_tmpa_tl/\l_tmpb_tl}
+\group_begin:
+  \color{syn-text-dark}
+  \exp_args:Ncc \cs_if_eq:NNTF {current@color}{default@color}
+    {\TYPE{normal-ink-dark=ok}}{\TYPE{normal-ink-dark=failed}}
+\group_end:
+\ExplSyntaxOff
+\OMIT
+\begin{synproblem}An unnumbered problem.\end{synproblem}
+\begin{synsolution}An unnumbered solution.\end{synsolution}
+\begin{synremark}An unnumbered remark.\end{synremark}
+\clearpage
+\TIMO
+\TYPE{unnumbered-cards=ok}
+\END
+\end{document}

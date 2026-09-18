@@ -1,0 +1,261 @@
+% \subsection{synaptic-fonts}
+%    \begin{macrocode}
+%<*fonts>
+\NeedsTeXFormat{LaTeX2e}[2023/11/01]
+\ProvidesExplPackage{synaptic-fonts}{2026-09-18}{6.0.0}
+  {Synaptic~Font~Roles~and~Profiles}
+
+\RequirePackage{fontspec}
+\RequirePackage{mathtools}
+\RequirePackage[
+  warnings-off = {mathtools-colon,mathtools-over,mathtools-overbracket}
+]{unicode-math}
+
+\prop_new:N \g__synaptic_font_families_prop
+\prop_new:N \g__synaptic_font_features_prop
+\tl_new:N \l__synaptic_font_family_tl
+\tl_new:N \l__synaptic_font_features_tl
+\tl_new:N \l__synaptic_font_extra_tl
+
+\msg_new:nnn { synaptic } { font-missing }
+  { Font~`#2'~for~role~`#1'~was~not~found.\iow_newline:
+    Install~the~selected~profile's~fonts~or~set~font-#1~explicitly. }
+\msg_new:nnn { synaptic } { math-role-feature }
+  { Feature~`#1'~cannot~be~used~in~a~math~font~role.\iow_newline:
+    Use~font-math~and~font-math-bold~to~select~complete~math~families. }
+\keys_define:nn { synaptic / math-role-features }
+  {
+    range .code:n = \msg_fatal:nnn { synaptic } { math-role-feature } { range },
+    version .code:n = \msg_fatal:nnn { synaptic } { math-role-feature } { version },
+    unknown .code:n = { },
+  }
+
+% Profiles are data. The loader below never searches an ordered fallback list.
+\cs_new_protected:Npn \__synaptic_font_role:nnn #1#2#3
+  {
+    \prop_gput:Nnn \g__synaptic_font_families_prop {#1} {#2}
+    \prop_gput:Nnn \g__synaptic_font_features_prop {#1} {#3}
+  }
+\cs_new_protected:Npn \__synaptic_font_tex_gyre:n #1
+  {
+    \__synaptic_font_role:nnn { main } { texgyre#1-regular.otf }
+      { BoldFont=texgyre#1-bold.otf, ItalicFont=texgyre#1-italic.otf,
+        BoldItalicFont=texgyre#1-bolditalic.otf }
+    \__synaptic_font_role:nnn { sans } { texgyreheros-regular.otf }
+      { BoldFont=texgyreheros-bold.otf, ItalicFont=texgyreheros-italic.otf,
+        BoldItalicFont=texgyreheros-bolditalic.otf }
+    \__synaptic_font_role:nnn { mono } { texgyrecursor-regular.otf }
+      { BoldFont=texgyrecursor-bold.otf, ItalicFont=texgyrecursor-italic.otf,
+        BoldItalicFont=texgyrecursor-bolditalic.otf }
+    \__synaptic_font_role:nnn { math } { texgyre#1-math.otf } { }
+  }
+\str_case:Vn \g__synaptic_font_profile_tl
+  {
+    { pagella } { \__synaptic_font_tex_gyre:n { pagella } }
+    { termes } { \__synaptic_font_tex_gyre:n { termes } }
+    { latin-modern }
+      {
+        \__synaptic_font_role:nnn { main } { lmroman10-regular.otf }
+          { BoldFont=lmroman10-bold.otf, ItalicFont=lmroman10-italic.otf,
+            BoldItalicFont=lmroman10-bolditalic.otf }
+        \__synaptic_font_role:nnn { sans } { lmsans10-regular.otf }
+          { BoldFont=lmsans10-bold.otf, ItalicFont=lmsans10-oblique.otf,
+            BoldItalicFont=lmsans10-boldoblique.otf }
+        \__synaptic_font_role:nnn { mono } { lmmonolt10-regular.otf }
+          { BoldFont=lmmonolt10-bold.otf, ItalicFont=lmmonolt10-oblique.otf,
+            BoldItalicFont=lmmonolt10-boldoblique.otf }
+        \__synaptic_font_role:nnn { math } { latinmodern-math.otf } { }
+      }
+  }
+
+% Weight emphasis uses real upright faces. The font strategy is an explicit
+% alternative shared by all three CJK families, including monospaced text.
+\cs_new_protected:Npn \__synaptic_font_cjk_role:nnnn #1#2#3#4
+  {
+    \__synaptic_font_role:nnn {#1} {#2}
+      { BoldFont={#3}, ItalicFont={#3}, BoldItalicFont={#4} }
+  }
+\str_case:Vn \g__synaptic_cjk_profile_tl
+  {
+    { source-han }
+      {
+        \__synaptic_font_cjk_role:nnnn { cjk-main }
+          { Source~Han~Serif~CN } { Source~Han~Serif~CN~Bold }
+          { Source~Han~Serif~CN~Heavy }
+        \clist_map_inline:nn { cjk-sans, cjk-mono }
+          {
+            \__synaptic_font_cjk_role:nnnn {#1}
+              { Source~Han~Sans~CN } { Source~Han~Sans~CN~Bold }
+              { Source~Han~Sans~CN~Heavy }
+          }
+        \__synaptic_font_role:nnn { cjk-emphasis } { LXGW~WenKai } { }
+        \__synaptic_font_role:nnn { cjk-emphasis-bold } { LXGW~WenKai~Medium } { }
+      }
+    { fandol }
+      {
+        \__synaptic_font_cjk_role:nnnn { cjk-main }
+          { FandolSong-Regular.otf } { FandolSong-Bold.otf } { FandolSong-Bold.otf }
+        \clist_map_inline:nn { cjk-sans, cjk-mono }
+          {
+            \__synaptic_font_cjk_role:nnnn {#1}
+              { FandolHei-Regular.otf } { FandolHei-Bold.otf } { FandolHei-Bold.otf }
+          }
+        \__synaptic_font_role:nnn { cjk-emphasis } { FandolKai-Regular.otf } { }
+        \__synaptic_font_role:nnn { cjk-emphasis-bold }
+          { FandolKai-Regular.otf } { FakeBold=1.5 }
+      }
+  }
+
+% Apply family overrides before deriving companion bold roles. A new family
+% must never retain another profile's explicit bold/italic face names.
+\clist_map_inline:nn
+  { main, sans, mono, math, cjk-main, cjk-sans, cjk-mono, cjk-emphasis }
+  {
+    \prop_get:NnNT \g__synaptic_font_overrides_prop { #1 / family }
+      \l__synaptic_font_family_tl
+      {
+        \prop_gput:NnV \g__synaptic_font_families_prop {#1} \l__synaptic_font_family_tl
+        \prop_gput:Nnn \g__synaptic_font_features_prop {#1} { }
+      }
+  }
+\prop_get:NnN \g__synaptic_font_families_prop { math } \l__synaptic_font_family_tl
+\prop_gput:NnV \g__synaptic_font_families_prop { math-bold } \l__synaptic_font_family_tl
+\prop_gput:Nnn \g__synaptic_font_features_prop { math-bold } { FakeBold=1.5 }
+\prop_if_in:NnT \g__synaptic_font_overrides_prop { cjk-emphasis / family }
+  {
+    \prop_get:NnN \g__synaptic_font_families_prop { cjk-emphasis }
+      \l__synaptic_font_family_tl
+    \prop_gput:NnV \g__synaptic_font_families_prop { cjk-emphasis-bold }
+      \l__synaptic_font_family_tl
+    \prop_gput:Nnn \g__synaptic_font_features_prop { cjk-emphasis-bold } { FakeBold=1.5 }
+  }
+\clist_map_inline:nn { math-bold, cjk-emphasis-bold }
+  {
+    \prop_get:NnNT \g__synaptic_font_overrides_prop { #1 / family }
+      \l__synaptic_font_family_tl
+      {
+        \prop_gput:NnV \g__synaptic_font_families_prop {#1} \l__synaptic_font_family_tl
+        \prop_gput:Nnn \g__synaptic_font_features_prop {#1} { }
+      }
+  }
+\clist_map_inline:nn
+  { main, sans, mono, math, math-bold,
+    cjk-main, cjk-sans, cjk-mono, cjk-emphasis, cjk-emphasis-bold }
+  {
+    \prop_get:NnNT \g__synaptic_font_overrides_prop { #1 / features }
+      \l__synaptic_font_extra_tl
+      {
+        \prop_get:NnN \g__synaptic_font_features_prop {#1} \l__synaptic_font_features_tl
+        \tl_put_right:Nn \l__synaptic_font_features_tl { , }
+        \tl_put_right:NV \l__synaptic_font_features_tl \l__synaptic_font_extra_tl
+        \prop_gput:NnV \g__synaptic_font_features_prop {#1} \l__synaptic_font_features_tl
+      }
+  }
+
+\cs_new_protected:Npn \__synaptic_font_require:n #1
+  {
+    \prop_get:NnN \g__synaptic_font_families_prop {#1} \l__synaptic_font_family_tl
+    \exp_args:NV \IfFontExistsTF \l__synaptic_font_family_tl { }
+      { \msg_fatal:nnnV { synaptic } { font-missing } {#1} \l__synaptic_font_family_tl }
+  }
+\cs_new_protected:Npn \__synaptic_font_apply:Nnn #1#2#3
+  {
+    \__synaptic_font_require:n {#2}
+    \prop_get:NnN \g__synaptic_font_features_prop {#2} \l__synaptic_font_features_tl
+    \use:e
+      { \exp_not:N #1 { \exp_not:V \l__synaptic_font_family_tl }
+        [ #3, \exp_not:V \l__synaptic_font_features_tl ] }
+  }
+\__synaptic_font_apply:Nnn \setmainfont { main } { Ligatures=TeX,Numbers={Lining,Proportional} }
+\__synaptic_font_apply:Nnn \setsansfont { sans } { Ligatures=TeX,Scale=MatchLowercase }
+\__synaptic_font_apply:Nnn \setmonofont { mono } { Scale=MatchLowercase }
+
+\clist_map_inline:nn { math, math-bold }
+  {
+    \prop_get:NnN \g__synaptic_font_features_prop {#1} \l__synaptic_font_features_tl
+    \keys_set:nV { synaptic / math-role-features } \l__synaptic_font_features_tl
+  }
+\__synaptic_font_apply:Nnn \setmathfont { math } { }
+% Register complete normal and bold families once. No range-specific font
+% overrides or second application of synthetic weight is needed.
+\__synaptic_font_apply:Nnn \setmathfont { math-bold } { version=bold }
+
+% unicode-math's version key redeclares that NFSS math version. Register text
+% alphabets afterward, from the text roles using fontspec's public Basic-renderer
+% family API. Text alphabets use actual text faces; synthetic math weight never
+% leaks into them. No unicode-math/fontspec private hook is called.
+\tl_new:N \l__synaptic_math_text_family_tl
+\cs_new_protected:Npn \__synaptic_math_text_family:nn #1#2
+  {
+    \prop_get:NnN \g__synaptic_font_families_prop {#1} \l__synaptic_font_family_tl
+    \prop_get:NnN \g__synaptic_font_features_prop {#1} \l__synaptic_font_features_tl
+    \use:e
+      {
+        \exp_not:N \fontspec_set_family:Nnn
+          \exp_not:N \l__synaptic_math_text_family_tl
+          { Renderer=Basic,#2,\exp_not:V \l__synaptic_font_features_tl }
+          { \exp_not:V \l__synaptic_font_family_tl }
+      }
+  }
+\cs_new_protected:Npn \__synaptic_math_text_alphabet:Nnnn #1#2#3#4
+  {
+    \use:e
+      {
+        \exp_not:N \SetMathAlphabet \exp_not:N #1 {#2} {TU}
+          {\exp_not:V \l__synaptic_math_text_family_tl} {#3} {#4}
+      }
+  }
+\__synaptic_math_text_family:nn {main} {Ligatures=TeX,Numbers={Lining,Proportional}}
+\__synaptic_math_text_alphabet:Nnnn \mathrm {normal} {\mddefault} {\shapedefault}
+\__synaptic_math_text_alphabet:Nnnn \mathit {normal} {\mddefault} {\itdefault}
+\__synaptic_math_text_alphabet:Nnnn \mathbf {normal} {\bfdefault} {\shapedefault}
+\__synaptic_math_text_alphabet:Nnnn \mathrm {bold} {\bfdefault} {\shapedefault}
+\__synaptic_math_text_alphabet:Nnnn \mathit {bold} {\bfdefault} {\itdefault}
+\__synaptic_math_text_alphabet:Nnnn \mathbf {bold} {\bfdefault} {\shapedefault}
+\__synaptic_math_text_family:nn {sans} {Ligatures=TeX,Scale=MatchLowercase}
+\__synaptic_math_text_alphabet:Nnnn \mathsf {normal} {\mddefault} {\shapedefault}
+\__synaptic_math_text_alphabet:Nnnn \mathsf {bold} {\bfdefault} {\shapedefault}
+\__synaptic_math_text_family:nn {mono} {Scale=MatchLowercase}
+\__synaptic_math_text_alphabet:Nnnn \mathtt {normal} {\mddefault} {\shapedefault}
+\__synaptic_math_text_alphabet:Nnnn \mathtt {bold} {\bfdefault} {\shapedefault}
+
+\__synaptic_if_lang_zh:TF
+  {
+    \RequirePackage[heading=false,fontset=none,scheme=plain]{ctex}
+    \tl_clear:N \l__synaptic_font_extra_tl
+    \str_if_eq:VnT \g__synaptic_cjk_emphasis_tl { font }
+      {
+        \__synaptic_font_require:n { cjk-emphasis }
+        \__synaptic_font_require:n { cjk-emphasis-bold }
+        \tl_set:Ne \l__synaptic_font_extra_tl
+          {
+            ItalicFont={\prop_item:Nn \g__synaptic_font_families_prop {cjk-emphasis}},
+            ItalicFeatures={\prop_item:Nn \g__synaptic_font_features_prop {cjk-emphasis}},
+            BoldItalicFont={\prop_item:Nn \g__synaptic_font_families_prop {cjk-emphasis-bold}},
+            BoldItalicFeatures={\prop_item:Nn \g__synaptic_font_features_prop {cjk-emphasis-bold}}
+          }
+      }
+    \cs_new_protected:Npn \__synaptic_font_cjk_apply:Nn #1#2
+      {
+        \__synaptic_font_require:n {#2}
+        \prop_get:NnN \g__synaptic_font_features_prop {#2} \l__synaptic_font_features_tl
+        \use:e
+          {
+            \exp_not:N #1 { \exp_not:V \l__synaptic_font_family_tl }
+            [ Scale=0.95, ItalicFont={*~Bold}, BoldItalicFont={*~Bold},
+              \exp_not:V \l__synaptic_font_features_tl,
+              \exp_not:V \l__synaptic_font_extra_tl ]
+          }
+      }
+    \__synaptic_font_cjk_apply:Nn \setCJKmainfont { cjk-main }
+    \__synaptic_font_cjk_apply:Nn \setCJKsansfont { cjk-sans }
+    \__synaptic_font_cjk_apply:Nn \setCJKmonofont { cjk-mono }
+  }
+  { }
+
+% Expandable diagnostics are useful in document build manifests and tests.
+\NewExpandableDocumentCommand{\SynapticFontFamily}{m}
+  { \prop_item:Nn \g__synaptic_font_families_prop {#1} }
+
+%</fonts>
+%    \end{macrocode}

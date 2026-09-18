@@ -1,0 +1,281 @@
+% \subsection{synaptic-color}
+%    \begin{macrocode}
+%<*color>
+\NeedsTeXFormat{LaTeX2e}[2023/11/01]
+\ProvidesExplPackage{synaptic-color}{2026-09-18}{6.0.0}
+  {Synaptic~Theme~Colour~System}
+
+\RequirePackage{xcolor}
+
+% ---------------------------------------------------------------------------
+% Theme registry and semantic colour tokens
+% ---------------------------------------------------------------------------
+\definecolor{syn-theme-ocean-primary}{RGB}{0,103,168}
+\definecolor{syn-theme-ocean-secondary}{RGB}{45,62,80}
+\definecolor{syn-theme-ocean-accent}{RGB}{0,117,104}
+\definecolor{syn-theme-graphite-primary}{RGB}{82,96,109}
+\definecolor{syn-theme-graphite-secondary}{RGB}{47,54,63}
+\definecolor{syn-theme-graphite-accent}{RGB}{15,112,132}
+\definecolor{syn-theme-forest-primary}{RGB}{31,118,84}
+\definecolor{syn-theme-forest-secondary}{RGB}{55,74,64}
+\definecolor{syn-theme-forest-accent}{RGB}{164,84,12}
+\definecolor{syn-theme-midnight-primary}{RGB}{36,75,143}
+\definecolor{syn-theme-midnight-secondary}{RGB}{36,41,56}
+% 149,104,17 is the same amber as 158,111,18 with its value lowered by 6%.
+% The lighter value reached only 4.16:1 against the card surface, just under
+% the 4.5:1 the WCAG AA threshold requires for text at card-title size; the
+% corrected value measures 4.61:1 and is visually indistinguishable on screen
+% while being the only one of the thirty theme-role combinations that failed.
+\definecolor{syn-theme-midnight-accent}{RGB}{149,104,17}
+\definecolor{syn-theme-paper-primary}{RGB}{85,81,75}
+\definecolor{syn-theme-paper-secondary}{RGB}{52,50,48}
+\definecolor{syn-theme-paper-accent}{RGB}{133,76,42}
+% A restrained jade/slate palette for sustained reading.  The paper tint is
+% independent of the theme: selecting jade does not silently change the page.
+\definecolor{syn-theme-jade-primary}{RGB}{42,101,88}
+\definecolor{syn-theme-jade-secondary}{RGB}{46,56,55}
+\definecolor{syn-theme-jade-accent}{RGB}{63,93,122}
+\definecolor{syn-paper}{RGB}{248,249,245}
+
+\prop_new:N \g__synaptic_themes_prop
+\clist_map_inline:nn { ocean, graphite, forest, midnight, paper, jade }
+  { \prop_gput:Nnn \g__synaptic_themes_prop {#1} { built-in } }
+
+\definecolor{syn-semantic-danger}{RGB}{178,47,37}
+\definecolor{syn-semantic-warning}{RGB}{151,96,0}
+\definecolor{syn-semantic-success}{RGB}{25,122,85}
+
+% ---------------------------------------------------------------------------
+% Page background: weighted-brightness measurement and the derived colour roles
+% ---------------------------------------------------------------------------
+% The active background is stored in the `syn-bg' token.  All derived roles
+% blend against it, so cards, hairlines, and borders remain coherent on any
+% page colour selected through the `background' key.  When the background is
+% dark, body and muted text flip to light inks while decorative rules are
+% lightened instead of darkened.
+\fp_new:N  \l__synaptic_color_bg_lum_fp
+\bool_new:N \g__synaptic_color_bg_dark_bool
+\tl_new:N  \l__synaptic_color_bg_model_tl
+\tl_new:N  \l__synaptic_color_bg_spec_tl
+\tl_new:N  \l__synaptic_color_bg_rgb_tl
+\seq_new:N \l__synaptic_color_bg_parts_seq
+
+\cs_new:Npn \__synaptic_color_bg_dark:TF #1#2
+  { \bool_if:NTF \g__synaptic_color_bg_dark_bool {#1} {#2} }
+
+\cs_new_protected:Npn \__synaptic_color_measure_bg:
+  {
+    % Let xcolor normalise every supported model, including hsb and cmyk.
+    % Unknown-to-us models must not silently be treated as a white canvas.
+    \extractcolorspecs{syn-bg}
+      \l__synaptic_color_bg_model_tl \l__synaptic_color_bg_spec_tl
+    \exp_args:NVV \convertcolorspec
+      \l__synaptic_color_bg_model_tl \l__synaptic_color_bg_spec_tl
+      {rgb} \l__synaptic_color_bg_rgb_tl
+    \seq_set_split:NnV \l__synaptic_color_bg_parts_seq {,}
+      \l__synaptic_color_bg_rgb_tl
+    \fp_set:Nn \l__synaptic_color_bg_lum_fp
+      {
+        0.2126 * \seq_item:Nn \l__synaptic_color_bg_parts_seq {1}
+        + 0.7152 * \seq_item:Nn \l__synaptic_color_bg_parts_seq {2}
+        + 0.0722 * \seq_item:Nn \l__synaptic_color_bg_parts_seq {3}
+      }
+    \fp_compare:nTF { \l__synaptic_color_bg_lum_fp < 0.5 }
+      { \bool_gset_true:N  \g__synaptic_color_bg_dark_bool }
+      { \bool_gset_false:N \g__synaptic_color_bg_dark_bool }
+  }
+
+% Print modes carry the colour through \pagecolor; Beamer uses its background
+% canvas, whose stored expression re-resolves `syn-bg' per frame, so runtime
+% changes reach every subsequent slide without redefining the template.
+\cs_new_protected:Npn \__synaptic_color_apply_page_bg:
+  {
+    \__synaptic_if_beamer:TF
+      { \setbeamercolor{background~canvas}{bg=syn-bg} }
+      { \pagecolor{syn-bg} }
+  }
+
+\cs_new_protected:Npn \__synaptic_color_derive:
+  {
+    % Rebuild the public theme roles from stable base colours on every pass.
+    % This is what makes a background change reversible: a dark canvas may
+    % lift the display colours without losing the registered theme values.
+    \str_if_eq:VnTF \g__synaptic_color_mode_tl { mono }
+      {
+        \__synaptic_color_bg_dark:TF
+          {
+            \colorlet{syn-primary}{white!72!syn-bg}
+            \colorlet{syn-secondary}{white!88!syn-bg}
+            \colorlet{syn-accent}{white!58!syn-bg}
+            \colorlet{syn-danger}{white!76!syn-bg}
+            \colorlet{syn-warning}{white!62!syn-bg}
+            \colorlet{syn-success}{white!70!syn-bg}
+          }
+          {
+            \colorlet{syn-primary}{black!78!syn-bg}
+            \colorlet{syn-secondary}{black!86!syn-bg}
+            \colorlet{syn-accent}{black!68!syn-bg}
+            \colorlet{syn-danger}{black!82!syn-bg}
+            \colorlet{syn-warning}{black!68!syn-bg}
+            \colorlet{syn-success}{black!76!syn-bg}
+          }
+      }
+      {
+        \__synaptic_color_bg_dark:TF
+          {
+            \colorlet{syn-primary}{syn-theme-active-primary!42!white}
+            \colorlet{syn-secondary}{syn-theme-active-secondary!16!white}
+            \colorlet{syn-accent}{syn-theme-active-accent!54!white}
+            \colorlet{syn-danger}{syn-semantic-danger!46!white}
+            \colorlet{syn-warning}{syn-semantic-warning!52!white}
+            \colorlet{syn-success}{syn-semantic-success!48!white}
+          }
+          {
+            \colorlet{syn-primary}{syn-theme-active-primary}
+            \colorlet{syn-secondary}{syn-theme-active-secondary}
+            \colorlet{syn-accent}{syn-theme-active-accent}
+            \colorlet{syn-danger}{syn-semantic-danger}
+            \colorlet{syn-warning}{syn-semantic-warning}
+            \colorlet{syn-success}{syn-semantic-success}
+          }
+      }
+    \__synaptic_color_bg_dark:TF
+      {
+        % Neutral inks are tied to the canvas rather than to a hue.  This
+        % keeps long text calm while the lifted theme roles carry hierarchy.
+        \colorlet{syn-text-dark}{white!94!syn-bg}
+        \colorlet{syn-muted-text}{white!72!syn-bg}
+        \colorlet{syn-decoration-muted}{white!43!syn-bg}
+        \colorlet{syn-rule}{white!18!syn-bg}
+        \colorlet{syn-border}{white!25!syn-bg}
+        \colorlet{syn-faded}{white!12!syn-bg}
+        \colorlet{syn-light}{white!34!syn-bg}
+        \colorlet{syn-on-primary}{black!90!syn-bg}
+        \colorlet{syn-on-danger}{black!90!syn-bg}
+      }
+      {
+        \colorlet{syn-text-dark}{syn-secondary!92!black}
+        \colorlet{syn-muted-text}{syn-secondary!80!syn-bg}
+        \colorlet{syn-decoration-muted}{syn-secondary!42!syn-bg}
+        \colorlet{syn-rule}{syn-primary!24!syn-bg}
+        \colorlet{syn-border}{syn-primary!34!syn-bg}
+        \colorlet{syn-faded}{syn-primary!15!syn-bg}
+        \colorlet{syn-light}{syn-primary!34!syn-bg}
+        \colorlet{syn-on-primary}{white}
+        \colorlet{syn-on-danger}{white}
+      }
+    \str_if_eq:VnTF \g__synaptic_color_mode_tl { screen }
+      { \colorlet{syn-link}{syn-primary} }
+      { \colorlet{syn-link}{syn-text-dark} }
+    % A quiet three-step surface ladder keeps nested components distinct.
+    \colorlet{syn-surface-soft}{syn-primary!2!syn-bg}
+    \colorlet{syn-surface}{syn-primary!4!syn-bg}
+    \colorlet{syn-surface-strong}{syn-primary!8!syn-bg}
+    \colorlet{syn-muted}{syn-muted-text}
+    % Semantic statement inks share theme roots but separate mathematical
+    % content from its solution and commentary.  Derive everything afresh so
+    % dark/light and theme switches never retain a previous surface colour.
+    \colorlet{syn-theorem}{syn-primary}
+    \colorlet{syn-definition}{syn-accent}
+    \colorlet{syn-problem}{syn-primary}
+    \colorlet{syn-solution}{syn-accent}
+    \colorlet{syn-remark}{syn-warning!65!syn-secondary}
+    \colorlet{syn-note}{syn-secondary}
+    \clist_map_inline:nn
+      { theorem, definition, problem, solution, remark, note, warning }
+      {
+        \__synaptic_color_bg_dark:TF
+          {
+            \colorlet{syn-##1-surface}{syn-##1!8!syn-bg}
+            \colorlet{syn-##1-border}{syn-##1!38!syn-bg}
+          }
+          {
+            \str_if_eq:VnTF \g__synaptic_color_mode_tl { print }
+              { \colorlet{syn-##1-surface}{syn-##1!1.5!syn-bg} }
+              { \colorlet{syn-##1-surface}{syn-##1!3!syn-bg} }
+            \colorlet{syn-##1-border}{syn-##1!32!syn-bg}
+          }
+      }
+    \__synaptic_color_apply_page_bg:
+    % Non-Beamer documents have no normal-text colour template.  Update both
+    % the current ink and xcolor's normal-colour snapshot, otherwise ordinary
+    % prose and page numbers revert to black on a dark runtime background.
+    \__synaptic_if_beamer:TF { }
+      {
+        \color{syn-text-dark}
+        \cs_set_eq:NN \default@color \current@color
+        \cs_set_eq:NN \XC@default@color \XC@current@color
+      }
+  }
+
+\cs_new_protected:Npn \__synaptic_color_setup_bg:
+  {
+    \colorlet{syn-bg}{\__synaptic_background:}
+    \__synaptic_color_measure_bg:
+  }
+
+\cs_new_protected:Npn \__synaptic_color_apply_background:
+  {
+    \__synaptic_color_setup_bg:
+    \__synaptic_color_derive:
+  }
+
+\cs_new_protected:Npn \__synaptic_color_use_theme_aux:n #1
+  {
+    \prop_if_in:NnTF \g__synaptic_themes_prop {#1}
+      {
+        \colorlet{syn-theme-active-primary}{syn-theme-#1-primary}
+        \colorlet{syn-theme-active-secondary}{syn-theme-#1-secondary}
+        \colorlet{syn-theme-active-accent}{syn-theme-#1-accent}
+        \tl_gset:Nn \g__synaptic_theme_tl {#1}
+        \__synaptic_color_derive:
+      }
+      {
+        \PackageError{synaptic-color}{Unknown~theme~`#1'}
+          {Define~it~first~with~\string\SynapticDefineTheme.}
+      }
+  }
+
+\cs_new_protected:Npn \__synaptic_color_use_theme:n #1
+  { \exp_args:Ne \__synaptic_color_use_theme_aux:n {#1} }
+
+% #1 name, #2 primary colour expression, #3 secondary expression,
+% optional #4 accent expression. Names are stable lowercase identifiers;
+% existing themes cannot be mutated in place.
+\NewDocumentCommand{\SynapticDefineTheme}{m m m o}
+  {
+    \regex_match:nnTF { \A [a-z] [a-z0-9-]* \Z } {#1}
+      {
+        \prop_if_in:NnTF \g__synaptic_themes_prop {#1}
+          {
+            \PackageError{synaptic-color}{Theme~`#1'~already~exists}
+              {Choose~a~new~theme~name;~themes~are~immutable.}
+          }
+          {
+            % Registered themes outlive the group in which they are defined.
+            % Keep their xcolor values as global as the theme registry, while
+            % leaving the caller's colour-definition scope unchanged.
+            \group_begin:
+              \globalcolorstrue
+              \colorlet{syn-theme-#1-primary}{#2}
+              \colorlet{syn-theme-#1-secondary}{#3}
+              \IfValueTF{#4}
+                { \colorlet{syn-theme-#1-accent}{#4} }
+                { \colorlet{syn-theme-#1-accent}{#2} }
+            \group_end:
+            \prop_gput:Nnn \g__synaptic_themes_prop {#1} { custom }
+          }
+      }
+      {
+        \PackageError{synaptic-color}{Invalid~theme~name~`#1'}
+          {Use~a~lowercase~identifier~containing~letters,~digits,~or~hyphens.}
+      }
+  }
+
+% The background token must exist before the first derivation; the theme
+% selection that follows maps primary/secondary/accent and derives roles.
+\__synaptic_color_setup_bg:
+\__synaptic_color_use_theme:n { \__synaptic_theme: }
+
+%</color>
+%    \end{macrocode}

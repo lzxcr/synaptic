@@ -1,0 +1,12 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+negative-rule=0.0pt
+negative-rail=0.0pt
+negative-radius=0.0pt
+oversized-rule=3.0pt
+oversized-rail=3.0pt
+oversized-radius=6.0pt
+rail-floor-rule=1.2pt
+rail-floor-rail=1.2pt
+rail-floor-radius=2.0pt
+chinese-lecture-suffix=ok

@@ -1,0 +1,17 @@
+\input regression-test.tex
+\documentclass[11pt]{scrartcl}
+\usepackage[lang=zh,cjk-emphasis=font]{synaptic}
+\input font-assertions.tex
+\begin{document}
+\START
+\TYPE{main=\SynapticFontFamily{main}}
+\TYPE{math=\SynapticFontFamily{math}}
+\TYPE{math-bold=\SynapticFontFamily{math-bold}}
+\CheckChineseFace{\emph{中}}{LXGWWenKai-Regular.ttf}
+\CheckChineseFace{\textbf{\emph{中}}}{LXGWWenKai-Medium.ttf}
+\CheckChineseFace{\sffamily\emph{中}}{LXGWWenKai-Regular.ttf}
+\CheckChineseFace{\ttfamily\emph{中}}{LXGWWenKai-Regular.ttf}
+\CheckChineseFace{\emph{\emph{中}}}{SourceHanSerifCN-Regular.otf}
+\TYPE{shared-cjk-emphasis-font-and-restore=ok}
+\END
+\end{document}

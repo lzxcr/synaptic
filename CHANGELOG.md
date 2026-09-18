@@ -1,5 +1,59 @@
 # Changelog
 
+## [6.0.0] — 2026-09-18
+
+### Changed
+
+- Split the documented implementation into fourteen `modules/*.dtx` files.
+  The root driver assembles the documentation; extraction works in both the
+  source tree and l3build's staging directory.
+- Replaced the fixed Libertinus stack and symbol-range patches with explicit
+  font profiles, per-role overrides, and per-role features. Pagella is the
+  default; Termes and Latin Modern profiles are available. The normal and bold
+  mathematics versions are selected together and tested with script sizes.
+  Text-based math alphabets are registered after both versions are created,
+  using real text faces; this prevents version registration from dropping
+  upright, italic, bold, sans, or monospaced math letters.
+- Added Source Han and Fandol CJK profiles. Chinese emphasis uses upright
+  family weights by default; a separate emphasis font is optional.
+- Added the jade palette, `syn-paper` canvas, and separate problem, solution,
+  and remark colour roles. Cards use soft surfaces, thin enclosing borders,
+  and restrained semantic rails, including on dark and monochrome canvases.
+- Folded the former two-symbol regression into the complete font-profile
+  suite, which also asserts actual glyph families, weights, and restoration.
+- Added locally scoped `\SynapticStatementTitle` for a complete custom heading
+  while retaining the statement's counter and hyperlink behavior.
+- Normalised border weights to `0pt`–`3pt` before resolving card rails;
+  running-head separators now use the same effective rule weight. Centralised
+  the 5pt gap used by presentation cards.
+- Aligned lecture and notes title groups to the left, unified muted subtitle
+  ink, and placed notes-card headings and bodies on one continuous surface.
+  Refreshed the notes example with the jade palette and mathematical content.
+- Updated the English and Chinese manuals, font and colour guides, and README
+  with consistent option ranges, working Chinese examples, installation
+  instructions, and the current module and verification workflows.
+
+### Fixed
+
+- Convert every xcolor background model to RGB before testing brightness, so
+  dark HSB backgrounds select light text correctly and CMYK uses xcolor's
+  actual conversion.
+- Retain custom theme base colours beyond the defining TeX group, matching
+  the persistent theme registry.
+- Scope Beamer card state to each statement environment, so native and
+  Synaptic statements can nest without closing the wrong card.
+- Removed duplicated spacing before journal authors, closed the abstract
+  boundary when keywords are absent, and corrected Chinese lecture-number
+  labels on Beamer frames.
+- Require all ten expected documentation and example PDFs and logs to exist
+  and be nonempty during verification. Font and PDF backend warnings now fail the
+  diagnostic scan, and scanner failures cannot silently pass.
+
+This release intentionally changes the default type design. Font settings
+are load-time options; documents requiring another design should select it
+explicitly. The default math face includes `\Subset` and `\Supset`, preserving
+coverage from the earlier two-symbol fix without a separate fallback font.
+
 ## [5.4.0] — 2026-09-14
 
 ### Added

@@ -1,0 +1,46 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+main=texgyrepagella-regular.otf
+math=latinmodern-math.otf
+math-bold=texgyretermes-math.otf
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `latinmodern-math.otf' (encoding: TU).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(1)/m/n' will be
+(Font)              scaled to size 9.80061pt on input line ....
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `texgyreheros-regular.otf' (encoding: TU).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(1)/m/n' will be
+(Font)              scaled to size 7.25246pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(1)/m/n' will be
+(Font)              scaled to size 5.39035pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyrecursor-regular.otf(1)/m/n' will be
+(Font)              scaled to size 12.3154pt on input line ....
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `texgyrecursor-regular.otf' (encoding: TU).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+LaTeX Font Info:    Font shape `TU/texgyrecursor-regular.otf(1)/m/n' will be
+(Font)              scaled to size 9.11339pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyrecursor-regular.otf(1)/m/n' will be
+(Font)              scaled to size 6.77347pt on input line ....
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `texgyretermes-math.otf' (encoding: TU).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(1)/b/n' will be
+(Font)              scaled to size 9.51022pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(1)/b/n' will be
+(Font)              scaled to size 7.03757pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(1)/b/n' will be
+(Font)              scaled to size 5.23064pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyrecursor-regular.otf(1)/b/n' will be
+(Font)              scaled to size 11.75183pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyrecursor-regular.otf(1)/b/n' will be
+(Font)              scaled to size 8.69635pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyrecursor-regular.otf(1)/b/n' will be
+(Font)              scaled to size 6.46352pt on input line ....
+normal-bold-script-scriptscript-restored=ok

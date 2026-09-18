@@ -1,0 +1,22 @@
+\input regression-test.tex
+\documentclass[11pt]{scrartcl}
+\usepackage[font-profile=pagella]{synaptic}
+\input font-assertions.tex
+\begin{document}
+\START
+\TYPE{main=\SynapticFontFamily{main}}
+\TYPE{math=\SynapticFontFamily{math}}
+\TYPE{math-bold=\SynapticFontFamily{math-bold}}
+\ExplSyntaxOn
+% Redirect only these diagnostics so the regression can continue after them.
+\msg_redirect_name:nnn {synaptic} {font-missing} {warning}
+\prop_gput:Nnn \g__synaptic_font_families_prop {main}
+  {SynapticMissingFontForRegression}
+\__synaptic_font_require:n {main}
+\msg_redirect_name:nnn {synaptic} {math-role-feature} {warning}
+\keys_set:nn {synaptic/math-role-features} {range={"22D0-"22D1}}
+\keys_set:nn {synaptic/math-role-features} {version=bold}
+\ExplSyntaxOff
+\TYPE{missing-font-and-reserved-math-features-diagnosed=ok}
+\END
+\end{document}

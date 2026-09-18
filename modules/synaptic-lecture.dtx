@@ -1,0 +1,96 @@
+% \subsection{synaptic-lecture}
+%    \begin{macrocode}
+%<*lecture>
+\NeedsTeXFormat{LaTeX2e}[2023/11/01]
+\ProvidesExplPackage{synaptic-lecture}{2026-09-18}{6.0.0}
+  {Synaptic~Lecture~Mode}
+
+% ---------------------------------------------------------------------------
+% Larger section headings for lecture
+% ---------------------------------------------------------------------------
+\RequirePackage[singlespacing=true]{scrlayer-scrpage}
+\RequirePackage{needspace}
+
+\AddToHook{begindocument/before}
+  {
+    \setkomafont{section}{\normalfont\LARGE\bfseries\sffamily\color{syn-primary}}
+    \setkomafont{subsection}{\normalfont\Large\bfseries\sffamily\color{syn-primary!80}}
+
+    \RedeclareSectionCommand[
+      beforeskip = -4.5ex plus -1ex minus -.2ex,
+      afterskip  = 2.5ex plus .2ex
+    ]{section}
+    \RedeclareSectionCommand[
+      beforeskip = -3.0ex plus -0.5ex minus -.1ex,
+      afterskip  = 1.5ex plus .1ex
+    ]{subsection}
+  }
+
+% ---------------------------------------------------------------------------
+% Course navigation
+% ---------------------------------------------------------------------------
+\cs_new:Npn \__synaptic_lecture_running_left:
+  {
+    \tl_if_empty:NTF \g__synaptic_course_code_tl
+      { \g__synaptic_course_tl }
+      { \g__synaptic_course_code_tl }
+  }
+
+\cs_new:Npn \__synaptic_lecture_running_right:
+  {
+    \tl_if_empty:NF \g__synaptic_lecture_number_tl
+      { \c__synaptic_label_lecture_tl\nobreakspace\g__synaptic_lecture_number_tl
+        \__synaptic_if_lang_zh:TF {~讲} {}\enspace }
+    \__synaptic_title_running:
+  }
+
+\clearpairofpagestyles
+\ihead{\__synaptic_layout_header_mark:\__synaptic_lecture_running_left:}
+\ohead{\__synaptic_lecture_running_right:}
+\ofoot*{\__synaptic_layout_footer_mark:\enspace\pagemark}
+\setkomafont{pageheadfoot}
+  {\normalfont\footnotesize\sffamily\color{syn-muted-text}}
+\pagestyle{scrheadings}
+\__synaptic_layout_headsepline:
+
+% Lecture teaching cards.  These extend the shared card primitive, so the rail
+% width, the corner radius, the padding, and the inter-card gap all come from
+% the design-token layer rather than being restated here.  `learning-goals' is
+% the one card in the bundle that keeps the plain (unrailed) surface: it opens a
+% lecture, so it should read as a quiet band rather than as a semantic claim.
+\tcbset{
+  synaptic/learning-goals/.style={
+    synaptic/card-base,
+    breakable,
+    coltext     = syn-text-dark,
+    fonttitle   = \bfseries\sffamily,
+    coltitle    = syn-primary,
+    attach~title~to~upper = {\quad},
+    before~skip = \c__synaptic_card_gap_dim,
+    after~skip  = \c__synaptic_card_gap_dim
+  },
+  synaptic/lecture-summary/.style={
+    synaptic/card-railed,
+    breakable,
+    colback     = syn-surface,
+    fonttitle   = \bfseries\sffamily,
+    coltitle    = syn-primary,
+    attach~title~to~upper = {\quad},
+    borderline~west = {\g__synaptic_rail_dim}{0pt}{syn-accent},
+    before~skip = \c__synaptic_card_gap_dim,
+    after~skip  = \c__synaptic_card_gap_dim
+  }
+}
+
+\NewDocumentEnvironment{synlearninggoals}{}
+  {\begin{tcolorbox}[synaptic/learning-goals,
+      title={\c__synaptic_label_learning_goals_tl}]}
+  {\end{tcolorbox}}
+
+\NewDocumentEnvironment{synlecturesummary}{}
+  {\begin{tcolorbox}[synaptic/lecture-summary,
+      title={\c__synaptic_label_summary_tl}]}
+  {\end{tcolorbox}}
+
+%</lecture>
+%    \end{macrocode}

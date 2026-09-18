@@ -14,11 +14,11 @@
 
 \SynapticHeader{synaptic 技术参考}
 \SynapticSubHeader{架构、不变量与发布流程}
-\SynapticPreprint{v5.3.0}
+\SynapticPreprint{v6.0.0}
 \SynapticTitle{synaptic 技术参考}
 \SynapticAuthor{synaptic 项目}
 \SynapticAffiliation{开源 LaTeX 社区}
-\SynapticSubject{synaptic 5.3.0 技术参考}
+\SynapticSubject{synaptic 6.0.0 技术参考}
 \SynapticKeywords{LaTeX3, 架构, l3build, 回归测试}
 
 \begin{synabstract}
@@ -30,6 +30,11 @@
 \SynapticMakeTitle
 
 \section{架构}
+
+实现按职责拆为 \texttt{modules/} 下的十四个文档化源码模块。
+\texttt{synaptic.dtx} 为文档入口，\texttt{synaptic.ins} 同时支持源码树
+与 l3build 展平后的工作目录。维护时修改模块，不修改生成的宏包。
+
 
 \begin{verbatim}
 synaptic.sty
@@ -62,7 +67,7 @@ synaptic.sty
   \texttt{synaptic-base.sty} & 核心 & 引擎/文档类检查、键系统、分发 \\
   \texttt{synaptic-lang-*.def} & 数据 & 双语标签常量 \\
   \texttt{synaptic-color.sty} & 核心 & 主题登记、语义令牌、交付模式 \\
-  \texttt{synaptic-fonts.sty} & 核心 & 固定的西文与中文字体栈 \\
+  \texttt{synaptic-fonts.sty} & 核心 & 字体预设与角色解析 \\
   \texttt{synaptic-layout.sty} & 核心 & 设计令牌、共享卡片原语、页面几何、标题 \\
   \texttt{synaptic-theorem.sty} & 核心 & 定理样式、环境、证明 \\
   \texttt{synaptic-title.sty} & 核心 & 元数据模型与五种标题渲染器 \\
@@ -78,18 +83,18 @@ synaptic.sty
   \toprule
   \textbf{模式} & \textbf{文档类不变量} & \textbf{附加模块} \\
   \midrule
-  journal & KOMA 文章/报告类 & journal \\
+  journal & KOMA-Script & journal \\
   book & 含章和前文接口的 KOMA 类 & book \\
-  lecture & KOMA 文章/报告类 & lecture \\
-  notes & KOMA 文章/报告类 & notes \\
+  lecture & KOMA-Script & lecture \\
+  notes & KOMA-Script & notes \\
   beamer & Beamer 文档类 & beamer \\
   \bottomrule
 \end{tabularx}}
 
 \section{配置生命周期}
 
-宏包级 \texttt{synaptic} 键系统在模块加载前执行。模式、语言、标题布局、
-版心尺度、密度、编号、输出颜色模式、定理样式和装订偏移因此成为结构不变量。
+宏包级 \texttt{synaptic} 键系统在模块加载前执行。模式、语言、字体角色与特性、标题布局、
+版心尺度、密度、编号、输出颜色模式、定理样式、设计尺寸和装订偏移因此成为结构不变量。
 运行时键系统只暴露无需重载宏包就能应用的
 \texttt{theme}、\texttt{background}、\texttt{toc} 和 \texttt{toc-layout}。运行时请求中的结构键与未知键
 直接报错；宏包选项中的未知键同样报错。
@@ -103,10 +108,10 @@ Beamer 文档类，四种纸面模式要求 KOMA-Script。LuaLaTeX 与文档类�
 以下性质由实现有意保证，并由回归套件守护。
 
 \begin{itemize}
-  \item \textbf{确定性排版}。固定字体栈，行距、版心与标题尺寸全部显式，
+  \item \textbf{确定性排版}。确定的字体预设，行距、版心与标题尺寸全部显式，
     不因机器上的额外字体而改变设计。
-  \item \textbf{不全局屏蔽坏盒子}。emergencystretch 与 tolerance 经过调校，
-    溢出与欠满警告保留给作者。
+  \item \textbf{宏包不全局屏蔽坏盒子}。emergencystretch 与 tolerance 经过调校，
+    用户文档中的溢出与欠满警告仍然可见。
   \item \textbf{不强制纸张、不重置页码}。几何布局跟随文档类；期刊标题不会
     悄悄重新开始页码。
   \item \textbf{只做一次 Unicode 转换}。PDF 元数据以源词元交给 hyperref；
@@ -124,29 +129,48 @@ Beamer 文档类，四种纸面模式要求 KOMA-Script。LuaLaTeX 与文档类�
 内置主题登记在全局属性表中。启用主题时，主色、辅色与强调色先复制到稳定基色角色，
 再派生公开显示色、三档表面、边框、分隔线、链接、可读弱化文字、装饰浅色与正文色。页面背景键
 \texttt{background}（任意 xcolor 表达式）成为 \texttt{syn-bg} 基础令牌；所有
-派生角色与它混合，并按相对亮度切换：背景偏暗时中性文字翻转成浅色墨，品牌色、强调色与状态色同步提亮。
+派生角色与它混合。xcolor 先将所选颜色模型转换为 RGB，再按加权亮度切换：
+背景偏暗时中性文字翻转成浅色墨，品牌色、强调色与状态色同步提亮。
 稳定基色不被覆写，因而后续背景切换可逆。print 与 mono 输出模式只改变同一派生过程，不改变组件代码。
 危险、警告和成功色保留独立于品牌配色的稳定语义基色。
+亮度阈值是适配启发式，不保证任意自定义颜色组合的对比度；完整灰度输出需要中性背景。
 
 \begin{verbatim}
-\SynapticDefineTheme{名称}{主色}{辅色}[强调色]
-\SynapticSetup{theme=名称}
+\SynapticDefineTheme{brand}{blue!70!black}
+  {gray!80!black}[orange!80!black]
+\SynapticSetup{theme=brand}
 \end{verbatim}
 
 颜色参数是 xcolor 表达式。主题名必须是经过校验的小写标识符；定义不可变，
 启用操作显式完成。
+主题注册与基色定义在调用 \DocCmd{SynapticDefineTheme} 的分组结束后仍可使用。
 
 \subsection{字体选择}
 
-字体探测只负责校验固定字体栈：西文正文与数学使用 Libertinus Serif、Sans、Mono
-和 Math；其粗体数学版本由同一 Libertinus Math 字面确定性合成。\texttt{lang=zh}
-以无预设字体方案加载 ctex，中文使用思源宋体/黑体 CN，
-中文强调使用霞鹜文楷。缺少字体直接报错，不触发另一套视觉设计。
+字体配置分为预设、角色覆盖与角色特性三层。默认
+\texttt{font-profile=pagella} 使用 TeX Gyre Pagella 正文与数学，搭配
+Heros 无衬线与 Cursor 等宽；另有 \texttt{termes}、\texttt{latin-modern}。
+预设使用明确的 TeX 发行版字体文件，不按本机字体列表猜测设计。
+\texttt{font-main}、\texttt{font-sans}、\texttt{font-mono}、\texttt{font-math}
+分别覆盖对应角色，配套 \texttt{font-...-features} 可设置 fontspec 特性。
+
+中文默认 \texttt{cjk-profile=source-han}，也可选发行版自带的
+\texttt{cjk-profile=fandol}。强调默认使用同家族直立字重；
+\texttt{cjk-emphasis=font} 可启用独立强调字体，不合成中文斜体。
+所选字体缺失即报配置错误。
+
+默认数学字体完整包含 \DocCmd{Subset} 与 \DocCmd{Supset}，无需逐符号补丁。
+\texttt{font-math-bold} 可指定真实粗体数学字面；未指定时，为所选数学字体
+显式合成一次粗体版本。粗体分组结束后恢复正常版本。
+两个数学版本注册完成后，再绑定正文数学字母表，使 \DocCmd{mathrm}、\DocCmd{mathit}、
+\DocCmd{mathbf}、\DocCmd{mathsf} 与 \DocCmd{mathtt} 在两种版本中均使用真实文字字面。
+数学角色特性不允许覆盖 \texttt{range} 或 \texttt{version}。
+完整角色及特性优先级见 \texttt{docs/font-system.md}。
 
 \subsection{版式与文档结构}
 
 页面布局结合模式默认值、版心尺度与密度档位。journal 与 lecture 优先适中行长，notes
-支持紧凑单栏/双栏，book 使用镜像内外边、装订补偿、外侧页眉和空白偶数页。孤行惩罚、
+支持紧凑单栏/双栏，book 使用镜像内外边、装订补偿、外侧页眉和简洁的双面空白页。孤行惩罚、
 垂直节奏、列表间距、行距与段首缩进都是明确配置，
 不再用全局方式隐藏坏盒子。
 
@@ -156,6 +180,11 @@ Beamer 走独立分支：由文档类保持对幻灯片画布的所有权，\tex
 带轨道且安全钳制的进度页脚，以及显式的目录与章节过渡帧命令。布局模块持有设计令牌层，并声明两个卡片原语——平面表面的
 \texttt{synaptic/card-base} 与其语义变体 \texttt{synaptic/card-railed}——由标题元数据与各模式卡片继承。定理模块提供陈述样式，
 并继承这两个原语而不是重述它们。
+Beamer 卡片状态限定在各陈述环境内部，原生与 Synaptic 陈述相互嵌套时，
+内层结束后会恢复外层正确的卡片闭合分支。
+设计尺寸统一规范化：\texttt{rule-weight} 钳制在 0pt--3pt，\texttt{rail-width}
+介于有效线宽与 3pt 之间，\texttt{card-radius} 钳制在 0pt--6pt。
+页眉分隔线使用同一有效线宽；演示卡片共用独立的 5pt 间距令牌。
 
 KOMA 标题字体与间距在 \texttt{begindocument/before} 钩子中安装，所有编号层级共用
 无衬线标题家族：\texttt{section} 用主色，\texttt{subsection} 用深色，
@@ -165,7 +194,7 @@ microtype、图表标题标点、列表与模式化公式编号由布局模块�
 \texttt{headsepline} 字体着色，使装饰线比页眉文字更浅。
 
 目录通过 KOMA 的 \texttt{\string\DeclareTOCStyleEntry} 在其输出前立即细化：顶层条目
-以加粗主色重现将页面标题颜色，深层条目保持深色，并收紧编号对齐与垂直节奏。图表标题
+以加粗主色呼应页面标题，深层条目保持深色，并收紧编号对齐与垂直节奏。图表标题
 标签使用次要主题色。
 
 \subsection{标题与元数据}
@@ -190,12 +219,19 @@ thmtools 在 amsthm 之上定义 plain、definition 和 remark 三种样式。�
 \texttt{synclaim}、\texttt{synproperty}、\texttt{synexample}、\texttt{synexercise}、
 \texttt{syncriterion}、\texttt{synconvention}、\texttt{synproblem}、\texttt{synsolution}、
 \texttt{synremark}、\texttt{synnote} 与 \texttt{synwarning}）使用模式化共享计数器：
-书籍默认按章，其他模式默认按节。在 \texttt{theorem-style=boxed} 之下，编号的陈述
-环境在 \texttt{\string\begin{document}} 处由 tcolorbox 包装（主题色背景配西侧强调条）；
+书籍默认按章，其他模式默认按节。在 \texttt{theorem-style=boxed} 之下，陈述
+环境在 \texttt{\string\begin{document}} 处由 tcolorbox 包装，
+\texttt{numbering=none} 时同样加框；
+标题、浅表面、边框与西侧强调条按陈述角色选择，表面与边框分别使用
+\texttt{syn-ROLE-surface} 和 \texttt{syn-ROLE-border}，正文保持
+\texttt{syn-text-dark}。
 \texttt{synproof} 保持无框，且不会重定义标准 \texttt{proof}。
-\texttt{theorem-style=plain} 关闭陈述包装。例题与练习为
+\texttt{theorem-style=plain} 关闭陈述包装并保留角色标题色。角色映射与颜色派生规则见
+\texttt{docs/color-system.md}。例题与练习为
 plain 样式陈述，警告使用注记呈现。由于所有陈述共享定理计数器，本模块还会按真实结构
 父级重建每个环境的超链接锚点（\texttt{theH<名称>}），保证跨章跨节的链接唯一。
+\DocCmd{SynapticStatementTitle} 将完整标题保存在局部状态中，
+只改变可见标题，不替换计数器、链接锚点或引用元数据。
 
 \section{命名空间规则}
 
@@ -218,13 +254,16 @@ expl3 的 \texttt{g} 与 \texttt{l} 前缀只描述生命周期，不描述所�
 \texttt{g\_\_synaptic\_...}，短期临时值使用 \texttt{l\_\_synaptic\_...}。
 
 新公开名必须遵循同样的所有权规则。\verb|\SynapticNewTheorem| 接受的自定义
-环境名以 \texttt{syn} 开头且只含小写字母与数字；未命名空间化或重名都会报错。
+环境名以 \texttt{syn} 后接一个小写字母开头，其余只含小写字母与数字；
+未命名空间化或重名都会报错。
 
 \section{扩展点}
 
 \begin{itemize}
-  \item 在新的 \texttt{synaptic-lang-*.def} 中增加标签，再扩展语言键与定义文件分发。
-  \item 新字体组需同时增加完整性谓词、设置函数、显式分支，并明确其在自动链中的位置。
+  \item 在新的 \texttt{modules/synaptic-lang-*.dtx} 源文件中增加标签，
+    扩展 DocStrip 提取，再更新语言键与定义文件分发。
+  \item 新字体预设只登记角色默认值，解析、验证与加载复用同一管线；
+    同步说明依赖并补充对应字体回归测试。
   \item 新模式需扩展基础键系统、文档类验证、布局分发、标题/目录分发和模块加载器，
     并声明、测试必需的文档类能力。
   \item 视觉扩展应基于语义颜色令牌，而不是固定 RGB 值。
@@ -233,13 +272,13 @@ expl3 的 \texttt{g} 与 \texttt{l} 前缀只描述生命周期，不描述所�
 
 \section{自动化验证}
 
-\texttt{synaptic.dtx} 是唯一源头。DocStrip 通过 \texttt{synaptic.ins} 生成可安装的
+\texttt{modules/*.dtx} 是实现源，\texttt{synaptic.dtx} 汇编其文档。DocStrip 通过 \texttt{synaptic.ins} 生成可安装的
 \texttt{.sty} 和 \texttt{.def} 文件到 \texttt{build/unpacked}。提取模块、编译 PDF
 与发布压缩包均不跟踪，因此实现只有一个需要审阅和更新的事实来源。
 
 回归测试的组织方式如下：
 
-{\setlength{\parindent}{0pt}\noindent\begin{tabularx}{\textwidth}{@{}l Y@{}}
+{\setlength{\parindent}{0pt}\noindent\begin{tabularx}{\textwidth}{@{}Y Y@{}}
   \toprule
   \textbf{测试组} & \textbf{覆盖内容} \\
   \midrule
@@ -247,11 +286,15 @@ expl3 的 \texttt{g} 与 \texttt{l} 前缀只描述生命周期，不描述所�
   行为、导航与默认值 \\
   \texttt{book-zh}、\texttt{lecture-zh}、\texttt{journal-zh}、\texttt{beamer-zh}、
   \texttt{language-zh} & 中文标签、CJK 字体与双语层次 \\
-  \texttt{themes} & 五种内置主题与自定义主题循环 \\
+  \texttt{themes} & 内置主题与自定义主题循环 \\
+  \texttt{background*}、\texttt{theme-scope} & 颜色模型、背景切换与主题定义持久性 \\
+  \texttt{fonts-*} & 字体角色、真实字重、数学字母、覆盖顺序与错误诊断 \\
+  \texttt{semantic-*} & 角色色彩、卡片、标题与 Beamer 呈现 \\
   \texttt{color-mode-print}、\texttt{options} & 打印与单色交付模式 \\
   \texttt{customization} & 运行时设置与自定义定理 \\
   \texttt{toc-layouts}、\texttt{title-layouts} & 目录与标题构成 \\
   \texttt{layout-profiles} & 密度、版心尺度、装订偏移 \\
+  \texttt{layout-tokens} & 尺寸边界与中文讲次标签 \\
   \texttt{theorem-boxes}、\texttt{strict-options} & 完整陈述族、命名空间验证与严格选项错误 \\
   \texttt{book-full} & 完整标题序列与前后文流程 \\
   \texttt{lecture-continuous} & 连续编号档案 \\
@@ -259,8 +302,11 @@ expl3 的 \texttt{g} 与 \texttt{l} 前缀只描述生命周期，不描述所�
 \end{tabularx}}
 
 每组使用标准引擎排版一份文档，并将规范化日志与已提交的期望文件比较。共享入口
-\texttt{scripts/verify} 运行套件、构建源码文档、四份手册和所有示例，并在出现警告、
-溢出盒子、缺字符或 TeX 错误时失败；CI 调用同一入口。
+\texttt{scripts/verify} 运行套件，构建源码文档、四份手册和五份示例，
+并检查预期的十份 PDF 与日志均存在且非空。LaTeX、宏包、文档类或 PDF 后端警告、
+溢出盒子、缺字符与 TeX 错误均使验证失败；CI 调用同一入口。
+中文手册与源码文档需要思源 CN 字体；字体回归还会验证可选的霞鹜文楷强调预设。
+视觉调整之后仍需检查渲染页面，日志扫描不能替代视觉审阅。
 
 \section{源码与发布流程}
 

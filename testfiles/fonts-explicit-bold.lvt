@@ -1,0 +1,12 @@
+\input regression-test.tex
+\documentclass[11pt]{scrartcl}
+\usepackage[font-math={latinmodern-math.otf},font-math-bold={texgyretermes-math.otf}]{synaptic}
+\input font-assertions.tex
+\begin{document}
+\START
+\TYPE{main=\SynapticFontFamily{main}}
+\TYPE{math=\SynapticFontFamily{math}}
+\TYPE{math-bold=\SynapticFontFamily{math-bold}}
+\CheckMathStyles{0}
+\END
+\end{document}

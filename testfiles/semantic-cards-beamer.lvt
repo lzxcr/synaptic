@@ -1,0 +1,54 @@
+\input regression-test.tex
+\documentclass{beamer}
+\usepackage[mode=beamer,theme=jade,numbering=continuous]{synaptic}
+\newcounter{semanticcards}
+\AddToHook{env/tcolorbox/before}{\stepcounter{semanticcards}}
+\ExplSyntaxOn
+\tl_new:N\g__synaptic_test_title_tl
+\tl_new:N\g__synaptic_test_next_title_tl
+\NewDocumentCommand\RecordProblemTitle{}
+  {\tl_gset_eq:NN\g__synaptic_test_title_tl\l__synaptic_statement_title_tl}
+\NewDocumentCommand\RecordNextTitle{}
+  {\tl_gset_eq:NN\g__synaptic_test_next_title_tl\l__synaptic_statement_title_tl}
+\ExplSyntaxOff
+\begin{document}
+\START
+\OMIT
+\begin{frame}{Semantic cards}
+\begingroup
+\SynapticStatementTitle{Problem A}
+\begin{synproblem}
+\RecordProblemTitle
+A problem with one card and one heading.
+\end{synproblem}
+\endgroup
+\begin{synsolution}
+\RecordNextTitle
+A solution with its original heading.
+\end{synsolution}
+\begin{theorem}A native theorem uses a native card.\end{theorem}
+\end{frame}
+\TIMO
+\TYPE{card-count=\arabic{semanticcards}}
+\ExplSyntaxOn
+\TYPE{problem-title=\tl_to_str:N\g__synaptic_test_title_tl}
+\TYPE{next-title=\tl_to_str:N\g__synaptic_test_next_title_tl}
+\ExplSyntaxOff
+\TYPE{shared-counter=\arabic{syntheorem}}
+\OMIT
+\setcounter{semanticcards}{0}
+\begin{frame}{Native statement inside a semantic card}
+\begin{syntheorem}An outer semantic theorem.
+\begin{example}A native example.\end{example}
+\end{syntheorem}
+\end{frame}
+\begin{frame}{Semantic statement inside a native card}
+\begin{theorem}An outer native theorem.
+\begin{synexample}A semantic example.\end{synexample}
+\end{theorem}
+\end{frame}
+\TIMO
+\TYPE{nested-card-count=\arabic{semanticcards}}
+\TYPE{nested-shared-counter=\arabic{syntheorem}}
+\END
+\end{document}

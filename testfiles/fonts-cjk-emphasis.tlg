@@ -1,0 +1,67 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+main=texgyrepagella-regular.otf
+math=texgyrepagella-math.otf
+math-bold=texgyrepagella-math.otf
+LaTeX Font Info:    Font shape `LTJY3/SourceHanSerifCN(0)/m/it' will be
+(Font)              scaled to size 10.40245pt on input line ....
+LaTeX Font Info:    Font shape `LTJY3/SourceHanSerifCN(0)/b/n' will be
+(Font)              scaled to size 10.40245pt on input line ....
+LaTeX Font Info:    Font shape `LTJY3/SourceHanSerifCN(0)/b/it' will be
+(Font)              scaled to size 10.40245pt on input line ....
+Package fontspec Info: 
+(fontspec)             Source Han Sans CN scale = 0.95.
+Package fontspec Info: 
+(fontspec)             Source Han Sans CN scale = 0.95.
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(0)/m/n' will be
+(Font)              scaled to size 9.80061pt on input line ....
+(load cache: extra_sourcehansanscn-bold.luc)
+Package fontspec Info: 
+(fontspec)             Source Han Sans CN Bold scale = 0.95.
+Package fontspec Info: 
+(fontspec)             LXGW WenKai scale = 0.95.
+Package fontspec Info: 
+(fontspec)             LXGW WenKai Medium scale = 0.95.
+Package fontspec Info: 
+(fontspec)             Font family 'SourceHanSansCN(0)' created for font 'Source Han Sans CN' with options [NFSSEncoding=LTJY3,JFM=zh_CN/quanjiao,Scale={0.95},ItalicFont={* Bold},BoldItalicFont={* Bold},BoldFont={Source Han Sans CN Bold},ItalicFont={Source Han Sans CN Bold},BoldItalicFont={Source Han Sans CN Heavy},ItalicFont={LXGW WenKai},ItalicFeatures={},BoldItalicFont={LXGW WenKai Medium},BoldItalicFeatures={},LTJFONTUID=2].
+(fontspec)              
+(fontspec)              This font family consists of the following NFSS series/shapes:
+(fontspec)              
+(fontspec)             - 'normal' (m/n) with NFSS spec.: <->s*[0.95]"name:Source Han Sans CN:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
+(fontspec)             - 'bold' (b/n) with NFSS spec.: <->s*[0.95]"name:Source Han Sans CN Bold:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
+(fontspec)             - 'italic' (m/it) with NFSS spec.: <->s*[0.95]"name:LXGW WenKai:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
+(fontspec)             - 'bold italic' (b/it) with NFSS spec.: <->s*[0.95]"name:LXGW WenKai Medium:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
+LaTeX Font Info:    Font shape `LTJY3/SourceHanSansCN(0)/m/n' will be
+(Font)              scaled to size 10.40245pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyreheros-regular.otf(0)/m/it' will be
+(Font)              scaled to size 9.80061pt on input line ....
+LaTeX Font Info:    Font shape `LTJY3/SourceHanSansCN(0)/m/it' will be
+(Font)              scaled to size 10.40245pt on input line ....
+Package fontspec Info: 
+(fontspec)             Source Han Sans CN scale = 0.95.
+Package fontspec Info: 
+(fontspec)             Source Han Sans CN scale = 0.95.
+LaTeX Font Info:    Font shape `TU/texgyrecursor-regular.otf(0)/m/n' will be
+(Font)              scaled to size 12.3154pt on input line ....
+Package fontspec Info: 
+(fontspec)             Source Han Sans CN Bold scale = 0.95.
+Package fontspec Info: 
+(fontspec)             LXGW WenKai scale = 0.95.
+Package fontspec Info: 
+(fontspec)             LXGW WenKai Medium scale = 0.95.
+Package fontspec Info: 
+(fontspec)             Font family 'SourceHanSansCN(1)' created for font 'Source Han Sans CN' with options [NFSSEncoding=LTJY3,JFM=zh_CN/quanjiao,Scale={0.95},ItalicFont={* Bold},BoldItalicFont={* Bold},BoldFont={Source Han Sans CN Bold},ItalicFont={Source Han Sans CN Bold},BoldItalicFont={Source Han Sans CN Heavy},ItalicFont={LXGW WenKai},ItalicFeatures={},BoldItalicFont={LXGW WenKai Medium},BoldItalicFeatures={},LTJFONTUID=3].
+(fontspec)              
+(fontspec)              This font family consists of the following NFSS series/shapes:
+(fontspec)              
+(fontspec)             - 'normal' (m/n) with NFSS spec.: <->s*[0.95]"name:Source Han Sans CN:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
+(fontspec)             - 'bold' (b/n) with NFSS spec.: <->s*[0.95]"name:Source Han Sans CN Bold:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
+(fontspec)             - 'italic' (m/it) with NFSS spec.: <->s*[0.95]"name:LXGW WenKai:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
+(fontspec)             - 'bold italic' (b/it) with NFSS spec.: <->s*[0.95]"name:LXGW WenKai Medium:mode=node;script=latn;language=dflt;jfm=zh_CN/quanjiao;"
+LaTeX Font Info:    Font shape `LTJY3/SourceHanSansCN(1)/m/n' will be
+(Font)              scaled to size 10.40245pt on input line ....
+LaTeX Font Info:    Font shape `TU/texgyrecursor-regular.otf(0)/m/it' will be
+(Font)              scaled to size 12.3154pt on input line ....
+LaTeX Font Info:    Font shape `LTJY3/SourceHanSansCN(1)/m/it' will be
+(Font)              scaled to size 10.40245pt on input line ....
+shared-cjk-emphasis-font-and-restore=ok

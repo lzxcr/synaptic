@@ -1,0 +1,643 @@
+% \subsection{synaptic-beamer}
+%    \begin{macrocode}
+%<*beamer>
+\NeedsTeXFormat{LaTeX2e}[2023/11/01]
+\ProvidesExplPackage{synaptic-beamer}{2026-09-18}{6.0.0}
+  {Synaptic~Beamer~Mode}
+
+% ---------------------------------------------------------------------------
+% Slide measure and typography
+% ---------------------------------------------------------------------------
+\dim_new:N \g__synaptic_beamer_margin_dim
+\dim_new:N \l__synaptic_beamer_inner_width_dim
+\dim_new:N \l__synaptic_beamer_progress_dim
+
+\cs_new_protected:Npn \__synaptic_beamer_apply_measure:
+  {
+    \str_case:VnF \g__synaptic_measure_tl
+      {
+        { narrow }   { \dim_gset:Nn \g__synaptic_beamer_margin_dim { 0.075\paperwidth } }
+        { standard } { \dim_gset:Nn \g__synaptic_beamer_margin_dim { 0.055\paperwidth } }
+        { wide }     { \dim_gset:Nn \g__synaptic_beamer_margin_dim { 0.035\paperwidth } }
+      }
+      { \dim_gset:Nn \g__synaptic_beamer_margin_dim { 0.055\paperwidth } }
+    \setbeamersize{
+      text~margin~left  = \dim_use:N \g__synaptic_beamer_margin_dim,
+      text~margin~right = \dim_use:N \g__synaptic_beamer_margin_dim
+    }
+    \dim_set:Nn \l__synaptic_beamer_inner_width_dim
+      { \paperwidth - 2\g__synaptic_beamer_margin_dim }
+  }
+\__synaptic_beamer_apply_measure:
+
+\usefonttheme{professionalfonts}
+\setbeamerfont{normal~text}{family=\sffamily,size=\normalsize}
+% The title is the loudest element on the title frame, so `\LARGE' is enough to
+% establish it: `\huge' made a long course title wrap across three lines and
+% pushed the metadata off the slide in a 16:9 frame.
+\setbeamerfont{title}{family=\sffamily,series=\bfseries,size=\LARGE}
+\setbeamerfont{subtitle}{family=\sffamily,series=\mdseries,size=\large}
+\setbeamerfont{frametitle}{family=\sffamily,series=\bfseries,size=\Large}
+\setbeamerfont{framesubtitle}{family=\sffamily,series=\mdseries,size=\small}
+\setbeamerfont{section~title}{family=\sffamily,series=\bfseries,size=\huge}
+\setbeamerfont{block~title}{family=\sffamily,series=\bfseries,size=\normalsize}
+\setbeamerfont{block~body}{family=\sffamily,size=\normalsize}
+\setbeamerfont{caption}{family=\sffamily,size=\small}
+\setbeamerfont{caption~name}{family=\sffamily,series=\bfseries}
+\setbeamerfont{page~number~in~head/foot}{family=\sffamily,size=\scriptsize}
+\setbeamerfont{section~in~toc}{family=\sffamily,series=\bfseries}
+\setbeamerfont{subsection~in~toc}{family=\sffamily,series=\mdseries}
+\setbeamerfont{description~item}{family=\sffamily,series=\bfseries}
+
+% ---------------------------------------------------------------------------
+% Semantic Beamer colours.  Values remain references to Synaptic colour names,
+% so runtime theme and background changes continue to update subsequent frames.
+%
+% All block bodies sit on the same surface token.  The alert and example bodies
+% previously mixed a further 5% of their semantic hue into the page colour,
+% which produced three near-duplicate off-whites on one slide and read as an
+% accident rather than as a system; the semantic signal is carried by the rail
+% and the title colour instead.
+% ---------------------------------------------------------------------------
+\setbeamercolor{normal~text}{fg=syn-text-dark,bg=syn-bg}
+\setbeamercolor{background~canvas}{bg=syn-bg}
+\setbeamercolor{structure}{fg=syn-link}
+\setbeamercolor{title}{fg=syn-text-dark}
+\setbeamercolor{subtitle}{fg=syn-muted-text}
+\setbeamercolor{frametitle}{fg=syn-text-dark,bg=syn-bg}
+\setbeamercolor{framesubtitle}{fg=syn-muted-text,bg=syn-bg}
+\setbeamercolor{section~title}{fg=syn-text-dark}
+\setbeamercolor{section~in~toc}{fg=syn-text-dark}
+\setbeamercolor{subsection~in~toc}{fg=syn-muted-text}
+\setbeamercolor{alerted~text}{fg=syn-danger}
+\setbeamercolor{block~title}{fg=syn-on-primary,bg=syn-primary}
+\setbeamercolor{block~body}{fg=syn-text-dark,bg=syn-surface}
+\setbeamercolor{block~title~alerted}{fg=syn-on-danger,bg=syn-danger}
+\setbeamercolor{block~body~alerted}{fg=syn-text-dark,bg=syn-surface}
+\setbeamercolor{block~title~example}{fg=syn-on-primary,bg=syn-accent}
+\setbeamercolor{block~body~example}{fg=syn-text-dark,bg=syn-surface}
+\setbeamercolor{caption~name}{fg=syn-secondary}
+\setbeamercolor{synaptic~footer}{fg=syn-muted-text,bg=syn-bg}
+\setbeamercolor{synaptic~title~meta}{fg=syn-text-dark,bg=syn-surface-strong}
+
+% ---------------------------------------------------------------------------
+% Lists, captions, and native blocks
+% ---------------------------------------------------------------------------
+\setbeamertemplate{navigation~symbols}{}
+\setbeamertemplate{itemize~item}
+  { \raisebox{0.20ex}{\textcolor{syn-primary}{\rule{2.8pt}{2.8pt}}} }
+\setbeamertemplate{itemize~subitem}
+  { \raisebox{0.38ex}{\textcolor{syn-accent}{\rule{4.2pt}{0.75pt}}} }
+\setbeamertemplate{itemize~subsubitem}
+  { \textcolor{syn-decoration-muted}{\raisebox{0.25ex}{\scriptsize\ensuremath{\bullet}}} }
+\setbeamertemplate{enumerate~item}
+  { \textcolor{syn-primary}{\bfseries\insertenumlabel.} }
+\setbeamertemplate{enumerate~subitem}
+  { \textcolor{syn-accent}{\bfseries\insertenumlabel.\insertsubenumlabel} }
+\setbeamertemplate{description~item}
+  { \usebeamerfont{description~item}\color{syn-primary}\insertdescriptionitem }
+\setbeamertemplate{qed~symbol}
+  { \textcolor{syn-primary}{\rule[0.05em]{0.52em}{0.52em}} }
+\setbeamertemplate{bibliography~item}
+  { \raisebox{0.20ex}{\textcolor{syn-primary}{\rule{2.8pt}{2.8pt}}} }
+\setbeamertemplate{caption}[numbered]
+\setbeamercovered{transparent=16}
+
+% Number and title occupy stable columns, so short and long agendas share a
+% clear reading edge.  The marker is typographic rather than badge-shaped and
+% therefore remains quiet in both colour and monochrome output.
+\defbeamertemplate*{section~in~toc}{synaptic}
+  {
+    \par\leavevmode
+    \leftskip=2.55em
+    \llap{\hbox~to~2.05em{%
+      \usebeamerfont{section~in~toc}\color{syn-decoration-muted}%
+      \inserttocsectionnumber\hfil}}
+    {\usebeamerfont{section~in~toc}\usebeamercolor[fg]{section~in~toc}%
+      \inserttocsection\par}
+    \vskip0.62ex
+  }
+\defbeamertemplate*{subsection~in~toc}{synaptic}
+  {
+    \par\leavevmode
+    \leftskip=2.55em
+    \llap{\hbox~to~2.05em{\color{syn-rule}%
+      \rule[0.55ex]{2.5em}{\g__synaptic_rule_hair_dim}\hfil}}
+    {\usebeamerfont{subsection~in~toc}\usebeamercolor[fg]{subsection~in~toc}%
+      \inserttocsubsection\par}
+    \vskip0.28ex
+  }
+\setbeamertemplate{section~in~toc}[synaptic]
+\setbeamertemplate{subsection~in~toc}[synaptic]
+
+% ---------------------------------------------------------------------------
+% Native blocks as single-layer cards.
+%
+% Beamer's default block template pads its contents with `colsep' skips
+% inside a box whose natural width then exceeds \textwidth; beamer's
+% fallback box lets that overhang protrude into the outer margins, so the
+% title strip and the body visibly stick out of the text block (see the
+% measured 3pt overhang on every block page).  The synaptic template wraps
+% the block in one tcolorbox exactly \linewidth wide.  A semantic side rail
+% and inline heading replace the heavy filled strip, so native and namespaced
+% cards now share one visual grammar without crossing the text margins.
+% ---------------------------------------------------------------------------
+\tcbset{
+  synaptic/native-block/.style={
+    synaptic/card-railed,
+    coltext     = syn-text-dark,
+    coltitle    = syn-primary,
+    attach~title~to~upper = {\par\vspace{0.34ex}},
+    before~skip = 0.35ex,
+    after~skip  = 0.35ex
+  },
+  synaptic/native-block-alerted/.style={
+    synaptic/native-block,
+    coltitle       = syn-danger,
+    colback        = syn-surface,
+    borderline~west = {\g__synaptic_rail_dim}{0pt}{syn-danger}
+  },
+  synaptic/native-block-example/.style={
+    synaptic/native-block,
+    coltitle       = syn-accent,
+    colback        = syn-surface,
+    borderline~west = {\g__synaptic_rail_dim}{0pt}{syn-accent}
+  }
+}
+\defbeamertemplate*{block~begin}{synaptic}
+  {
+    \begin{tcolorbox}[
+      synaptic/native-block,
+      fonttitle = \usebeamerfont{block~title},
+      title     = \insertblocktitle
+    ]
+  }
+\defbeamertemplate*{block~end}{synaptic}
+  { \end{tcolorbox} }
+\defbeamertemplate*{block~alerted~begin}{synaptic}
+  {
+    \begin{tcolorbox}[
+      synaptic/native-block-alerted,
+      fonttitle = \usebeamerfont{block~title~alerted},
+      title     = \insertblocktitle
+    ]
+  }
+\defbeamertemplate*{block~alerted~end}{synaptic}
+  { \end{tcolorbox} }
+\defbeamertemplate*{block~example~begin}{synaptic}
+  {
+    \begin{tcolorbox}[
+      synaptic/native-block-example,
+      fonttitle = \usebeamerfont{block~title~example},
+      title     = \insertblocktitle
+    ]
+  }
+\defbeamertemplate*{block~example~end}{synaptic}
+  { \end{tcolorbox} }
+\setbeamertemplate{blocks}[synaptic]
+
+% ---------------------------------------------------------------------------
+% Single-layer semantic cards.
+%
+% Statement environments declared by synaptic-theorem are wrapped in a
+% semantic tcolorbox card, so beamer's `theorem begin' template must not
+% open a second, native block inside that card: the nested block
+% reproduces the card chrome and adds a full title strip, extra height,
+% and overflow.  The synaptic styles set \l__synaptic_beamer_card_bool
+% before the template runs, so the card branch typesets only the
+% amsthm-style head line inside the surrounding box; native beamer
+% statement environments (whose styles do not set the flag) keep the
+% standard block template untouched.
+% ---------------------------------------------------------------------------
+% The environment group owns both flags, so a nested native or semantic
+% statement restores its parent's closing branch when it ends.
+\bool_new:N \l__synaptic_beamer_card_bool
+\bool_new:N \l__synaptic_beamer_card_open_bool
+
+% Wrap the three synaptic theorem styles so the begin template can detect
+% the surrounding semantic card.
+\clist_map_inline:nn { plain, definition, remark }
+  {
+    \cs_set_eq:cc { __synaptic_beamer_style_#1: } { th@syn-theorem-#1 }
+    \cs_set:cpn { th@syn-theorem-#1 }
+      {
+        \bool_set_true:N \l__synaptic_beamer_card_bool
+        \use:c { __synaptic_beamer_style_#1: }
+      }
+  }
+% Native amsthm styles must clear the flag so a native statement never
+% picks up a stale card state from a preceding semantic statement.
+\clist_map_inline:nn { plain, definition, example }
+  {
+    \cs_set_eq:cc { __synaptic_beamer_native_#1: } { th@#1 }
+    \cs_set:cpn { th@#1 }
+      {
+        \bool_set_false:N \l__synaptic_beamer_card_bool
+        \use:c { __synaptic_beamer_native_#1: }
+      }
+  }
+
+\defbeamertemplate{theorem~begin}{synaptic}
+  {%
+    \bool_if:NTF \l__synaptic_beamer_card_bool
+      {%
+        \bool_set_true:N \l__synaptic_beamer_card_open_bool
+        \par\nobreak
+        {\inserttheoremheadfont
+          \__synaptic_theorem_head:n
+            {
+              \inserttheoremname
+              \inserttheoremnumber
+              \ifx\inserttheoremaddition\@empty\else
+                \ (\inserttheoremaddition)\fi
+            }
+          \inserttheorempunctuation}\par\nobreak
+        \vskip0.5ex\nobreak
+      }
+      {%
+        \bool_set_false:N \l__synaptic_beamer_card_open_bool
+        \begin{\inserttheoremblockenv}
+          {%
+            \inserttheoremname
+            \ifx\inserttheoremaddition\@empty\else\ (\inserttheoremaddition)\fi%
+          }%
+      }
+  }
+\defbeamertemplate{theorem~end}{synaptic}
+  {%
+    \bool_if:NTF \l__synaptic_beamer_card_open_bool
+      { \par }
+      { \end{\inserttheoremblockenv} }
+  }
+\setbeamertemplate{theorem~begin}[synaptic]
+\setbeamertemplate{theorem~end}[synaptic]
+
+% ---------------------------------------------------------------------------
+% Frame title and quiet progress navigation
+% ---------------------------------------------------------------------------
+\cs_new_protected:Npn \__synaptic_beamer_signal_rail:
+  {
+    \hbox~to~\textwidth{
+      \textcolor{syn-primary}{\rule[0.56ex]{2.6em}{\c__synaptic_rule_lead_dim}}
+      \textcolor{syn-rule}
+        {\leaders\hbox{\rule[0.56ex]{1pt}{\g__synaptic_rule_hair_dim}}\hfill}
+    }
+  }
+
+\defbeamertemplate*{frametitle}{synaptic}
+  {
+    \nointerlineskip
+    \begin{beamercolorbox}[
+      wd=\paperwidth,
+      leftskip=\dim_use:N \g__synaptic_beamer_margin_dim,
+      rightskip=\dim_use:N \g__synaptic_beamer_margin_dim
+    ]{frametitle}
+      \vskip0.92ex
+      \usebeamerfont{frametitle}\insertframetitle\par
+      \ifx\insertframesubtitle\@empty
+      \else
+        \vskip0.22ex
+        {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}%
+          \insertframesubtitle\par}
+      \fi
+      \vskip0.62ex
+    \end{beamercolorbox}
+    \nointerlineskip
+    \__synaptic_beamer_signal_rail:
+  }
+\setbeamertemplate{frametitle}[synaptic]
+
+\cs_new:Npn \__synaptic_beamer_footer_label:
+  {
+    \tl_if_empty:NTF \g__synaptic_course_code_tl
+      { \__synaptic_title_running: }
+      {
+        \g__synaptic_course_code_tl
+        \tl_if_empty:NF \g__synaptic_short_title_tl
+          { \enspace\textbullet\enspace\g__synaptic_short_title_tl }
+      }
+  }
+
+\cs_new_protected:Npn \__synaptic_beamer_progress:
+  {
+    \int_set:Nn \l_tmpa_int { \int_max:nn { 1 } { \inserttotalframenumber } }
+    \int_set:Nn \l_tmpb_int
+      { \int_min:nn { \insertframenumber } { \l_tmpa_int } }
+    \dim_set:Nn \l__synaptic_beamer_inner_width_dim
+      { \paperwidth - 2\g__synaptic_beamer_margin_dim }
+    \dim_set:Nn \l__synaptic_beamer_progress_dim
+      { \l__synaptic_beamer_inner_width_dim * \l_tmpb_int / \l_tmpa_int }
+    \hbox~to~\paperwidth
+      {
+        \hskip\g__synaptic_beamer_margin_dim
+        \rlap{\textcolor{syn-rule}{%
+          \rule{\dim_use:N \l__synaptic_beamer_inner_width_dim}%
+            {\g__synaptic_rule_hair_dim}}}
+        \textcolor{syn-primary}{%
+          \rule{\dim_use:N \l__synaptic_beamer_progress_dim}%
+            {\c__synaptic_rule_lead_dim}}
+        \hfil
+        \hskip\g__synaptic_beamer_margin_dim
+      }
+  }
+
+\defbeamertemplate*{footline}{synaptic}
+  {
+    \leavevmode
+    \vbox{
+      \offinterlineskip
+      \hbox{
+        \begin{beamercolorbox}[
+          wd=0.82\paperwidth,ht=2.65ex,dp=1.05ex,
+          leftskip=\dim_use:N \g__synaptic_beamer_margin_dim
+        ]{synaptic~footer}
+          \usebeamerfont{page~number~in~head/foot}
+          \__synaptic_layout_header_mark:\__synaptic_beamer_footer_label:
+        \end{beamercolorbox}
+        \begin{beamercolorbox}[
+          wd=0.18\paperwidth,ht=2.65ex,dp=1.05ex,
+          rightskip=\dim_use:N \g__synaptic_beamer_margin_dim
+        ]{synaptic~footer}
+          \hfill\usebeamerfont{page~number~in~head/foot}
+          \insertframenumber\,/\,\inserttotalframenumber
+        \end{beamercolorbox}}
+      \__synaptic_beamer_progress:
+    }
+  }
+\setbeamertemplate{footline}[synaptic]
+\setbeamertemplate{headline}{}
+
+% ---------------------------------------------------------------------------
+% Title frame
+% ---------------------------------------------------------------------------
+\tcbset{
+  % The title metadata band is a plain card, not a semantic claim, so it keeps
+  % the quietest surface and is closed by the same hairline as every other
+  % plain card; the card padding tokens supply its geometry.
+  synaptic/beamer-title-meta/.style={
+    synaptic/card-base,
+    before~skip=0pt,after~skip=0pt
+  }
+}
+
+\cs_new:Npn \__synaptic_beamer_presenter:
+  {
+    \tl_if_empty:NTF \g__synaptic_instructor_tl
+      { \seq_use:Nn \g__synaptic_authors_seq {,~} }
+      { \g__synaptic_instructor_tl }
+  }
+
+\cs_new:Npn \__synaptic_beamer_affiliation:nn #1#2 {#2}
+
+\cs_new_protected:Npn \__synaptic_beamer_title_kicker:
+  {
+    % Typeset the kicker in a fixed-width box so its trailing motif spans the
+    % full measure.  A frame's body is a vbox whose width is set by its widest
+    % item, so a bare kicker paragraph would take the natural width of the
+    % course line and collapse the rule under it to roughly a quarter of the
+    % slide.
+    \hbox~to~\linewidth\bgroup
+    \noindent
+    {\usebeamerfont{page~number~in~head/foot}\bfseries\color{syn-primary}
+      \tl_if_empty:NTF \g__synaptic_course_code_tl
+        { \__synaptic_title_mode_word: }
+        { \g__synaptic_course_code_tl }
+      \tl_if_empty:NF \g__synaptic_course_tl
+        {
+          % Always separate the mode word or course code from the course:
+          % \SynapticCourse alone previously glued "Presentation" to its text.
+          \enspace\textbullet\enspace
+          \g__synaptic_course_tl
+        }}
+    \hfill
+    {\usebeamerfont{page~number~in~head/foot}\color{syn-muted-text}
+      \tl_if_empty:NF \g__synaptic_lecture_number_tl
+        {
+          \c__synaptic_label_lecture_tl\nobreakspace
+          \g__synaptic_lecture_number_tl
+          \__synaptic_if_lang_zh:TF {~讲} { }
+        }
+      \tl_if_empty:NF \g__synaptic_semester_tl
+        {
+          \tl_if_empty:NF \g__synaptic_lecture_number_tl
+            { \enspace\textbullet\enspace }
+          \g__synaptic_semester_tl
+        }}
+    \par
+    \egroup
+  }
+
+\cs_new_protected:Npn \__synaptic_beamer_title_meta:
+  {
+    \bool_set_false:N \l_tmpa_bool
+    \tl_if_empty:NF \g__synaptic_instructor_tl
+      { \bool_set_true:N \l_tmpa_bool }
+    \seq_if_empty:NF \g__synaptic_authors_seq
+      { \bool_set_true:N \l_tmpa_bool }
+    \tl_if_empty:NF \g__synaptic_date_tl
+      { \bool_set_true:N \l_tmpa_bool }
+    \seq_if_empty:NF \g__synaptic_affils_seq
+      { \bool_set_true:N \l_tmpa_bool }
+    \bool_if:NT \l_tmpa_bool
+      {
+        \begin{tcolorbox}[synaptic/beamer-title-meta]
+          \noindent
+          \tl_if_empty:NTF \g__synaptic_instructor_tl
+            {
+              \seq_if_empty:NF \g__synaptic_authors_seq
+                {{\small\sffamily\bfseries\__synaptic_layout_header_mark:
+                  \__synaptic_beamer_presenter:}}
+            }
+            {{\small\sffamily\bfseries\__synaptic_layout_header_mark:
+              \__synaptic_beamer_presenter:}}
+          \tl_if_empty:NF \g__synaptic_date_tl
+            { \hfill{\small\sffamily\color{syn-muted-text}\g__synaptic_date_tl} }
+          \seq_if_empty:NF \g__synaptic_affils_seq
+            {
+              \par\vskip0.35ex
+              {\scriptsize\color{syn-muted-text}
+                \seq_map_inline:Nn \g__synaptic_affils_seq
+                  { \__synaptic_beamer_affiliation:nn ##1\par }}
+            }
+        \end{tcolorbox}
+      }
+  }
+
+\cs_new_protected:Npn \__synaptic_beamer_title_abstract:
+  {
+    \tl_if_empty:NF \g__synaptic_abstract_tl
+      {
+        \vskip1.1ex
+        {\small\color{syn-muted-text}
+          \textcolor{syn-primary}{\bfseries
+            \c__synaptic_label_overview_tl\c__synaptic_colon_tl}\enspace
+          \g__synaptic_abstract_tl\par}
+      }
+  }
+
+\cs_new_protected:Npn \__synaptic_beamer_title_lower:
+  {
+    \bool_if:NTF \g__synaptic_toc_bool
+      {
+        \str_if_eq:VnTF \g__synaptic_toc_layout_tl { inline }
+          {
+            \vskip0.8ex
+            {\small\bfseries\color{syn-primary}
+              \c__synaptic_label_contents_tl\par}
+            \vskip0.25ex
+            {\footnotesize\tableofcontents}
+          }
+          { \__synaptic_beamer_title_abstract: }
+      }
+      { \__synaptic_beamer_title_abstract: }
+  }
+
+\cs_new_protected:Npn \__synaptic_beamer_title_content:
+  {
+    \vspace*{0.8ex}
+    \__synaptic_beamer_title_kicker:
+    \vspace{1.9ex}
+    \__synaptic_layout_motif:\par
+    \vspace{2.0ex}
+    \str_if_eq:VnTF \l__synaptic_title_layout_tl { compact }
+      {
+        {\fontsize{24}{28}\selectfont\sffamily\bfseries\raggedright
+          \color{syn-text-dark}\g__synaptic_title_tl\par}
+      }
+      {
+        {\fontsize{29}{34}\selectfont\sffamily\bfseries\raggedright
+          \color{syn-text-dark}\g__synaptic_title_tl\par}
+      }
+    \tl_if_empty:NF \g__synaptic_subtitle_tl
+      {
+        \vskip0.75ex
+        {\usebeamerfont{subtitle}\color{syn-muted-text}
+          \g__synaptic_subtitle_tl\par}
+      }
+    \vfill
+    \__synaptic_beamer_title_meta:
+    \__synaptic_beamer_title_lower:
+    % Bottom row: tag line on the left, standard Beamer \titlegraphic on the
+    % right.  The graphic is typeset on its own (still right-aligned) when no
+    % tags are present, so \titlegraphic always lands in the bottom-right.
+    \ifx\inserttitlegraphic\@empty
+      \tl_if_empty:NF \g__synaptic_tags_tl
+        {
+          \vskip0.7ex
+          {\noindent\scriptsize\sffamily\color{syn-decoration-muted}
+            \g__synaptic_tags_tl\par}
+        }
+    \else
+      \vskip0.7ex
+      {\noindent\scriptsize\sffamily\color{syn-decoration-muted}
+        \g__synaptic_tags_tl\hfill\inserttitlegraphic\par}
+    \fi
+  }
+
+\cs_new_protected:Npn \__synaptic_title_render_beamer:
+  {
+    \frame[plain,noframenumbering]
+      { \__synaptic_beamer_title_content: }
+  }
+
+% ---------------------------------------------------------------------------
+% Agenda and section dividers
+% ---------------------------------------------------------------------------
+\NewDocumentCommand{\SynapticAgendaFrame}{ O{\c__synaptic_label_contents_tl} }
+  {
+    \frame
+      {
+        \frametitle{#1}
+        \tableofcontents
+      }
+  }
+
+\cs_new_protected:Npn \__synaptic_beamer_agenda_page:
+  {
+    \frame[plain,noframenumbering]
+      {
+        \vfill
+        \__synaptic_beamer_title_kicker:
+        \vspace{2.5ex}
+        {\usebeamerfont{section~title}\color{syn-text-dark}%
+          \c__synaptic_label_contents_tl\par}
+        \vspace{0.9ex}
+        \__synaptic_layout_motif:\par
+        \vspace{2.1ex}
+        \tableofcontents
+        \vfill
+      }
+  }
+
+\cs_new_protected:Npn \__synaptic_beamer_render_toc:
+  {
+    \str_case:Vn \g__synaptic_toc_layout_tl
+      {
+        { inline } { }
+        { top }    { \SynapticAgendaFrame }
+        { page }   { \__synaptic_beamer_agenda_page: }
+      }
+  }
+
+\defbeamertemplate*{section~page}{synaptic}
+  {
+    \vfill
+    \__synaptic_title_kicker:n { \__synaptic_title_mode_word: }
+    \vspace{3.4ex}
+    {\fontsize{30}{33}\selectfont\sffamily\bfseries
+      \color{syn-decoration-muted}
+      \insertsectionnumber\par}
+    \vspace{0.35ex}
+    {\usebeamerfont{section~title}\usebeamercolor[fg]{section~title}
+      \insertsection\par}
+    \vfill
+  }
+\setbeamertemplate{section~page}[synaptic]
+
+\NewDocumentCommand{\SynapticSectionFrame}{}
+  { \frame[plain,noframenumbering]{\sectionpage} }
+
+% ---------------------------------------------------------------------------
+% Slide-safe teaching cards shared with the lecture vocabulary
+% ---------------------------------------------------------------------------
+\tcbset{
+  % Slides need tighter cards than print: a projection frame holds roughly a
+  % third of a page's content, so the print padding and gap are overridden once
+  % here instead of being restated by every Beamer card.
+  synaptic/theorem-box/.append~style={
+    top         = \c__synaptic_slide_card_pad_v_dim,
+    bottom      = \c__synaptic_slide_card_pad_v_dim,
+    before~skip = \c__synaptic_slide_card_gap_dim,
+    after~skip  = \c__synaptic_slide_card_gap_dim
+  },
+  synaptic/beamer-card/.style={
+    synaptic/card-railed,
+    coltext     = syn-text-dark,
+    coltitle    = syn-primary,
+    fonttitle   = \bfseries\sffamily,
+    attach~title~to~upper = {\quad},
+    top         = \c__synaptic_slide_card_pad_v_dim,
+    bottom      = \c__synaptic_slide_card_pad_v_dim,
+    before~skip = \c__synaptic_slide_card_gap_dim,
+    after~skip  = \c__synaptic_slide_card_gap_dim
+  },
+  synaptic/beamer-summary/.style={
+    synaptic/beamer-card,
+    colback = syn-surface,
+    borderline~west = {\g__synaptic_rail_dim}{0pt}{syn-accent},
+    coltitle = syn-primary
+  }
+}
+
+\NewDocumentEnvironment{synlearninggoals}{}
+  {\begin{tcolorbox}[synaptic/beamer-card,
+      title={\c__synaptic_label_learning_goals_tl}]}
+  {\end{tcolorbox}}
+
+\NewDocumentEnvironment{synlecturesummary}{}
+  {\begin{tcolorbox}[synaptic/beamer-summary,
+      title={\c__synaptic_label_summary_tl}]}
+  {\end{tcolorbox}}
+
+%</beamer>
+%    \end{macrocode}

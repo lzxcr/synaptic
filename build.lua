@@ -2,7 +2,8 @@
 module = "synaptic"
 
 sourcefiledir = "."
-sourcefiles   = {"synaptic.dtx", "synaptic.ins", "docs/*.tex", "examples/*.tex"}
+sourcefiles   = {"synaptic.dtx", "synaptic.ins", "modules/*.dtx", "docs/*.tex", "examples/*.tex"}
+docfiles      = {"docs/*.md"}
 installfiles  = {"synaptic*.sty", "synaptic-lang-*.def"}
 typesetfiles  = {
   "synaptic.dtx",
@@ -18,6 +19,7 @@ ctanpostdir   = "synaptic"
 packtdszip    = true
 
 typesetexe    = "lualatex"
+unpackexe     = "luatex"
 typesetopts   = "-interaction=nonstopmode -halt-on-error"
 checkengines  = {"luatex"}
 stdengine     = "luatex"

@@ -1,7 +1,6 @@
 % !TEX program = lualatex
 \documentclass[11pt,letterpaper]{scrartcl}
-\usepackage[mode=notes,theme=graphite]{synaptic}
-\SynapticSetup{theme=paper}
+\usepackage[mode=notes,theme=jade,background=syn-paper]{synaptic}
 \SynapticTitle{Field Notes on Metric Spaces}
 \SynapticSubtitle{Continuity, completeness, and compactness}
 \SynapticShortTitle{Metric-space notes}
@@ -15,9 +14,10 @@
 \begin{document}
 \SynapticMakeTitle
 \section{Metric-space toolkit}
-The package respects the paper size selected by the document class.
+Compactness links several kinds of control: finite covers, convergent
+subsequences, and uniform estimates. The hypotheses determine which links hold.
 \begin{synlemma}
-  Structural options are frozen after loading; themes remain switchable.
+  Every compact metric space is complete and totally bounded.
 \end{synlemma}
 \begin{synkeyidea}
   Separate topological assumptions from metric estimates.
@@ -35,6 +35,7 @@ The estimate separates the geometric input from the limiting argument.
   Compare sequential compactness, total boundedness, and completeness.
 \end{syntodo}
 \begin{synsummary}
-  Definitions, results, and open questions now share a compact visual hierarchy.
+  A metric space is compact if and only if it is complete and totally bounded.
+  Completeness supplies limits; total boundedness supplies Cauchy subsequences.
 \end{synsummary}
 \end{document}

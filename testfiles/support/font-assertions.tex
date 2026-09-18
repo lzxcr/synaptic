@@ -1,0 +1,77 @@
+\tracinglostchars=3
+\newcommand\CheckMathAlphabets{%
+  \setbox0=\hbox{$
+    \mathrm{ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789}
+    \mathit{ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789}
+    \mathbf{ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789}
+    \mathsf{ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789}
+    \mathtt{ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789}
+    \mathcal{ABCDEFGHIJKLMNOPQRSTUVWXYZ}
+    \mathbb{ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz}
+    A_{\mathrm{d}t}^{\mathbf{x}_{\mathsf{A}_{\mathtt{t}}}}
+    \operatorname{rank}(A)+\mathop{rank}(A)+\boldsymbol{\alpha+A}
+  $}%
+}
+\newcommand\CheckMathTextFace[2]{%
+  \setbox0=\hbox{$#1{A}$}%
+  \directlua{
+    local count=0
+    for n in node.traverse_id(node.id('glyph'),tex.box[0].head) do
+      local f=font.getfont(n.font)
+      assert(string.find(f.filename,'#2',1,true),'Unexpected alphabet face '..f.filename)
+      assert(not f.specification.features.normal.embolden,'Text alphabets require real faces')
+      count=count+1
+    end
+    assert(count==1,'The text alphabet sample must contain one letter')
+  }%
+}
+\newcommand\CheckMathWeight[1]{%
+  \setbox0=\hbox{$A\Subset B\Supset C$}%
+  \directlua{
+    local count=0
+    for n in node.traverse_id(node.id('glyph'),tex.box[0].head) do
+      local f=font.getfont(n.font)
+      local weight=tonumber(f.specification.features.normal.embolden) or 0
+      assert(weight==#1,'Unexpected math weight: '..weight)
+      count=count+1
+    end
+    assert(count==5,'The formula must contain five actual glyphs')
+  }%
+}
+\newcommand\CheckMathStyles[1]{%
+  \CheckMathAlphabets
+  \CheckMathWeight{0}%
+  $A_{B\Subset C}^{D\Supset E}$,
+  $A_{B_{C\Subset D}}^{E^{F\Supset G}}$.
+  \[\sum_{A\Subset B}^{C\Supset D}x_i^2+\int_0^1f(x)\,dx.\]
+  {\boldmath
+    \CheckMathAlphabets
+    \CheckMathWeight{#1}%
+    $A_{B\Subset C}^{D\Supset E}$,
+    $A_{B_{C\Subset D}}^{E^{F\Supset G}}$.
+    \[\sum_{A\Subset B}^{C\Supset D}x_i^2+\int_0^1f(x)\,dx.\]
+  }%
+  \CheckMathAlphabets
+  \CheckMathWeight{0}%
+  \TYPE{normal-bold-script-scriptscript-restored=ok}%
+}
+\newcommand\CheckChineseFace[2]{%
+  \setbox0=\hbox{#1}%
+  \directlua{
+    local count=0
+    local function inspect(head)
+      for n in node.traverse(head) do
+        if n.id==node.id('glyph') and n.char==0x4e2d then
+          local f=font.getfont(n.font)
+          assert(string.find(f.filename,'#2',1,true),'Unexpected Chinese face: '..f.filename)
+          assert(not f.specification.features.normal.slant,'Chinese must remain upright')
+          count=count+1
+        elseif n.id==node.id('hlist') or n.id==node.id('vlist') then
+          inspect(n.head)
+        end
+      end
+    end
+    inspect(tex.box[0].head)
+    assert(count==1,'The Chinese sample must contain one actual glyph')
+  }%
+}

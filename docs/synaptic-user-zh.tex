@@ -15,12 +15,11 @@
 \SynapticNewTheorem[remark]{synobservation}{观察}
 \SynapticHeader{synaptic 用户手册}
 \SynapticSubHeader{面向 LuaLaTeX 的稳定学术排版}
-\SynapticPreprint{v5.3.0}
+\SynapticPreprint{v6.0.0}
 \SynapticTitle{synaptic 宏包用户手册}
 \SynapticAuthor{synaptic 项目}
 \SynapticAffiliation{开源 LaTeX 社区}
-\SynapticEmail{synaptic@example.com}
-\SynapticSubject{synaptic 5.3.0 用户手册}
+\SynapticSubject{synaptic 6.0.0 用户手册}
 \SynapticKeywords{synaptic, LaTeX3, LuaLaTeX, 学术排版}
 
 \begin{synabstract}
@@ -39,7 +38,9 @@ Beamer 文档类。宏包已安装到 TeX 目录树时，期刊文档只需：
 
 \begin{verbatim}
 \documentclass{scrartcl}
-\usepackage[mode=journal]{synaptic}
+\usepackage[
+  mode=journal,lang=zh,cjk-profile=fandol
+]{synaptic}
 \SynapticTitle{一篇短文}
 \SynapticAuthor{作者}
 \begin{synabstract}摘要。\end{synabstract}
@@ -51,12 +52,17 @@ Beamer 文档类。宏包已安装到 TeX 目录树时，期刊文档只需：
 \end{verbatim}
 
 书籍模式应使用 \texttt{scrbook}。纸张尺寸由文档类决定，synaptic 不会强制 A4。
+使用 LuaLaTeX 编译两次，以解析目录、交叉引用和演示进度。
+此示例选择发行版自带的 Fandol；默认中文预设需要思源宋体/黑体 CN。
 
 宽屏演示文稿需同时选择 Beamer 文档类与对应的 Synaptic 模式：
 
 \begin{verbatim}
 \documentclass[aspectratio=169]{beamer}
-\usepackage[mode=beamer,theme=midnight,numbering=none]{synaptic}
+\usepackage[
+  mode=beamer,lang=zh,cjk-profile=fandol,
+  theme=midnight,numbering=none
+]{synaptic}
 \SynapticTitle{简洁的演示文稿}
 \SynapticInstructor{主讲人}
 \begin{document}
@@ -73,11 +79,11 @@ Beamer 文档类。宏包已安装到 TeX 目录树时，期刊文档只需：
 
 \begin{verbatim}
 l3build unpack
-export TEXINPUTS=/path/to/synaptic/build/unpacked//:$TEXINPUTS
+export TEXINPUTS="$PWD/build/unpacked//:$TEXINPUTS"
 lualatex document.tex
 \end{verbatim}
 
-\subsection{安装到系统}
+\subsection{安装到用户 TeX 目录树}
 
 TeX Live 用户可在仓库根目录安装（版本更新时可直接替换）：
 
@@ -87,9 +93,9 @@ l3build uninstall   # 移除旧版本
 l3build ctan        # 生成 TDS/CTAN 压缩包
 \end{verbatim}
 
-任何标准 \texttt{texmf} 目录树均可；生成文件应位于
-\texttt{tex/latex/synaptic/}。\texttt{l3build ctan} 生成的压缩包可直接解压到
-同样的目录结构。
+生成文件位于用户 TeX 目录树的 \texttt{tex/latex/synaptic/}。
+手动安装时，将 \texttt{synaptic.tds.zip} 解压到 TeX 目录树；
+外层 CTAN 压缩包还包含源码与文档。
 
 \subsection{环境要求}
 
@@ -97,12 +103,12 @@ l3build ctan        # 生成 TDS/CTAN 压缩包
   \item LuaLaTeX；pdfLaTeX 与 XeLaTeX 会被明确拒绝。
   \item 四种纸面模式使用 KOMA-Script 文档类（\texttt{scrartcl}、\texttt{scrreprt}
     或 \texttt{scrbook}）；\texttt{mode=beamer} 使用 \texttt{beamer}。
-  \item 较新的 TeX 发行版，包含 \texttt{expl3}、\texttt{fontspec}、
+  \item LaTeX 2023-11-01 或更新版本，包含 \texttt{expl3}、\texttt{fontspec}、
     \texttt{unicode-math}、\texttt{geometry}、\texttt{microtype}、
     \texttt{thmtools} 等标准依赖。
-  \item 系统中安装 Libertinus Serif、Sans、Mono 与 Math 字体。
-  \item 教学与笔记卡片需要 \texttt{tcolorbox} 与 PGF；\texttt{lang=zh}
-    还需要 \texttt{ctex}、思源宋体/黑体 CN 与霞鹜文楷。
+  \item TeX 发行版中的 TeX Gyre 与 Latin Modern 字体。
+  \item 共享卡片与版式系统需要 \texttt{tcolorbox} 与 PGF；\texttt{lang=zh}
+    还需要 \texttt{ctex}、思源宋体/黑体 CN；也可选择 \texttt{cjk-profile=fandol}。
 \end{itemize}
 
 \section{配置}
@@ -112,8 +118,11 @@ l3build ctan        # 生成 TDS/CTAN 压缩包
   \textbf{键} & \textbf{默认值} & \textbf{可选值与作用} \\
   \midrule
   \texttt{mode} & journal & journal、book、lecture、notes 或 beamer \\
-  \texttt{theme} & ocean & ocean、graphite、forest、midnight 或 paper \\
+  \texttt{theme} & ocean & ocean、jade、graphite、forest、midnight 或 paper \\
   \texttt{background} & white & 任意 xcolor 颜色表达式，设置页面背景色 \\
+  \texttt{font-profile} & pagella & pagella、termes、latin-modern \\
+  \texttt{cjk-profile} & source-han & source-han、fandol \\
+  \texttt{cjk-emphasis} & weight & weight、font \\
   \texttt{lang} & en & en 或 zh，决定标签语言与中文支持 \\
   \texttt{toc} & false & 标题流程是否输出目录 \\
   \texttt{toc-layout} & top & top、inline 或 page \\
@@ -124,8 +133,8 @@ l3build ctan        # 生成 TDS/CTAN 压缩包
   \texttt{measure} & auto & narrow、standard、wide 或模式默认值 \\
   \texttt{theorem-style} & boxed & boxed 或 plain \\
   \texttt{card-radius} & 2pt & 卡片圆角，钳制在 0pt--6pt \\
-  \texttt{rail-width} & 2.2pt & 语义西侧导轨宽度，钳制在 rule-weight--3pt \\
-  \texttt{rule-weight} & 0.4pt & 卡片边框与规则线的发丝线粗细 \\
+  \texttt{rail-width} & 2.2pt & 左侧导轨宽度，在有效 rule-weight 与 3pt 之间 \\
+  \texttt{rule-weight} & 0.4pt & 边框与分隔线粗细，钳制在 0pt--3pt \\
   \texttt{binding-offset} & 0pt & 书籍装订补偿尺寸 \\
   \bottomrule
 \end{tabularx}}
@@ -170,21 +179,34 @@ l3build ctan        # 生成 TDS/CTAN 压缩包
 以及带轨道的克制进度页脚。它复用课程元数据与讲义教学卡片词汇。显式调用
 \DocCmd{SynapticSectionFrame} 才插入章节过渡帧，不会暗中改变演示节奏。
 标准 \DocCmd{titlegraphic} 在标题帧底行右侧排版图形（与标签行同行）；语义陈述
-环境由 tcolorbox 单独成卡，卡内只排标题行，不再嵌套 Beamer 原生 block，
-从而避免双重卡片带来的额外高度与溢出。原生
+环境由 tcolorbox 单独成卡，卡内排版陈述标题与正文。原生
 \texttt{theorem}、\texttt{definition}、\texttt{example} 环境保留标准
 block 语义，由带内联标题、浅色底与语义西侧导轨的原生 block 卡片渲染。
 
 \subsection{字体}
 
-Synaptic 在所有机器上固定使用同一套字体：西文正文与数学使用 Libertinus Serif、
-Sans、Mono 和 Math；Libertinus Math 没有独立粗体，粗体数学由同一字面确定性合成；
-简体中文使用思源宋体/黑体 CN；中文强调使用霞鹜文楷。
-缺少字体会直接报配置错误，绝不静默切换设计。
+字体配置分为预设、角色覆盖与角色特性三层。默认
+\texttt{font-profile=pagella} 使用 TeX Gyre Pagella 正文与数学，搭配
+Heros 无衬线与 Cursor 等宽；另有 \texttt{termes}、\texttt{latin-modern}。
+预设使用明确的 TeX 发行版字体文件，不按本机字体列表猜测设计。
+\texttt{font-main}、\texttt{font-sans}、\texttt{font-mono}、\texttt{font-math}
+分别覆盖对应角色，配套 \texttt{font-...-features} 可设置 fontspec 特性。
+
+中文默认 \texttt{cjk-profile=source-han}，也可选发行版自带的
+\texttt{cjk-profile=fandol}。强调默认使用同家族直立字重；
+\texttt{cjk-emphasis=font} 可启用独立强调字体，不合成中文斜体。
+所选字体缺失即报配置错误。
+
+默认数学字体完整包含 \DocCmd{Subset} 与 \DocCmd{Supset}，无需逐符号补丁。
+\texttt{font-math-bold} 可指定真实粗体数学字面；未指定时，为所选数学字体
+显式合成一次粗体版本。粗体分组结束后恢复正常版本。
+\verb|\SynapticFontFamily{main}| 可查看角色解析结果。角色覆盖始终优先于预设，
+不受选项书写顺序影响。
+完整角色及特性优先级见 \texttt{docs/font-system.md}。
 
 \section{排版系统}
 
-synaptic 的默认外观是确定的而非装饰性的。以下设计原则贯穿所有模式。
+字体、间距与语义颜色在五种模式中保持一致，建立清晰的视觉层次。
 
 \subsection{色彩交付}
 
@@ -193,12 +215,16 @@ synaptic 的默认外观是确定的而非装饰性的。以下设计原则贯�
   \textbf{color-mode} & \textbf{用途} & \textbf{效果} \\
   \midrule
   screen & 屏幕阅读 & 完整主题色，彩色链接 \\
-  print & 纸面输出 & 主题色，暗色（适合打印）链接 \\
-  mono & 单色交付 & 仅黑灰令牌；语义色映射为灰度 \\
+  print & 纸面输出 & 更浅的陈述卡片底色，正文色链接 \\
+  mono & 单色交付 & 中性背景下使用灰度角色色 \\
   \bottomrule
 \end{tabularx}}
 
 \subsection{页面背景}
+
+可用 \texttt{theme=jade,background=syn-paper} 选择浅暖灰绿阅读底色；
+默认仍为白色，打印时也可明确使用 \texttt{background=white}。
+
 
 \textbf{background} 以任意 xcolor 颜色表达式选择页面背景色，并可在运行时修改：
 
@@ -208,10 +234,13 @@ synaptic 的默认外观是确定的而非装饰性的。以下设计原则贯�
 \end{verbatim}
 
 所有派生令牌都感知当前背景。卡片、边框、发丝线与标题线会与真实页面颜色
-混合，因此浅色染色文档无需改动主题即可保持整体一致。当背景相对亮度低于
+混合，因此浅色染色文档无需改动主题即可保持整体一致。当背景加权 RGB 亮度低于
 中点时，中性文字自动切换为浅色墨；主色、次色、强调色以及危险、警示、成功色也会同步
 提亮以保持可读性。登记的主题基色不被改写，因而切回浅背景时可精确恢复。Beamer 模式的
 帧背景画布遵循同一设置，深色演示无需额外配置。以 \texttt{background=white} 恢复默认。
+请在页或帧的边界切换背景；纸面模式应先调用 \DocCmd{clearpage}。
+\texttt{mono} 模式会保留显式指定的彩色背景。深浅切换使用亮度启发式，
+自定义配色仍应结合实际背景检查可读性。
 
 \subsection{密度与栏宽}
 
@@ -227,17 +256,15 @@ synaptic 的默认外观是确定的而非装饰性的。以下设计原则贯�
 journal 的 \texttt{inline}、book 的 \texttt{sequence}、lecture 与 notes 的
 \texttt{compact}，以及 beamer 的 \texttt{page}。\texttt{page} 生成整页标题；\texttt{inline} 强制第一页
 内联构成。所有标题渲染器共用同一条“连接轨道”：着语义色的引导线无缝交给
-等光学粗细的安静延伸线，并横跨整个版心。两段之间不再有独立装饰物——此前的
-强调方块在视觉上低于线的基线，在这个尺度上读起来只是一个走失的小点。书籍将其
-用于标题页和版权页的建筑性边缘，讲义与笔记则将其与紧凑信息带组合，期刊模式保持
-内联且具有编辑感。
+等粗细的浅色延伸线，并横跨整个版心。书籍将其用于标题页和版权页的边界，
+讲义与笔记将其与紧凑信息带组合，期刊模式使用内联标题。
 Beamer 仅接受 \texttt{auto}、\texttt{page} 和 \texttt{compact}；最后一项会缩小元数据较多时的标题尺度。
 
 \subsection{导航}
 
 所有纸面模式在运行页眉下方绘制一条发丝线。发丝线使用独立的装饰性浅色令牌，
-使导航保持安静。运行页眉与外侧页码带一个强调节点，由它收束一小段短线；在这个
-尺度上节点才真正成其为节点，并且与所收束的线保持光学居中。书籍模式还为双面强制
+使导航保持安静。运行页眉与外侧页码带一个强调节点，由它收束一小段短线，
+并与短线居中对齐。书籍模式还为双面强制
 空白页提供克制的页脚锚点。
 Beamer 在帧标题下方将短主信号与横跨可用版心的安静发丝线连接起来；
 页脚则在淡色轨道上叠加安全钳制的活动进度段。首轮编译尚未得知总帧数时也不会溢出。
@@ -246,17 +273,20 @@ Beamer 在帧标题下方将短主信号与横跨可用版心的安静发丝线�
 
 所有编号的章节标题共用无衬线家族：\texttt{section} 使用主色，
 \texttt{subsection} 使用深色正文色，\texttt{subsubsection} 更小且略微淡化，
-使结构一目了然。启用目录时，顶层条目以加粗主色重现将页面标题颜色，深层条目
+使结构一目了然。启用目录时，顶层条目以加粗主色呼应页面标题，深层条目
 保持深色，并收紧编号对齐与垂直节奏。图表标题标签使用次要主题色，与整体设计
 保持一致。
 
 \subsection{卡片与规则}
 
 定理、标题元数据、教学、笔记与 Beamer 卡片共用两个在布局模块中只声明一次的基础
-视觉原语。\texttt{card-base} 是由单条发丝线收口的平面；\texttt{card-railed} 是语义变体，
-它改用强调色西侧导轨取代那条发丝线，因此每张卡片只有一条真正承载含义的边。
+视觉原语。\texttt{card-base} 使用浅底色与细全边框；\texttt{card-railed} 在同一基础上
+增加语义色西侧导轨。题目、解答与评注使用各自的标题色、浅表面色与边框色；
+卡内正文统一使用 \texttt{syn-text-dark}。
 两者的圆角、描边粗细、内边距与卡片间距都取自设计令牌层，\texttt{card-radius}、
 \texttt{rail-width} 与 \texttt{rule-weight} 三个加载期选项写回这些令牌。
+笔记卡片的标题位于正文上方，两者共用同一底色；讲义与笔记标题组统一左对齐，
+副标题使用弱化文字色。
 规则与发丝线由主题主色的低浓度混合推导，装饰永不与正文争抢。
 
 \section{标题与 PDF 元数据}
@@ -301,11 +331,13 @@ PDF 元数据。
 \texttt{synremark}、\texttt{synnote} 与 \texttt{synwarning} 共享一个计数器。书籍默认按
 章编号，短文档默认按节编号。定义正文使用正体；中文命题类正文保持正体，避免
 伪斜体造成的阅读干扰。例题与练习为 plain 样式陈述，警告使用注记呈现。
+\texttt{numbering=none} 隐藏编号并保留所选卡片样式；
+\texttt{numbering=chapter} 要求文档类提供章结构。
 
-默认（\texttt{theorem-style=boxed}）下，编号的陈述环境以精致的卡片呈现：微
-妙的主题色背景、语义西侧强调条、淡发丝线与克制圆角，与教学与笔记卡片语言保持一致。
+默认（\texttt{theorem-style=boxed}）下，陈述环境使用角色浅表面色、
+语义西侧强调条、细边框与圆角，与教学及笔记卡片共享尺寸和间距。
 \texttt{synproof} 保持干净、不加框，同时不修改标准 \texttt{proof} 环境。
-选择 \texttt{theorem-style=plain} 可恢复无框经典样式。
+选择 \texttt{theorem-style=plain} 可取消卡片，保留角色标题色。
 
 \begin{syntheorem}[高斯积分]
   \[
@@ -317,13 +349,27 @@ PDF 元数据。
   对积分求平方，转换为极坐标，再计算径向积分。
 \end{synproof}
 
-自定义陈述可选择 \texttt{plain}、\texttt{definition} 或 \texttt{remark} 样式，
-并会自动加框。环境名必须是以 \texttt{syn} 开头的小写字母数字标识符；
+请在导言区声明自定义陈述，可选择 \texttt{plain}、\texttt{definition} 或
+\texttt{remark} 样式；是否加框同样由 \texttt{theorem-style} 控制。
+环境名以 \texttt{syn} 后接一个小写字母开头，其余字符只含小写字母或数字；
 未命名空间化或重名都会报错。
 
 \begin{verbatim}
 \SynapticNewTheorem[remark]{synobservation}{观察}
 \end{verbatim}
+
+完整替换可见标题时，可使用局部设置：
+\begin{verbatim}
+\begingroup
+\SynapticStatementTitle{题 1}
+\begin{synproblem}
+  ...
+\end{synproblem}
+\endgroup
+\end{verbatim}
+此设置对组内每个陈述生效；结束分组或调用 \verb|\SynapticStatementTitle{}|
+可恢复普通标题。计数器、数字引用与链接锚点保持原有行为。
+详细色彩角色与引用说明见 \texttt{docs/color-system.md}。
 
 \begin{synobservation}
   可直接使用 unicode-math 提供的 \(\symbb{R}\)、\(\symcal{F}\) 与
@@ -336,12 +382,14 @@ PDF 元数据。
 不可变的自定义主题，再显式启用：
 
 \begin{verbatim}
-\SynapticDefineTheme{brand}{blue!70!black}{gray!80!black}[orange]
+\SynapticDefineTheme{brand}
+  {blue!70!black}{gray!80!black}[orange]
 \SynapticSetup{theme=brand}
 \end{verbatim}
 
 参数依次为小写标识符、主色、次级色与可选强调色；已有主题不可被原地覆盖。
-以下语义令牌始终可用于扩展，并始终由当前主题推导：
+以下令牌可用于扩展。品牌角色跟随主题，状态角色保留独立语义基色，
+派生角色随背景与输出模式调整：
 
 {\setlength{\parindent}{0pt}\noindent\begin{tabularx}{\textwidth}{@{}l l Y@{}}
   \toprule
@@ -352,19 +400,21 @@ PDF 元数据。
   \texttt{syn-accent} & 强调色 & 可选强调 \\
   \texttt{syn-text-dark} & 正文墨色 & 可读正文 \\
   \texttt{syn-muted-text} & 可读弱化 & 辅助标签 \\
-  \texttt{syn-surface} & 中档表面 & 语义卡片与面板 \\
-  \texttt{syn-border} & 卡片边框 & 盒子边框 \\
+  \texttt{syn-surface} & 中档表面 & 通用面板基色 \\
+  \texttt{syn-border} & 通用边框 & 基础盒子边框 \\
   \texttt{syn-rule} & 装饰发丝线 & 分隔线 \\
+  \texttt{syn-bg} & 页面背景 & 跟随 background 选项 \\
   \texttt{syn-danger} & 语义危险 & 红色警示 \\
   \texttt{syn-warning} & 语义警告 & 琥珀色警示 \\
-  \texttt{syn-success} & 语义成功 & 练习与待办 \\
+  \texttt{syn-success} & 语义成功 & 待办与成功提示 \\
   \bottomrule
 \end{tabularx}}
 
 \texttt{syn-surface-soft} 与 \texttt{syn-surface-strong} 提供相邻的表面阶梯。
-平面卡片——标题元数据与讲义学习目标带——落在 \texttt{syn-surface-soft} 上，而所有
-语义卡片把含义交给西侧导轨、表面保持 \texttt{syn-surface}，因此一页混排卡片读起来
-是一套系统，而不是几种互相争抢的色调。
+标题元数据等基础平面卡片使用 \texttt{syn-surface-soft}。语义陈述使用
+\texttt{syn-ROLE-surface} 与 \texttt{syn-ROLE-border}，例如
+\texttt{syn-solution-surface} 与 \texttt{syn-solution-border}。
+题目、解答与评注的浅底色跟随各自角色，正文保持中性墨色。
 \texttt{syn-on-primary} 与 \texttt{syn-on-danger} 提供实色语义底上的反色墨。
 
 讲义与 Beamer 模式提供教学卡片环境：\texttt{synlearninggoals} 与
@@ -378,7 +428,8 @@ PDF 元数据。
 \texttt{top} 生成常规编号目录帧，\texttt{page} 生成无页脚、不计数的独立目录帧。
 可使用 \DocCmd{SynapticAgendaFrame}\texttt{[可选标题]} 在中途再次插入目录。正常调用
 \verb|\section{...}| 后，在需要视觉停顿处调用 \DocCmd{SynapticSectionFrame}。
-标题帧、独立目录帧与章节过渡帧均不抬高可见进度计数。
+标题帧、\texttt{toc-layout=page} 目录帧与章节过渡帧不计入可见进度；
+普通目录帧（包括 \DocCmd{SynapticAgendaFrame}）计入内容帧数。
 
 \section{书籍流程与致谢}
 
@@ -405,12 +456,12 @@ PDF 元数据。
   \item \textbf{``mode=book requires a chapter-based class''} --- 请使用
     \texttt{scrbook}（或其他定义了 \texttt{chapter} 与 \texttt{frontmatter}
     的 KOMA 文档类）。
-  \item \textbf{``Required font ... not found''} --- 请安装文档列出的系统字体；
-    Synaptic 不会换用另一套设计。
+  \item \textbf{``Font ... for role ... was not found''} --- 请安装所选字体，
+    或选择另一个已列出的预设；Synaptic 不会自动换用另一套设计。
   \item \textbf{选项在加载后冻结} --- \texttt{mode}、\texttt{lang}、
     其他排版键为结构性选项，请在 \verb|\usepackage| 中设定；
     通过 \verb|\SynapticSetup| 修改会直接报错。
-  \item \textbf{未找到中文字体} --- 请安装思源宋体/黑体 CN 与霞鹜文楷。
+  \item \textbf{未找到中文字体} --- 请安装思源宋体/黑体 CN；也可选择 \texttt{cjk-profile=fandol}。
   \item \textbf{``Document title is empty''} --- 请在
     \verb|\SynapticMakeTitle| 前设置 \verb|\SynapticTitle|。
   \item \textbf{纸张尺寸不符} --- 宏包不会覆盖文档类的纸张设定，请在文档类
@@ -421,7 +472,7 @@ PDF 元数据。
 
 \begin{verbatim}
 ./scripts/verify # 测试、手册、示例与诊断扫描
-l3build unpack   # 从 synaptic.dtx 提取宏包文件
+l3build unpack   # 从 modules/ 提取宏包文件
 l3build ctan     # 创建经过测试的 TDS/CTAN 压缩包
 \end{verbatim}
 

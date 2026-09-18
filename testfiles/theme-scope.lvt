@@ -1,0 +1,27 @@
+\input regression-test.tex
+\documentclass[11pt]{scrartcl}
+\usepackage{synaptic}
+\begingroup
+  \SynapticDefineTheme{scoped}{blue!70!black}{black!80}[red!60!black]
+  \SynapticDefineTheme{scoped-default}{blue!70!black}{black!80}
+\endgroup
+\SynapticSetup{theme=scoped}
+\begin{document}
+\START
+\ExplSyntaxOn
+\clist_map_inline:nn {primary,secondary,accent}
+  {
+    \extractcolorspecs{syn-#1}\l_tmpa_tl\l_tmpb_tl
+    \TYPE{scoped-#1=\l_tmpa_tl/\l_tmpb_tl}
+  }
+\SynapticSetup{theme=scoped-default}
+\extractcolorspecs{syn-accent}\l_tmpa_tl\l_tmpb_tl
+\TYPE{scoped-default-accent=\l_tmpa_tl/\l_tmpb_tl}
+\ifglobalcolors
+  \TYPE{xcolor-default-scope=global}
+\else
+  \TYPE{xcolor-default-scope=local}
+\fi
+\ExplSyntaxOff
+\END
+\end{document}
