@@ -5,7 +5,7 @@
 %% Current Maintainer: synaptic project
 %% Copyright (C) 2025--2026 synaptic project
 %%
-%% This work consists of synaptic.dtx, modules/*.dtx, synaptic.ins, the files generated
+%% This work consists of source/*.dtx, source/synaptic.ins, the files generated
 %% from them, and the accompanying documentation and examples.
 %%
 %% synaptic -- Modern Academic Typesetting Framework
@@ -29,8 +29,6 @@
   linkcolor=blue!60!black,urlcolor=teal}}
 \ProvidesFile{synaptic.dtx}[2026-09-18 v6.0.0 synaptic documented source]
 \EnableCrossrefs\CodelineIndex\RecordChanges
-\IfFileExists{modules/synaptic-base.dtx}
-  {\def\SynapticModulePath{modules/}}{\def\SynapticModulePath{}}
 \begin{document}
 \DocInput{synaptic.dtx}
 \end{document}
@@ -265,23 +263,23 @@
 %
 % \section{Implementation}
 %
-% Each module has a separate documented source under modules/.
+% Each module has a separate documented source under source/.
 % See \texttt{synaptic.ins} for the full extraction mapping.
 
 
-% \DocInput{\SynapticModulePath synaptic-base.dtx}
-% \DocInput{\SynapticModulePath synaptic-color.dtx}
-% \DocInput{\SynapticModulePath synaptic-fonts.dtx}
-% \DocInput{\SynapticModulePath synaptic-layout.dtx}
-% \DocInput{\SynapticModulePath synaptic-theorem.dtx}
-% \DocInput{\SynapticModulePath synaptic-title.dtx}
-% \DocInput{\SynapticModulePath synaptic-journal.dtx}
-% \DocInput{\SynapticModulePath synaptic-book.dtx}
-% \DocInput{\SynapticModulePath synaptic-lecture.dtx}
-% \DocInput{\SynapticModulePath synaptic-notes.dtx}
-% \DocInput{\SynapticModulePath synaptic-beamer.dtx}
-% \DocInput{\SynapticModulePath synaptic-lang-en.dtx}
-% \DocInput{\SynapticModulePath synaptic-lang-zh.dtx}
-% \DocInput{\SynapticModulePath synaptic-package.dtx}
+% \DocInput{synaptic-base.dtx}
+% \DocInput{synaptic-color.dtx}
+% \DocInput{synaptic-fonts.dtx}
+% \DocInput{synaptic-layout.dtx}
+% \DocInput{synaptic-theorem.dtx}
+% \DocInput{synaptic-title.dtx}
+% \DocInput{synaptic-journal.dtx}
+% \DocInput{synaptic-book.dtx}
+% \DocInput{synaptic-lecture.dtx}
+% \DocInput{synaptic-notes.dtx}
+% \DocInput{synaptic-beamer.dtx}
+% \DocInput{synaptic-lang-en.dtx}
+% \DocInput{synaptic-lang-zh.dtx}
+% \DocInput{synaptic-package.dtx}
 
 \endinput

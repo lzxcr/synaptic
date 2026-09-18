@@ -4,7 +4,7 @@ set -euo pipefail
 project_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$project_dir"
 
-generated_pdfs=(
+expected_pdfs=(
   beamer.pdf
   book.pdf
   journal.pdf
@@ -16,11 +16,6 @@ generated_pdfs=(
   synaptic-user-en.pdf
   synaptic-user-zh.pdf
 )
-cleanup() {
-  rm -f -- "${generated_pdfs[@]}"
-}
-trap cleanup EXIT
-
 if [[ -z ${TEXMFVAR:-} ]]; then
   export TEXMFVAR="${TMPDIR:-/tmp}/synaptic-texmf-var-${UID}"
 fi
@@ -30,8 +25,8 @@ l3build check
 l3build doc
 
 logs=()
-for pdf in "${generated_pdfs[@]}"; do
-  log="build/doc/${pdf%.pdf}.log"
+for pdf in "${expected_pdfs[@]}"; do
+  log="build/typeset/${pdf%.pdf}.log"
   if [[ ! -s "build/doc/$pdf" || ! -s "$log" ]]; then
     printf 'Missing documentation or example output: %s\n' "$pdf" >&2
     exit 1
@@ -49,4 +44,4 @@ elif (( scan_status != 1 )); then
   exit "$scan_status"
 fi
 
-printf 'Verified regression tests and %s documentation/example PDFs.\n' "${#generated_pdfs[@]}"
+printf 'Verified regression tests and %s documentation/example PDFs.\n' "${#expected_pdfs[@]}"

@@ -1,0 +1,26 @@
+%% synaptic.ins — Installation file for the synaptic bundle
+%% Copyright (C) 2025--2026 synaptic project
+%% Released under the LPPL 1.3c or later
+%% Run from source/: luatex synaptic.ins (preserves Unicode source text)
+%%
+\input docstrip.tex
+\keepsilent
+\askforoverwritefalse
+\nopreamble\nopostamble
+\generate{%
+  \file{synaptic.sty}          {\from{synaptic-package.dtx}{package}}%
+  \file{synaptic-base.sty}     {\from{synaptic-base.dtx}{base}}%
+  \file{synaptic-color.sty}    {\from{synaptic-color.dtx}{color}}%
+  \file{synaptic-fonts.sty}    {\from{synaptic-fonts.dtx}{fonts}}%
+  \file{synaptic-layout.sty}   {\from{synaptic-layout.dtx}{layout}}%
+  \file{synaptic-title.sty}    {\from{synaptic-title.dtx}{title}}%
+  \file{synaptic-theorem.sty}  {\from{synaptic-theorem.dtx}{theorem}}%
+  \file{synaptic-journal.sty}  {\from{synaptic-journal.dtx}{journal}}%
+  \file{synaptic-book.sty}     {\from{synaptic-book.dtx}{book}}%
+  \file{synaptic-lecture.sty}  {\from{synaptic-lecture.dtx}{lecture}}%
+  \file{synaptic-notes.sty}    {\from{synaptic-notes.dtx}{notes}}%
+  \file{synaptic-beamer.sty}   {\from{synaptic-beamer.dtx}{beamer}}%
+  \file{synaptic-lang-en.def}  {\from{synaptic-lang-en.dtx}{lang-en}}%
+  \file{synaptic-lang-zh.def}  {\from{synaptic-lang-zh.dtx}{lang-zh}}%
+}
+\endbatchfile

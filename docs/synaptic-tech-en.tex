@@ -33,9 +33,10 @@
 \section{Architecture}
 
 Implementation lives in fourteen documented source modules under
-\texttt{modules/}. \texttt{synaptic.dtx} is the documentation driver, and
-\texttt{synaptic.ins} extracts the modules both from the source tree and
-from l3build's flattened staging directory. Edit the modules, not generated packages.
+\texttt{source/}, alongside the \texttt{synaptic.dtx} documentation driver
+and \texttt{synaptic.ins} DocStrip installer. Their flat layout also works
+in l3build's staging directory and release archives. Edit the matching
+\texttt{.dtx} module; the installable packages are generated from these sources.
 
 
 \begingroup
@@ -319,7 +320,7 @@ unnamespaced names are errors.
 \section{Extension points}
 
 \begin{itemize}
-  \item Add language labels in a new \texttt{modules/synaptic-lang-*.dtx}
+  \item Add language labels in a new \texttt{source/synaptic-lang-*.dtx}
     source, extend DocStrip extraction, then update the language key and dispatch.
   \item Register new font profiles as role defaults and reuse the shared
     resolution, validation, and loading pipeline. Document dependencies and
@@ -335,12 +336,15 @@ unnamespaced names are errors.
 
 \section{Automated verification}
 
-\texttt{modules/*.dtx} are the implementation source of truth;
-\texttt{synaptic.dtx} assembles their documentation. DocStrip uses
-\texttt{synaptic.ins} to generate the installable \texttt{.sty} and
-\texttt{.def} files under \texttt{build/unpacked}. Extracted modules, compiled
-PDFs, and release archives are deliberately untracked, so there is only one
-implementation source to review and update.
+The documented modules in \texttt{source/} are the implementation source
+of truth; \texttt{source/synaptic.dtx} assembles their documentation.
+DocStrip uses \texttt{source/synaptic.ins} to generate installable
+\texttt{.sty} and \texttt{.def} files under \texttt{build/unpacked/}.
+Documentation inputs from \texttt{docs/} and \texttt{examples/} are copied
+into \texttt{build/typeset/}, which also holds typesetting logs and
+intermediate files. Final PDFs and staged release documentation go in
+\texttt{build/doc/}. Builds write only to the build tree and release
+archives; all generated files are untracked.
 
 The regression suite is organised as follows:
 
@@ -375,6 +379,8 @@ normalised log against its committed expectation file. The shared
 source, four manuals, and five examples, and checks that all ten expected
 PDFs and logs exist and are nonempty. It rejects LaTeX, package, class, and
 PDF backend warnings, overfull boxes, missing characters, and TeX errors.
+PDFs are checked in \texttt{build/doc/}; diagnostic logs are read from
+\texttt{build/typeset/}.
 CI invokes the same entry point. Source Han CN is required to build the
 Chinese manuals and documented source; font regressions also exercise
 the optional WenKai emphasis profile. Log checks do not replace reviewing
@@ -386,15 +392,19 @@ the rendered pages after visual changes.
 \begin{verbatim}
 ./scripts/verify  # tests, manuals, examples, diagnostics
 l3build unpack    # extract .sty/.def into build/unpacked
+l3build doc       # build PDFs in build/doc
 l3build ctan      # create tested TDS and CTAN archives
-l3build install   # copy package files into the texmf tree
+l3build install   # install into the user TeX tree
 l3build uninstall # remove a previous installation
+./scripts/clean   # remove build/ and release archives
 \end{verbatim}
 
-The \texttt{ctan} target emits \texttt{synaptic-ctan.zip} (the source tree
-plus generated documentation and examples) together with the nested
-\texttt{synaptic.tds.zip} in TDS layout. Installation replaces the previous
-version in place. The repository does not retain compatibility copies or
-migration shims; the changelog records removed interfaces.
+Run these commands from the repository root. The \texttt{ctan} target emits
+\texttt{synaptic-ctan.zip} (sources, documentation, and examples) and
+\texttt{synaptic.tds.zip} (TDS layout) at the root; the CTAN archive also
+contains the TDS archive. Installation replaces the previous version in
+the user TeX tree. Verify its location with \texttt{kpsewhich synaptic.sty}.
+Cleanup removes \texttt{build/} and both root archives without changing
+the installed package. The changelog records removed interfaces.
 
 \end{document}

@@ -91,3 +91,8 @@ This changes presentation only: shared theorem counters, `\label` anchors, and n
 `semantic-cards.lvt` checks role assignment, local title scope, custom statements, shared numbering and references, colour round trips, and the default text ink. `semantic-colors-mono.lvt` checks grey role colours, dark default text ink, and unnumbered cards. `semantic-cards-beamer.lvt` checks independent titles and counters, one card per statement, and native/Synaptic nesting in both directions. `background-models.lvt` checks colour-model conversion and text ink; `theme-scope.lvt` checks that theme definitions survive their group.
 
 Run `./scripts/verify` from the repository root to execute the regression suite and compile the manuals and five mode examples. Inspect the PDFs under `build/doc/` after changing visual tokens, especially long statements, page splits, dark backgrounds, and presentation frames.
+
+The colour implementation lives in `source/synaptic-color.dtx`; shared card
+geometry lives in `source/synaptic-layout.dtx`. Typesetting logs are kept in
+`build/typeset/`. Run `./scripts/clean` to remove generated build files and
+release archives after review.

@@ -1,5 +1,20 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Consolidated the fourteen implementation modules, documentation driver,
+  and DocStrip installer in one `source/` directory. Standard l3build
+  commands continue to run from the repository root.
+- Separated final PDFs and staged release documentation in `build/doc/`
+  from typesetting inputs, logs, and intermediate files in `build/typeset/`.
+  Documentation builds copy their inputs from `docs/` and `examples/`
+  without writing generated files into the source directories.
+- Added `scripts/clean` to remove all build output and the two generated
+  release archives. Updated the manuals, repository map, installation
+  checks, and README links for the revised layout and distribution archives.
+
 ## [6.0.0] — 2026-09-18
 
 ### Changed

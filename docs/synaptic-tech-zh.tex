@@ -31,9 +31,10 @@
 
 \section{架构}
 
-实现按职责拆为 \texttt{modules/} 下的十四个文档化源码模块。
-\texttt{synaptic.dtx} 为文档入口，\texttt{synaptic.ins} 同时支持源码树
-与 l3build 展平后的工作目录。维护时修改模块，不修改生成的宏包。
+实现按职责拆为 \texttt{source/} 下的十四个文档化源码模块，
+与文档入口 \texttt{synaptic.dtx}、DocStrip 安装器 \texttt{synaptic.ins}
+放在同一层。该布局同样适用于 l3build 暂存目录与发布包。
+维护时修改对应的 \texttt{.dtx} 模块，可安装宏包由这些源文件生成。
 
 
 \begin{verbatim}
@@ -260,7 +261,7 @@ expl3 的 \texttt{g} 与 \texttt{l} 前缀只描述生命周期，不描述所�
 \section{扩展点}
 
 \begin{itemize}
-  \item 在新的 \texttt{modules/synaptic-lang-*.dtx} 源文件中增加标签，
+  \item 在新的 \texttt{source/synaptic-lang-*.dtx} 源文件中增加标签，
     扩展 DocStrip 提取，再更新语言键与定义文件分发。
   \item 新字体预设只登记角色默认值，解析、验证与加载复用同一管线；
     同步说明依赖并补充对应字体回归测试。
@@ -272,9 +273,13 @@ expl3 的 \texttt{g} 与 \texttt{l} 前缀只描述生命周期，不描述所�
 
 \section{自动化验证}
 
-\texttt{modules/*.dtx} 是实现源，\texttt{synaptic.dtx} 汇编其文档。DocStrip 通过 \texttt{synaptic.ins} 生成可安装的
-\texttt{.sty} 和 \texttt{.def} 文件到 \texttt{build/unpacked}。提取模块、编译 PDF
-与发布压缩包均不跟踪，因此实现只有一个需要审阅和更新的事实来源。
+\texttt{source/} 中的文档化模块是实现源，\texttt{source/synaptic.dtx}
+汇编其文档。DocStrip 通过 \texttt{source/synaptic.ins} 生成可安装的
+\texttt{.sty} 和 \texttt{.def} 文件到 \texttt{build/unpacked/}。
+构建时将 \texttt{docs/} 与 \texttt{examples/} 的文档输入复制到
+\texttt{build/typeset/}，排版日志与中间文件也保存在此处；成品 PDF 与
+发布文档暂存于 \texttt{build/doc/}。构建仅写入构建目录与发布压缩包，
+生成文件均不纳入版本控制。
 
 回归测试的组织方式如下：
 
@@ -305,6 +310,7 @@ expl3 的 \texttt{g} 与 \texttt{l} 前缀只描述生命周期，不描述所�
 \texttt{scripts/verify} 运行套件，构建源码文档、四份手册和五份示例，
 并检查预期的十份 PDF 与日志均存在且非空。LaTeX、宏包、文档类或 PDF 后端警告、
 溢出盒子、缺字符与 TeX 错误均使验证失败；CI 调用同一入口。
+PDF 在 \texttt{build/doc/} 中检查，诊断日志从 \texttt{build/typeset/} 读取。
 中文手册与源码文档需要思源 CN 字体；字体回归还会验证可选的霞鹜文楷强调预设。
 视觉调整之后仍需检查渲染页面，日志扫描不能替代视觉审阅。
 
@@ -313,13 +319,19 @@ expl3 的 \texttt{g} 与 \texttt{l} 前缀只描述生命周期，不描述所�
 \begin{verbatim}
 ./scripts/verify  # 测试、手册、示例与诊断
 l3build unpack    # 提取 .sty/.def 到 build/unpacked
+l3build doc       # 编译 PDF 到 build/doc
 l3build ctan      # 生成经过测试的 TDS 与 CTAN 压缩包
 l3build install   # 复制宏包文件到用户 texmf 目录树
 l3build uninstall # 移除先前安装
+./scripts/clean   # 清理构建产物与发布压缩包
 \end{verbatim}
 
-\texttt{ctan} 目标生成 \texttt{synaptic-ctan.zip}（源码树与生成文档、示例）以及内嵌的
-\texttt{synaptic.tds.zip}（TDS 布局）。安装会就地替换旧版本。仓库不保留兼容副本
-或迁移垫片；已移除接口统一记录在变更日志中。
+以上命令均在仓库根目录运行。\texttt{ctan} 目标在根目录生成
+\texttt{synaptic-ctan.zip}（源码、文档与示例）和
+\texttt{synaptic.tds.zip}（TDS 布局），后者也内嵌于 CTAN 压缩包。
+安装会在用户 TeX 目录树中就地替换旧版本，可用
+\texttt{kpsewhich synaptic.sty} 确认安装位置。
+清理会删除 \texttt{build/} 与根目录的两份压缩包，不影响已安装宏包。
+已移除接口统一记录在变更日志中。
 
 \end{document}

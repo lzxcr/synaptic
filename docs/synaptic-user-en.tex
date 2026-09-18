@@ -92,6 +92,7 @@ bundle from the repository root:
 
 \begin{verbatim}
 l3build install   # copy into the user's texmf tree
+kpsewhich synaptic.sty # check the installed path
 l3build uninstall # remove a previous installation
 l3build ctan      # produce TDS/CTAN archives
 \end{verbatim}
@@ -99,6 +100,9 @@ l3build ctan      # produce TDS/CTAN archives
 Generated files go in \path{tex/latex/synaptic/} within your \texttt{texmf}
 tree. For a manual installation, extract \texttt{synaptic.tds.zip} into a TeX
 tree; the outer CTAN archive also contains source and documentation.
+Once installed, the package is available from any working directory.
+Re-run \texttt{l3build install} after updating the sources.
+Add \texttt{--full} to include manuals, examples, and documented sources.
 
 \subsection{Requirements}
 
@@ -574,11 +578,23 @@ The starred form suppresses the TOC entry.
 \begin{verbatim}
 # Run tests, manuals, examples, and diagnostic checks.
 ./scripts/verify
-# Extract .sty and .def files from modules/.
+# Extract .sty and .def files from source/.
 l3build unpack
+# Compile documentation and examples into build/doc/.
+l3build doc
 # Create tested TDS and CTAN archives.
 l3build ctan
+# Remove build/ and the generated release archives.
+./scripts/clean
 \end{verbatim}
+
+Run these commands from the repository root. Package sources live in
+\texttt{source/}, manuals and guides in \texttt{docs/}, complete examples
+in \texttt{examples/}, and regression tests in \texttt{testfiles/}.
+Extracted packages go in \texttt{build/unpacked/}, final PDFs in
+\texttt{build/doc/}, and typesetting logs and intermediate files in
+\texttt{build/typeset/}. Cleanup leaves the installed package available
+in your TeX tree.
 
 \SynapticAcknowledgments*
 The project acknowledges the LaTeX3, KOMA-Script, Beamer, fontspec, and broader TeX

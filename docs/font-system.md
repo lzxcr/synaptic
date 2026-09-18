@@ -182,3 +182,12 @@ mono role, supplying unavailable text styles explicitly if needed. To retain
 the former Chinese emphasis, select `cjk-emphasis=font`. There is no legacy
 Libertinus Math range patch: selecting a custom math font makes its glyph
 coverage the responsibility of that explicit font choice.
+
+## Development
+
+Font resolution and loading live in `source/synaptic-fonts.dtx`; option
+definitions live in `source/synaptic-base.dtx`. Run `./scripts/verify` from
+the repository root after changes to check font regressions and compile the
+manuals and examples. Inspect final PDFs in `build/doc/` and typesetting
+logs in `build/typeset/`. Run `./scripts/clean` to remove generated build
+files and release archives after review.

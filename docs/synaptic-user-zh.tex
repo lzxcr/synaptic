@@ -89,13 +89,17 @@ TeX Live 用户可在仓库根目录安装（版本更新时可直接替换）�
 
 \begin{verbatim}
 l3build install     # 复制到用户 texmf 目录树
+kpsewhich synaptic.sty # 确认已安装宏包的位置
 l3build uninstall   # 移除旧版本
 l3build ctan        # 生成 TDS/CTAN 压缩包
 \end{verbatim}
 
 生成文件位于用户 TeX 目录树的 \texttt{tex/latex/synaptic/}。
 手动安装时，将 \texttt{synaptic.tds.zip} 解压到 TeX 目录树；
-外层 CTAN 压缩包还包含源码与文档。
+外层 CTAN 压缩包还包含源码与文档。安装后可从任意工作目录使用宏包；
+更新源码后，再次运行 \texttt{l3build install} 即可更新安装。
+
+使用 \texttt{l3build install --full} 可同时安装手册、示例与文档化源码。
 
 \subsection{环境要求}
 
@@ -472,9 +476,17 @@ PDF 元数据。
 
 \begin{verbatim}
 ./scripts/verify # 测试、手册、示例与诊断扫描
-l3build unpack   # 从 modules/ 提取宏包文件
+l3build unpack   # 从 source/ 提取宏包文件
+l3build doc      # 编译文档与示例到 build/doc/
 l3build ctan     # 创建经过测试的 TDS/CTAN 压缩包
+./scripts/clean  # 删除 build/ 与生成的发布压缩包
 \end{verbatim}
+
+以上命令均在仓库根目录运行。\texttt{source/} 保存宏包源码，
+\texttt{docs/} 保存手册与指南，\texttt{examples/} 保存完整示例，
+\texttt{testfiles/} 保存回归测试。提取的宏包位于 \texttt{build/unpacked/}，
+成品 PDF 位于 \texttt{build/doc/}，排版日志与中间文件位于
+\texttt{build/typeset/}。清理构建产物不会影响用户 TeX 目录树中的已安装宏包。
 
 \SynapticAcknowledgments*
 项目感谢 LaTeX3、KOMA-Script、Beamer、fontspec 与 TeX 社区。

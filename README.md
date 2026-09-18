@@ -19,7 +19,13 @@ Install the package into your user TeX tree from the repository root:
 
 ```bash
 l3build install
+kpsewhich synaptic.sty
 ```
+
+The package is available to LuaLaTeX from any working directory after
+installation. Re-run `l3build install` after updating the sources.
+Use `l3build install --full` to include the manuals, examples, and documented
+sources in the TeX tree.
 
 Then compile a KOMA-Script document with LuaLaTeX:
 
@@ -42,7 +48,8 @@ Then compile a KOMA-Script document with LuaLaTeX:
 \end{document}
 ```
 
-Ready-to-compile documents for every mode live in [`examples/`](examples/).
+Ready-to-compile documents for every mode live in
+[`examples/`](https://github.com/lzxcr/synaptic/tree/main/examples).
 Compile twice to resolve contents, cross-references, and presentation progress.
 For Chinese text, add `lang=zh`; `cjk-profile=fandol` uses fonts included with TeX.
 
@@ -99,7 +106,7 @@ so one value reaches every card. Every card derives from one of two styles:
 `synaptic/card-railed` (the same surface with a semantic west rail). Problems,
 solutions, and remarks have distinct, coordinated ink, surface, and border
 roles. The `jade` theme and `background=syn-paper` provide a warm, lightly tinted
-reading surface. See [the colour guide](docs/color-system.md).
+reading surface. See [the colour guide](https://github.com/lzxcr/synaptic/blob/main/docs/color-system.md).
 
 `background` accepts any xcolor expression and re-derives every semantic
 colour role against the selected page colour. Surfaces, borders, and hairlines
@@ -175,7 +182,7 @@ math font includes the double-subset symbols without range patches.
 `cjk-profile=fandol` works with TeX-distributed Chinese fonts.
 `cjk-emphasis=font` selects a separate emphasis family; the default weight
 policy has no WenKai dependency and never synthesizes Chinese slant.
-See [the font system guide](docs/font-system.md) for every role and examples.
+See [the font system guide](https://github.com/lzxcr/synaptic/blob/main/docs/font-system.md) for every role and examples.
 
 
 ## Public API
@@ -257,19 +264,39 @@ roles `syn-on-primary` and `syn-on-danger`.
 
 ## Development and release
 
+The repository separates package sources, documentation, examples, and tests:
+
+```text
+source/      fourteen modules, documentation driver, DocStrip installer
+docs/        bilingual manuals and font/colour guides
+examples/    complete documents for all five modes
+testfiles/   regression inputs and expected output
+scripts/     verification and cleanup commands
+build.lua    l3build configuration
+build/       generated files only; ignored by Git
+```
+
 ```bash
 ./scripts/verify  # regression suite, manuals, examples, diagnostic scan
 l3build unpack    # extract installable modules into build/unpacked
+l3build doc       # compile documentation and examples into build/doc
 l3build ctan      # build tested TDS and CTAN archives
-l3build install   # install into the selected texmf tree
+l3build install   # install into the user TeX tree
+./scripts/clean   # remove build/ and generated release archives
 ```
 
-[`modules/`](modules/) contains the fourteen implementation sources;
-[`synaptic.dtx`](synaptic.dtx) is the documentation driver. Edit the matching
-module and run `l3build check` / `l3build install`. Extracted
-`.sty`/`.def` modules, compiled manuals, and archives are generated artifacts
-and are deliberately not tracked. This removes sync drift between source,
-checkout convenience copies, and release output.
+[`source/`](https://github.com/lzxcr/synaptic/tree/main/source) contains the
+fourteen implementation modules, the `synaptic.dtx` documentation driver,
+and the `synaptic.ins` extractor in one directory. Edit the matching `.dtx`
+file and run `l3build check` / `l3build install` from the repository root.
+
+Extracted `.sty`/`.def` files live in `build/unpacked/`, typesetting inputs,
+logs, and intermediate files in `build/typeset/`, and final PDFs and staged
+release documentation in `build/doc/`. Builds never write generated files
+into the source directories. The `ctan` target also creates
+`synaptic-ctan.zip` and `synaptic.tds.zip` at the repository root.
+All generated files are untracked. `./scripts/clean` removes these build
+outputs without affecting the installed package in your TeX tree.
 
 To compile directly from a checkout without installing:
 
@@ -280,17 +307,17 @@ TEXINPUTS="$PWD/build/unpacked//:" lualatex document.tex
 
 ## Documentation
 
-- [English user manual source](docs/synaptic-user-en.tex)
-- [中文用户手册源码](docs/synaptic-user-zh.tex)
-- [English technical reference source](docs/synaptic-tech-en.tex)
-- [中文技术参考源码](docs/synaptic-tech-zh.tex)
-- [Font roles, profiles, and migration](docs/font-system.md)
-- [Colour roles, backgrounds, and statement titles](docs/color-system.md)
-- [`modules/`](modules/) for implementation, [`synaptic.dtx`](synaptic.dtx) for its documentation driver
+- [English user manual source](https://github.com/lzxcr/synaptic/blob/main/docs/synaptic-user-en.tex)
+- [中文用户手册源码](https://github.com/lzxcr/synaptic/blob/main/docs/synaptic-user-zh.tex)
+- [English technical reference source](https://github.com/lzxcr/synaptic/blob/main/docs/synaptic-tech-en.tex)
+- [中文技术参考源码](https://github.com/lzxcr/synaptic/blob/main/docs/synaptic-tech-zh.tex)
+- [Font roles, profiles, and migration](https://github.com/lzxcr/synaptic/blob/main/docs/font-system.md)
+- [Colour roles, backgrounds, and statement titles](https://github.com/lzxcr/synaptic/blob/main/docs/color-system.md)
+- [Documented implementation](https://github.com/lzxcr/synaptic/tree/main/source) and [documentation driver](https://github.com/lzxcr/synaptic/blob/main/source/synaptic.dtx)
 
 Run `l3build doc`; all PDFs are written under `build/doc/` and included in
 release archives.
 
 ## License
 
-LPPL 1.3c or later. See [LICENSE](LICENSE).
+LPPL 1.3c or later. See [LICENSE](https://github.com/lzxcr/synaptic/blob/main/LICENSE).

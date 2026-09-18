@@ -11,22 +11,20 @@
 *.idx
 *.ilg
 *.ind
+*.lof
 *.log
+*.lot
+*.nav
 *.out
+*.snm
 *.synctex.gz
 *.toc
+*.vrb
 
 # l3build output
 /build/
-/synaptic.pdf
 /synaptic-ctan.zip
 /synaptic.tds.zip
-
-# Generated release material
-/docs/*.pdf
-/examples/*.pdf
-/tex/
-/*.pdf
 
 # Local caches and workspaces
 /.cache/

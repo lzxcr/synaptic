@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+project_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+cd "$project_dir"
+
+# These paths contain only reproducible build output. Keep cleanup independent
+# of TeX so it also works when a build failed or TeX is not installed.
+rm -rf -- build
+rm -f -- synaptic-ctan.zip synaptic.tds.zip
+
+printf 'Removed build output and release archives.\n'
