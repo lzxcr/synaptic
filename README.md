@@ -87,7 +87,7 @@ The package respects the paper size selected by the class and never forces A4.
 | `density` | `balanced` | `compact`, `balanced`, `airy` | No |
 | `measure` | `auto` | `auto`, `narrow`, `standard`, `wide` | No |
 | `theorem-style` | `boxed` | `boxed`, `plain` | No |
-| `card-radius` | `2pt` | Any dimension, clamped to `0pt`–`6pt` | No |
+| `card-radius` | `3pt` | Any dimension, clamped to `0pt`–`6pt` | No |
 | `rail-width` | `2.2pt` | Clamped between the effective `rule-weight` and `3pt` | No |
 | `rule-weight` | `0.4pt` | Any dimension, clamped to `0pt`–`3pt` | No |
 | `binding-offset` | `0pt` | Any dimension | No |

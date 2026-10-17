@@ -6,16 +6,13 @@
   {Synaptic~Lecture~Mode}
 
 % ---------------------------------------------------------------------------
-% Larger section headings for lecture
+% Generous section spacing for lecture
 % ---------------------------------------------------------------------------
 \RequirePackage[singlespacing=true]{scrlayer-scrpage}
 \RequirePackage{needspace}
 
 \AddToHook{begindocument/before}
   {
-    \setkomafont{section}{\normalfont\LARGE\bfseries\sffamily\color{syn-primary}}
-    \setkomafont{subsection}{\normalfont\Large\bfseries\sffamily\color{syn-primary!80}}
-
     \RedeclareSectionCommand[
       beforeskip = 4.5ex plus 1ex minus .2ex,
       afterskip  = 2.5ex plus .2ex

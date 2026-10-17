@@ -12,7 +12,7 @@ Synaptic 6 keeps long mathematical text neutral and uses colour to identify its 
   theme=jade,
   background=syn-paper,
   theorem-style=boxed,
-  card-radius=2pt,
+  card-radius=3pt,
   rail-width=2.2pt,
   rule-weight=0.4pt
 ]{synaptic}

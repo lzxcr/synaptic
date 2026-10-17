@@ -8,12 +8,9 @@
 \RequirePackage[singlespacing=true]{scrlayer-scrpage}
 \RequirePackage{needspace}
 
-\newpairofpagestyles{synapticblank}
-  {
-    \clearpairofpagestyles
-    \cfoot{\__synaptic_layout_footer_mark:}
-  }
-\KOMAoptions{numbers=noendperiod,cleardoublepage=synapticblank}
+% Forced duplex blanks are deliberately empty.  A styled blank page would
+% reintroduce a running head or folio on a page that carries no content.
+\KOMAoptions{numbers=noendperiod,cleardoublepage=empty}
 \raggedbottom
 
 % ---------------------------------------------------------------------------
@@ -21,19 +18,19 @@
 % ---------------------------------------------------------------------------
 \AddToHook{begindocument/before}
   {
-    \setkomafont{chapter}{\normalfont\Huge\bfseries\sffamily\color{syn-primary}}
+    \setkomafont{chapter}{\normalfont\Huge\bfseries\sffamily\color{syn-text-dark}}
     \setkomafont{chapterprefix}{\normalfont\normalsize\sffamily\color{syn-primary!60}}
 
     \RedeclareSectionCommand[
       beforeskip  = 1.5em,
       afterskip   = 1.8em,
-      font        = \normalfont\Huge\bfseries\sffamily\color{syn-primary}
+      font        = \normalfont\Huge\bfseries\sffamily\color{syn-text-dark}
     ]{chapter}
 
     % Chapter decoration: number and title stay inline; the shared rail below
     % connects chapter openings to title matter and running navigation.
     \renewcommand*{\chapterformat}{%
-      \thechapter\enskip
+      \textcolor{syn-primary}{\thechapter}\enskip
     }
     \renewcommand*{\chapterlinesformat}[3]{%
       #2#3%
@@ -64,20 +61,20 @@
     \frontmatter
     \markboth{}{}
     \setkomafont{chapter}
-      {\normalfont\LARGE\bfseries\sffamily\color{syn-primary}}
+      {\normalfont\LARGE\bfseries\sffamily\color{syn-text-dark}}
   }
 \NewDocumentCommand{\SynapticMainMatter}{}
   {
     \mainmatter
     \markboth{}{}
-    \setkomafont{chapter}{\normalfont\Huge\bfseries\sffamily\color{syn-primary}}
+    \setkomafont{chapter}{\normalfont\Huge\bfseries\sffamily\color{syn-text-dark}}
   }
 \NewDocumentCommand{\SynapticBackMatter}{}
   {
     \backmatter
     \markboth{}{}
     \setkomafont{chapter}
-      {\normalfont\LARGE\bfseries\sffamily\color{syn-primary}}
+      {\normalfont\LARGE\bfseries\sffamily\color{syn-text-dark}}
   }
 
 % ---------------------------------------------------------------------------
@@ -87,30 +84,40 @@
   {
     \renewcommand*{\raggedpart}{\raggedright}
     \setkomafont{part}
-      {\normalfont\fontsize{32}{36}\selectfont\bfseries\sffamily\color{syn-primary}}
+      {\normalfont\fontsize{32}{38}\selectfont\bfseries\sffamily\color{syn-text-dark}}
     \setkomafont{partnumber}
-      {\normalfont\Large\bfseries\sffamily\color{syn-muted-text}}
-    \renewcommand*{\partformat}{%
-      {\usekomafont{partnumber}\partname\nobreakspace\thepart
-        \par\nobreak\vspace{1.0em}}%
-      \__synaptic_layout_motif:\par\nobreak\vspace{1.3em}%
-    }
+      {\normalfont\small\bfseries\sffamily\color{syn-primary}}
+    % The part opening is a quiet typographic marker: a small primary kicker,
+    % the title, and the shared motif.  No oversized watermark numeral, and no
+    % second rule from \partformat.
+    \renewcommand*{\partformat}{}
     \renewcommand*{\partlineswithprefixformat}[3]{%
-      #2%
       \IfUseNumber
-        {\par\nobreak\vspace{0.025\textheight}%
-         {\normalfont\fontsize{72}{78}\selectfont\bfseries\sffamily
-          \color{syn-faded}\thepart\par}%
-         \vspace{0.025\textheight}}%
+        {%
+          \noindent
+          {\usekomafont{partnumber}\partname\nobreakspace\thepart\par}%
+          \vspace{0.9em}%
+        }%
         {}%
-      #3%
+      \noindent
+      {\usekomafont{part}\raggedright#3\par}%
+      \par\nobreak\vspace{1.15em}%
+      \__synaptic_layout_motif:\par
     }
     \RedeclareSectionCommand[
-      beforeskip = -0.18\textheight,
+      beforeskip = 0.18\textheight,
       afterskip  = 3em
     ]{part}
-    \renewcommand*{\partpagestyle}{synapticblank}
-    \setkomafont{chapterentry}{\normalfont\bfseries\sffamily\color{syn-primary}}
+    \renewcommand*{\partpagestyle}{empty}
+    % Top-level TOC rows follow the page hierarchy: reading ink for the
+    % title and the primary accent for the folio.  Sections inherit the
+    % shared TOC style, which already colours their numbers.
+    \setkomafont{partentry}
+      {\normalfont\large\bfseries\sffamily\color{syn-text-dark}}
+    \setkomafont{partentrypagenumber}
+      {\normalfont\bfseries\sffamily\color{syn-primary}}
+    \setkomafont{chapterentry}
+      {\normalfont\bfseries\sffamily\color{syn-text-dark}}
     \setkomafont{chapterentrypagenumber}
       {\normalfont\bfseries\sffamily\color{syn-primary}}
   }

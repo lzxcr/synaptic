@@ -66,7 +66,9 @@
 \setbeamercolor{subtitle}{fg=syn-muted-text}
 \setbeamercolor{frametitle}{fg=syn-text-dark,bg=syn-bg}
 \setbeamercolor{framesubtitle}{fg=syn-muted-text,bg=syn-bg}
-\setbeamercolor{section~title}{fg=syn-text-dark}
+% Section dividers are navigation moments rather than running text; their
+% titles share the primary accent with the kicker, numeral, and motif.
+\setbeamercolor{section~title}{fg=syn-primary}
 \setbeamercolor{section~in~toc}{fg=syn-text-dark}
 \setbeamercolor{subsection~in~toc}{fg=syn-muted-text}
 \setbeamercolor{alerted~text}{fg=syn-danger}
@@ -78,7 +80,6 @@
 \setbeamercolor{block~body~example}{fg=syn-text-dark,bg=syn-surface}
 \setbeamercolor{caption~name}{fg=syn-secondary}
 \setbeamercolor{synaptic~footer}{fg=syn-muted-text,bg=syn-bg}
-\setbeamercolor{synaptic~title~meta}{fg=syn-text-dark,bg=syn-surface-strong}
 
 % ---------------------------------------------------------------------------
 % Lists, captions, and native blocks
@@ -111,11 +112,11 @@
     \par\leavevmode
     \leftskip=2.55em
     \llap{\hbox~to~2.05em{%
-      \usebeamerfont{section~in~toc}\color{syn-decoration-muted}%
+      \usebeamerfont{section~in~toc}\color{syn-primary}%
       \inserttocsectionnumber\hfil}}
     {\usebeamerfont{section~in~toc}\usebeamercolor[fg]{section~in~toc}%
       \inserttocsection\par}
-    \vskip0.62ex
+    \vskip0.78ex
   }
 \defbeamertemplate*{subsection~in~toc}{synaptic}
   {
@@ -300,7 +301,7 @@
         {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}%
           \insertframesubtitle\par}
       \fi
-      \vskip0.62ex
+      \vskip0.78ex
     \end{beamercolorbox}
     \nointerlineskip
     \__synaptic_beamer_signal_rail:
@@ -370,16 +371,6 @@
 % ---------------------------------------------------------------------------
 % Title frame
 % ---------------------------------------------------------------------------
-\tcbset{
-  % The title metadata band is a plain card, not a semantic claim, so it keeps
-  % the quietest surface and is closed by the same hairline as every other
-  % plain card; the card padding tokens supply its geometry.
-  synaptic/beamer-title-meta/.style={
-    synaptic/card-base,
-    before~skip=0pt,after~skip=0pt
-  }
-}
-
 \cs_new:Npn \__synaptic_beamer_presenter:
   {
     \tl_if_empty:NTF \g__synaptic_instructor_tl
@@ -427,6 +418,21 @@
     \egroup
   }
 
+\cs_new_protected:Npn \__synaptic_beamer_title_presenter_line:
+  {
+    \bool_set_false:N \l_tmpb_bool
+    \tl_if_empty:NF \g__synaptic_instructor_tl
+      { \bool_set_true:N \l_tmpb_bool }
+    \seq_if_empty:NF \g__synaptic_authors_seq
+      { \bool_set_true:N \l_tmpb_bool }
+    \bool_if:NT \l_tmpb_bool
+      {
+        {\small\sffamily\bfseries\color{syn-text-dark}
+          \__synaptic_layout_header_mark:
+          \__synaptic_beamer_presenter:}
+      }
+  }
+
 \cs_new_protected:Npn \__synaptic_beamer_title_meta:
   {
     \bool_set_false:N \l_tmpa_bool
@@ -440,26 +446,21 @@
       { \bool_set_true:N \l_tmpa_bool }
     \bool_if:NT \l_tmpa_bool
       {
-        \begin{tcolorbox}[synaptic/beamer-title-meta]
-          \noindent
-          \tl_if_empty:NTF \g__synaptic_instructor_tl
-            {
-              \seq_if_empty:NF \g__synaptic_authors_seq
-                {{\small\sffamily\bfseries\__synaptic_layout_header_mark:
-                  \__synaptic_beamer_presenter:}}
-            }
-            {{\small\sffamily\bfseries\__synaptic_layout_header_mark:
-              \__synaptic_beamer_presenter:}}
-          \tl_if_empty:NF \g__synaptic_date_tl
-            { \hfill{\small\sffamily\color{syn-muted-text}\g__synaptic_date_tl} }
-          \seq_if_empty:NF \g__synaptic_affils_seq
-            {
-              \par\vskip0.35ex
-              {\scriptsize\color{syn-muted-text}
-                \seq_map_inline:Nn \g__synaptic_affils_seq
-                  { \__synaptic_beamer_affiliation:nn ##1\par }}
-            }
-        \end{tcolorbox}
+        \__synaptic_layout_meta_line:nn
+          { borderline~north = {\g__synaptic_rule_hair_dim}{0pt}{syn-rule} }
+          {
+            \noindent
+            \__synaptic_beamer_title_presenter_line:
+            \tl_if_empty:NF \g__synaptic_date_tl
+              { \hfill{\small\sffamily\color{syn-muted-text}\g__synaptic_date_tl} }
+            \seq_if_empty:NF \g__synaptic_affils_seq
+              {
+                \par\vskip0.35ex
+                {\scriptsize\color{syn-muted-text}
+                  \seq_map_inline:Nn \g__synaptic_affils_seq
+                    { \__synaptic_beamer_affiliation:nn ##1\par }}
+              }
+          }
       }
   }
 
@@ -467,11 +468,13 @@
   {
     \tl_if_empty:NF \g__synaptic_abstract_tl
       {
-        \vskip1.1ex
-        {\small\color{syn-muted-text}
-          \textcolor{syn-primary}{\bfseries
-            \c__synaptic_label_overview_tl\c__synaptic_colon_tl}\enspace
-          \g__synaptic_abstract_tl\par}
+        \vskip1.4ex
+        \__synaptic_layout_lead_panel:n
+          {
+            {\small\sffamily\bfseries\color{syn-primary}
+              \c__synaptic_label_overview_tl\c__synaptic_colon_tl}\enspace
+            {\small\color{syn-muted-text}\g__synaptic_abstract_tl\par}
+          }
       }
   }
 
@@ -494,24 +497,24 @@
 
 \cs_new_protected:Npn \__synaptic_beamer_title_content:
   {
-    \vspace*{0.8ex}
+    \vspace*{0.6ex}
     \__synaptic_beamer_title_kicker:
-    \vspace{1.9ex}
+    \vspace{2.2ex}
     \__synaptic_layout_motif:\par
-    \vspace{2.0ex}
+    \vspace{2.4ex}
     \str_if_eq:VnTF \l__synaptic_title_layout_tl { compact }
       {
-        {\fontsize{24}{28}\selectfont\sffamily\bfseries\raggedright
+        {\fontsize{25}{30}\selectfont\sffamily\bfseries\raggedright
           \color{syn-text-dark}\g__synaptic_title_tl\par}
       }
       {
-        {\fontsize{29}{34}\selectfont\sffamily\bfseries\raggedright
+        {\fontsize{30}{35}\selectfont\sffamily\bfseries\raggedright
           \color{syn-text-dark}\g__synaptic_title_tl\par}
       }
     \tl_if_empty:NF \g__synaptic_subtitle_tl
       {
-        \vskip0.75ex
-        {\usebeamerfont{subtitle}\color{syn-muted-text}
+        \vskip0.8ex
+        {\fontsize{14}{18}\selectfont\sffamily\color{syn-muted-text}
           \g__synaptic_subtitle_tl\par}
       }
     \vfill
@@ -523,13 +526,13 @@
     \ifx\inserttitlegraphic\@empty
       \tl_if_empty:NF \g__synaptic_tags_tl
         {
-          \vskip0.7ex
-          {\noindent\scriptsize\sffamily\color{syn-decoration-muted}
+          \vskip0.8ex
+          {\noindent\scriptsize\sffamily\color{syn-muted-text}
             \g__synaptic_tags_tl\par}
         }
     \else
-      \vskip0.7ex
-      {\noindent\scriptsize\sffamily\color{syn-decoration-muted}
+      \vskip0.8ex
+      {\noindent\scriptsize\sffamily\color{syn-muted-text}
         \g__synaptic_tags_tl\hfill\inserttitlegraphic\par}
     \fi
   }
@@ -558,12 +561,12 @@
       {
         \vfill
         \__synaptic_beamer_title_kicker:
-        \vspace{2.5ex}
-        {\usebeamerfont{section~title}\color{syn-text-dark}%
-          \c__synaptic_label_contents_tl\par}
-        \vspace{0.9ex}
+        \vspace{2.4ex}
+        {\fontsize{34}{38}\selectfont\sffamily\bfseries
+          \color{syn-text-dark}\c__synaptic_label_contents_tl\par}
+        \vspace{1.1ex}
         \__synaptic_layout_motif:\par
-        \vspace{2.1ex}
+        \vspace{2.4ex}
         \tableofcontents
         \vfill
       }
@@ -582,12 +585,13 @@
 \defbeamertemplate*{section~page}{synaptic}
   {
     \vfill
-    \__synaptic_title_kicker:n { \__synaptic_title_mode_word: }
-    \vspace{3.4ex}
-    {\fontsize{30}{33}\selectfont\sffamily\bfseries
-      \color{syn-decoration-muted}
-      \insertsectionnumber\par}
-    \vspace{0.35ex}
+    \__synaptic_beamer_title_kicker:
+    \vspace{2.6ex}
+    {\fontsize{60}{60}\selectfont\sffamily\bfseries
+      \color{syn-primary!18}\insertsectionnumber\par}
+    \vspace{-0.15ex}
+    \__synaptic_layout_motif:\par
+    \vspace{1.5ex}
     {\usebeamerfont{section~title}\usebeamercolor[fg]{section~title}
       \insertsection\par}
     \vfill

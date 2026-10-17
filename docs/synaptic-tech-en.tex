@@ -212,10 +212,13 @@ mode module installs semantic Beamer colours, a variable-height signal-rail
 frame title, aligned numbered agenda entries, single-layer native blocks, list
 markers, a tracked and clamped progress footer, and explicit agenda and
 section-divider frame commands. The layout module owns the design-token layer and
-declares the two card primitives --- \texttt{synaptic/card-base} for a plain
-surface and \texttt{synaptic/card-railed} for its semantic variant --- that title
-metadata and every mode-specific card extend. The theorem module supplies the
-statement styles and extends those primitives rather than restating them.
+declares two surface families. The closed-card primitives ---
+\texttt{synaptic/card-base} for a plain surface and
+\texttt{synaptic/card-railed} for its semantic variant --- are extended by every
+mode-specific statement card. The open editorial styles ---
+\texttt{synaptic/meta-line} and \texttt{synaptic/lead-panel} --- carry
+title metadata and prose without card chrome. The theorem module supplies the statement styles and extends the card
+primitives rather than restating them.
 Beamer card state is local to each statement environment, so nested native
 and Synaptic statements restore the correct closing branch.
 Design dimensions are normalised once: \texttt{rule-weight} is clamped to
@@ -225,19 +228,19 @@ rule weight; presentation cards share their own 5pt spacing token.
 
 KOMA heading fonts and skips are installed in the
 \texttt{begindocument/before} hook, with all numbered levels sharing the sans
-heading family: the primary colour for \texttt{section}, dark for
-\texttt{subsection}, and a smaller, muted tint for \texttt{subsubsection} so
-the depth hierarchy stays legible. Hyperref, bookmark, microtype, captions,
+heading family in \texttt{syn-text-dark}; the section, subsection, and
+subsubsection numbers use the primary colour and progressively lighter tints,
+so the depth hierarchy stays legible in colour and monochrome. Hyperref, bookmark, microtype, captions,
 lists, caption punctuation, and mode-aware equation numbering are configured centrally.
 A hairline running-head separator (\texttt{headsepline}) is installed by the
 mode modules through a shared helper and coloured by the dedicated KOMA
 \texttt{headsepline} font, keeping decoration lighter than head text.
 
 The table of contents is refined through KOMA's \texttt{\string\DeclareTOCStyleEntry}
-immediately before it is typeset: top-level entries repeat the on-page heading
-colour in bold, deeper entries remain dark, and number alignment and vertical
-rhythm are tightened. Figure and table caption labels carry the secondary
-theme token.
+immediately before it is typeset: top-level entries are bold dark titles with
+primary numbers, deeper entries remain dark, and number alignment and vertical
+rhythm are tightened. Figure and table caption labels carry the primary theme
+token.
 
 \subsection{Titles and metadata}
 
