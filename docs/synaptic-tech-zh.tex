@@ -178,9 +178,11 @@ Heros 无衬线与 Cursor 等宽；另有 \texttt{termes}、\texttt{latin-modern
 Beamer 走独立分支：由文档类保持对幻灯片画布的所有权，\texttt{measure} 映射为对称帧边距，
 \texttt{density} 映射为演示行距。KOMA 专用的几何、图表标题、列表、结构标题与目录声明不会在
 此分支执行。模式模块安装语义 Beamer 颜色、可变高信号导轨帧标题、对齐的带编号目录项、单层原生卡片、列表标记、
-带轨道且安全钳制的进度页脚，以及显式的目录与章节过渡帧命令。布局模块持有设计令牌层，并声明两个卡片原语——平面表面的
-\texttt{synaptic/card-base} 与其语义变体 \texttt{synaptic/card-railed}——由标题元数据与各模式卡片继承。定理模块提供陈述样式，
-并继承这两个原语而不是重述它们。
+带轨道且安全钳制的进度页脚，以及显式的目录与章节过渡帧命令。布局模块持有设计令牌层，并声明两个表面家族。封闭卡片原语——平面表面的
+\texttt{synaptic/card-base} 与其语义变体 \texttt{synaptic/card-railed}——由各模式陈述卡片继承。
+开放编辑样式 \texttt{synaptic/meta-line} 与
+\texttt{synaptic/lead-panel} 承载标题元数据与散文，而不借用卡片外框。定理模块提供陈述样式，
+并继承卡片原语而不是重述它们。
 Beamer 卡片状态限定在各陈述环境内部，原生与 Synaptic 陈述相互嵌套时，
 内层结束后会恢复外层正确的卡片闭合分支。
 设计尺寸统一规范化：\texttt{rule-weight} 钳制在 0pt--3pt，\texttt{rail-width}
@@ -188,15 +190,15 @@ Beamer 卡片状态限定在各陈述环境内部，原生与 Synaptic 陈述相
 页眉分隔线使用同一有效线宽；演示卡片共用独立的 5pt 间距令牌。
 
 KOMA 标题字体与间距在 \texttt{begindocument/before} 钩子中安装，所有编号层级共用
-无衬线标题家族：\texttt{section} 用主色，\texttt{subsection} 用深色，
-\texttt{subsubsection} 更小且略微淡化，使层级一目了然。hyperref、bookmark、
+无衬线标题家族，标题文字使用 \texttt{syn-text-dark}；section、subsection 与
+subsubsection 的编号使用主色与逐级变浅的主色混合，使层级在彩色与单色输出中都保持清晰。hyperref、bookmark、
 microtype、图表标题标点、列表与模式化公式编号由布局模块统一配置。各模式模块通过共享
 辅助函数安装页眉发丝线（\texttt{headsepline}），并用专用的 KOMA
 \texttt{headsepline} 字体着色，使装饰线比页眉文字更浅。
 
 目录通过 KOMA 的 \texttt{\string\DeclareTOCStyleEntry} 在其输出前立即细化：顶层条目
-以加粗主色呼应页面标题，深层条目保持深色，并收紧编号对齐与垂直节奏。图表标题
-标签使用次要主题色。
+使用加粗深色标题与主色编号，深层条目保持深色，并收紧编号对齐与垂直节奏。图表标题
+标签使用主色。
 
 \subsection{标题与元数据}
 

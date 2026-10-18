@@ -163,7 +163,7 @@
 
     % --- design tokens (structural: fixed after loading) ---
     card-radius .dim_gset:N = \g__synaptic_card_radius_dim,
-    card-radius .initial:n  = 2pt,
+    card-radius .initial:n  = 3pt,
     rail-width  .dim_gset:N = \g__synaptic_rail_width_dim,
     rail-width  .initial:n  = 2.2pt,
     rule-weight .dim_gset:N = \g__synaptic_rule_weight_dim,
@@ -271,7 +271,7 @@
 
 \cs_new_protected:Npn \__synaptic_if_lang_zh:TF #1#2
   {
-    \str_if_eq:eeTF { \g__synaptic_lang_tl } { zh } {#1} {#2}
+    \str_if_eq:VnTF \g__synaptic_lang_tl { zh } {#1} {#2}
   }
 
 \cs_new:Npn \__synaptic_if_beamer:TF #1#2

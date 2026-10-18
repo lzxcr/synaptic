@@ -136,7 +136,7 @@ l3build ctan        # 生成 TDS/CTAN 压缩包
   \texttt{density} & balanced & compact、balanced 或 airy \\
   \texttt{measure} & auto & narrow、standard、wide 或模式默认值 \\
   \texttt{theorem-style} & boxed & boxed 或 plain \\
-  \texttt{card-radius} & 2pt & 卡片圆角，钳制在 0pt--6pt \\
+  \texttt{card-radius} & 3pt & 卡片圆角，钳制在 0pt--6pt \\
   \texttt{rail-width} & 2.2pt & 左侧导轨宽度，在有效 rule-weight 与 3pt 之间 \\
   \texttt{rule-weight} & 0.4pt & 边框与分隔线粗细，钳制在 0pt--3pt \\
   \texttt{binding-offset} & 0pt & 书籍装订补偿尺寸 \\
@@ -261,25 +261,23 @@ journal 的 \texttt{inline}、book 的 \texttt{sequence}、lecture 与 notes 的
 \texttt{compact}，以及 beamer 的 \texttt{page}。\texttt{page} 生成整页标题；\texttt{inline} 强制第一页
 内联构成。所有标题渲染器共用同一条“连接轨道”：着语义色的引导线无缝交给
 等粗细的浅色延伸线，并横跨整个版心。书籍将其用于标题页和版权页的边界，
-讲义与笔记将其与紧凑信息带组合，期刊模式使用内联标题。
+讲义与笔记将其与开放信息带组合，期刊模式使用内联标题。
 Beamer 仅接受 \texttt{auto}、\texttt{page} 和 \texttt{compact}；最后一项会缩小元数据较多时的标题尺度。
 
 \subsection{导航}
 
 所有纸面模式在运行页眉下方绘制一条发丝线。发丝线使用独立的装饰性浅色令牌，
 使导航保持安静。运行页眉与外侧页码带一个强调节点，由它收束一小段短线，
-并与短线居中对齐。书籍模式还为双面强制
-空白页提供克制的页脚锚点。
+并与短线居中对齐。双面强制空白页不显示页眉、页脚或分隔线。
 Beamer 在帧标题下方将短主信号与横跨可用版心的安静发丝线连接起来；
 页脚则在淡色轨道上叠加安全钳制的活动进度段。首轮编译尚未得知总帧数时也不会溢出。
 
 \subsection{标题、目录与图表标题}
 
-所有编号的章节标题共用无衬线家族：\texttt{section} 使用主色，
-\texttt{subsection} 使用深色正文色，\texttt{subsubsection} 更小且略微淡化，
-使结构一目了然。启用目录时，顶层条目以加粗主色呼应页面标题，深层条目
-保持深色，并收紧编号对齐与垂直节奏。图表标题标签使用次要主题色，与整体设计
-保持一致。
+所有编号的章节标题共用无衬线家族。标题文字使用 \texttt{syn-text-dark} 承载阅读结构，
+编号承担强调：\texttt{section} 使用主色，较深层级使用更浅的主色混合，使层级在彩色与
+单色输出中都保持清晰。启用目录时，顶层条目为加粗深色标题配主色编号，深层条目
+保持深色，并收紧编号对齐与垂直节奏。图表标题标签使用主色，与标题编号的强调一致。
 
 中文印刷文档中，章、节及下级标题后的首段与普通段落统一缩进 \texttt{2em}，
 包括带星标题和前言部分的章标题。英文印刷文档的标题后首段顶格，
@@ -287,15 +285,17 @@ Beamer 在帧标题下方将短主信号与横跨可用版心的安静发丝线�
 
 \subsection{卡片与规则}
 
-定理、标题元数据、教学、笔记与 Beamer 卡片共用两个在布局模块中只声明一次的基础
-视觉原语。\texttt{card-base} 使用浅底色与细全边框；\texttt{card-railed} 在同一基础上
-增加语义色西侧导轨。题目、解答与评注使用各自的标题色、浅表面色与边框色；
-卡内正文统一使用 \texttt{syn-text-dark}。
-两者的圆角、描边粗细、内边距与卡片间距都取自设计令牌层，\texttt{card-radius}、
-\texttt{rail-width} 与 \texttt{rule-weight} 三个加载期选项写回这些令牌。
+布局模块声明两个表面家族。封闭卡片承载语义陈述：\texttt{card-base} 使用浅底色与
+细全边框，\texttt{card-railed} 在同一基础上增加语义色西侧导轨；定理、教学、笔记与
+Beamer 陈述卡片都继承这两个原语，题目、解答与评注使用各自协调的角色色。
+开放编辑带承载元数据与散文：\texttt{meta-line} 是无边框的开放带，
+\texttt{lead-panel} 增加主色西侧导轨而不围合正文。标题元数据、讲义概览与书籍摘要使用开放家族，因此它们读作页面的一部分，
+而不是又一个界面组件。
+封闭卡片的圆角、描边粗细、内边距与卡片间距取自设计令牌层，开放带使用更轻的垂直
+内边距令牌。\texttt{card-radius}、\texttt{rail-width} 与 \texttt{rule-weight}
+三个加载期选项写回共享令牌。
 笔记卡片的标题位于正文上方，两者共用同一底色；讲义与笔记标题组统一左对齐，
-副标题使用弱化文字色。
-规则与发丝线由主题主色的低浓度混合推导，装饰永不与正文争抢。
+副标题使用弱化文字色。规则与发丝线由主题主色的低浓度混合推导，装饰永不与正文争抢。
 
 \section{标题与 PDF 元数据}
 
@@ -403,7 +403,7 @@ PDF 元数据。
   \toprule
   \textbf{令牌} & \textbf{角色} & \textbf{用途} \\
   \midrule
-  \texttt{syn-primary} & 品牌色 & 标题、标题规则、强调 \\
+  \texttt{syn-primary} & 品牌色 & 标题编号、标题规则、强调 \\
   \texttt{syn-secondary} & 墨色 & 弱化文字、注记色调 \\
   \texttt{syn-accent} & 强调色 & 可选强调 \\
   \texttt{syn-text-dark} & 正文墨色 & 可读正文 \\
@@ -419,7 +419,8 @@ PDF 元数据。
 \end{tabularx}}
 
 \texttt{syn-surface-soft} 与 \texttt{syn-surface-strong} 提供相邻的表面阶梯。
-标题元数据等基础平面卡片使用 \texttt{syn-surface-soft}。语义陈述使用
+通用卡片与学习目标带使用 \texttt{syn-surface-soft}；标题元数据与摘要直接落在
+\texttt{syn-bg} 上。语义陈述使用
 \texttt{syn-ROLE-surface} 与 \texttt{syn-ROLE-border}，例如
 \texttt{syn-solution-surface} 与 \texttt{syn-solution-border}。
 题目、解答与评注的浅底色跟随各自角色，正文保持中性墨色。

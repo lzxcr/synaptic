@@ -141,7 +141,7 @@ Add \texttt{--full} to include manuals, examples, and documented sources.
   \texttt{density} & balanced & compact, balanced, or airy \\
   \texttt{measure} & auto & narrow, standard, wide, or mode default \\
   \texttt{theorem-style} & boxed & boxed or plain \\
-  \texttt{card-radius} & 2pt & card corner radius, clamped to 0pt--6pt \\
+  \texttt{card-radius} & 3pt & card corner radius, clamped to 0pt--6pt \\
   \texttt{rail-width} & 2.2pt & rail width, between effective rule-weight and 3pt \\
   \texttt{rule-weight} & 0.4pt & border and rule weight, clamped to 0pt--3pt \\
   \texttt{binding-offset} & 0pt & additional book binding correction \\
@@ -295,16 +295,16 @@ reduces the title scale for metadata-heavy decks.
 All title renderers reuse a single “synaptic rail”: a semantically coloured
 lead rule that hands over to a quiet continuation rule of the same optical
 weight, spanning the full measure. Book title and verso pages use it at page
-boundaries; lecture and notes pair it with compact metadata panels, while
-journal mode keeps an inline title.
+boundaries; lecture and notes pair it with open metadata bands, while journal
+mode keeps an inline title.
 
 \subsection{Navigation}
 
 Every paged mode draws a hairline beneath its running heads. The hairline uses a
 separate, deliberately lighter decorative token so navigation stays quiet.
 Running-head labels and outer folios carry a small accent node that terminates a
-short rule, with the node centred on the rule. Book mode additionally gives forced duplex blank pages a quiet footer
-anchor.
+short rule, with the node centred on the rule. Forced duplex blank pages carry
+no header, footer, or separator rule.
 Beamer extends the motif beneath each frame title: a short primary signal leads
 into a quiet hairline across the usable measure. Its footer places a clamped
 active progress segment over a faint track inside the text margins, so the first
@@ -312,14 +312,14 @@ compilation is safe before the final frame count is known.
 
 \subsection{Headings, contents, and captions}
 
-All numbered section levels share the sans heading family:
-\texttt{section} uses the primary colour, \texttt{subsection} the dark text
-colour, and \texttt{subsubsection} a
-smaller, slightly muted tint, so structure reads at a glance. When a table of
-contents is requested its top-level entries repeat the on-page heading colour
-in bold while deeper entries stay dark, and the number alignment and vertical
-rhythm are tightened. Figure and table caption labels carry the secondary
-theme token to keep them consistent with the rest of the design.
+All numbered section levels share the sans heading family. Headings carry the
+reading structure in \texttt{syn-text-dark}; the number is the accent, in the
+primary colour for \texttt{section} and lighter tints for deeper levels, so the
+hierarchy survives both colour and monochrome delivery. When a table of
+contents is requested its top-level entries are bold dark titles with primary
+numbers, deeper entries stay dark, and number alignment and vertical rhythm
+are tightened. Figure and table caption labels carry the primary theme token
+to match the heading accent.
 
 In Chinese print documents, the first paragraph after a chapter, section, or
 lower-level heading uses the same \texttt{2em} indentation as other paragraphs,
@@ -329,17 +329,23 @@ use \texttt{1.25em} indentation.
 
 \subsection{Cards and rules}
 
-Theorem, title-metadata, teaching, notes, and Beamer cards share two base visual
-primitives declared once in the layout module. \texttt{card-base} is a plain
-surface with a thin enclosing border; \texttt{card-railed} adds a semantic west
-rail. Problems, solutions, and remarks use distinct coordinated colour roles. Both take their corner radius, stroke weights,
-padding, and inter-card gap from the design-token layer, and the
-\texttt{card-radius}, \texttt{rail-width}, and \texttt{rule-weight} load-time
-options write back to those tokens.
-Notes cards place their headings above the body on the same surface. Lecture
-and notes title groups share a left alignment and muted subtitle colour.
-Rules and hairlines derive from the theme's primary colour at low tint, so
-decoration never competes with text.
+The layout module declares two surface families. Closed cards carry semantic
+claims: \texttt{card-base} is a quiet surface with a thin enclosing border, and
+\texttt{card-railed} adds a semantic west rail. The theorem, teaching, notes,
+and Beamer statement cards derive from these primitives, and problems,
+solutions, and remarks use distinct coordinated colour roles. Open editorial
+bands carry metadata and prose: \texttt{meta-line} is an unbordered band and
+\texttt{lead-panel} adds a primary west rail without enclosing the text.
+Title metadata, lecture overviews, and book abstracts use the open family, so
+they read as part of the page rather than as another widget.
+Closed cards take their corner radius, stroke weight, padding, and inter-card
+gap from the design-token layer; open bands use a lighter vertical padding
+token. The \texttt{card-radius}, \texttt{rail-width}, and \texttt{rule-weight}
+load-time options write back to the shared tokens. Notes cards
+place their headings above the body on the same surface. Lecture and notes
+title groups share a left alignment and muted subtitle colour. Rules and
+hairlines derive from the theme's primary colour at low tint, so decoration
+never competes with text.
 
 \section{Title and PDF metadata}
 
@@ -474,7 +480,7 @@ the background and delivery mode:
   \toprule
   \textbf{Token} & \textbf{Role} & \textbf{Use} \\
   \midrule
-  \texttt{syn-primary} & brand colour & headings, title rules, accents \\
+  \texttt{syn-primary} & brand colour & heading numbers, title rules, accents \\
   \texttt{syn-secondary} & ink colour & muted text, remark tones \\
   \texttt{syn-accent} & accent colour & optional emphasis \\
   \texttt{syn-text-dark} & body ink & readable text \\
@@ -490,10 +496,10 @@ the background and delivery mode:
 \end{tabularx}}
 
 Adjacent \texttt{syn-surface-soft} and \texttt{syn-surface-strong} tokens
-complete the surface ladder. Title metadata and the lecture goals band use
-\texttt{syn-surface-soft}. Statement cards derive their surfaces and borders
-from their semantic roles; see \path{docs/color-system.md} for the complete
-token map.
+complete the surface ladder. Generic cards and the lecture goals band use
+\texttt{syn-surface-soft}; title metadata and abstracts sit directly on
+\texttt{syn-bg}. Statement cards derive their surfaces and borders from their
+semantic roles; see \path{docs/color-system.md} for the complete token map.
 \texttt{syn-on-primary} and \texttt{syn-on-danger} provide inverse ink for solid
 semantic fills.
 
