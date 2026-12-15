@@ -39,6 +39,12 @@
 \extractcolorspecs{syn-solution-surface}\l_tmpa_tl\l_tmpb_tl
 \tl_if_eq:NNTF\l_tmpb_tl\l__synaptic_test_surface_tl
   {\TYPE{surface-roundtrip=ok}}{\TYPE{surface-roundtrip=failed}}
+\extractcolorspecs{syn-summary}\l_tmpa_tl\l_tmpb_tl
+\tl_new:N \l__synaptic_test_summary_tl
+\tl_set_eq:NN \l__synaptic_test_summary_tl\l_tmpb_tl
+\extractcolorspecs{syn-accent}\l_tmpa_tl\l_tmpb_tl
+\tl_if_eq:NNTF\l_tmpb_tl\l__synaptic_test_summary_tl
+  {\TYPE{summary-role=accent}}{\TYPE{summary-role=mismatch}}
 \group_begin:
   \color{syn-text-dark}
   \exp_args:Ncc \cs_if_eq:NNTF {current@color}{default@color}

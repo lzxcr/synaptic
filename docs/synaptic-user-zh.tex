@@ -15,11 +15,11 @@
 \SynapticNewTheorem[remark]{synobservation}{观察}
 \SynapticHeader{synaptic 用户手册}
 \SynapticSubHeader{面向 LuaLaTeX 的稳定学术排版}
-\SynapticPreprint{v6.0.1}
+\SynapticPreprint{v6.1.0}
 \SynapticTitle{synaptic 宏包用户手册}
 \SynapticAuthor{synaptic 项目}
 \SynapticAffiliation{开源 LaTeX 社区}
-\SynapticSubject{synaptic 6.0.1 用户手册}
+\SynapticSubject{synaptic 6.1.0 用户手册}
 \SynapticKeywords{synaptic, LaTeX3, LuaLaTeX, 学术排版}
 
 \begin{synabstract}
@@ -180,7 +180,8 @@ l3build ctan        # 生成 TDS/CTAN 压缩包
 栏平衡。
 
 \textbf{beamer} 渲染面向投影的标题帧、信号导轨帧标题、带编号目录项、单层语义卡片，
-以及带轨道的克制进度页脚。它复用课程元数据与讲义教学卡片词汇。显式调用
+以及带轨道的克制进度页脚。内容帧默认顶部对齐；若需单独垂直居中某一帧，可给该帧添加
+\texttt{c} 选项。它复用课程元数据与讲义教学卡片词汇。显式调用
 \DocCmd{SynapticSectionFrame} 才插入章节过渡帧，不会暗中改变演示节奏。
 标准 \DocCmd{titlegraphic} 在标题帧底行右侧排版图形（与标签行同行）；语义陈述
 环境由 tcolorbox 单独成卡，卡内排版陈述标题与正文。原生
@@ -271,6 +272,7 @@ Beamer 仅接受 \texttt{auto}、\texttt{page} 和 \texttt{compact}；最后一�
 并与短线居中对齐。双面强制空白页不显示页眉、页脚或分隔线。
 Beamer 在帧标题下方将短主信号与横跨可用版心的安静发丝线连接起来；
 页脚则在淡色轨道上叠加安全钳制的活动进度段。首轮编译尚未得知总帧数时也不会溢出。
+进度轨道位于紧凑的页脚文字上方，并在版心底边留有呼吸空间，不再贴住幻灯片边缘。
 
 \subsection{标题、目录与图表标题}
 
@@ -286,7 +288,7 @@ Beamer 在帧标题下方将短主信号与横跨可用版心的安静发丝线�
 \subsection{卡片与规则}
 
 布局模块声明两个表面家族。封闭卡片承载语义陈述：\texttt{card-base} 使用浅底色与
-细全边框，\texttt{card-railed} 在同一基础上增加语义色西侧导轨；定理、教学、笔记与
+低浓度发丝全边框，\texttt{card-railed} 在同一基础上增加语义色西侧导轨；定理、教学、笔记与
 Beamer 陈述卡片都继承这两个原语，题目、解答与评注使用各自协调的角色色。
 开放编辑带承载元数据与散文：\texttt{meta-line} 是无边框的开放带，
 \texttt{lead-panel} 增加主色西侧导轨而不围合正文。标题元数据、讲义概览与书籍摘要使用开放家族，因此它们读作页面的一部分，
@@ -296,6 +298,8 @@ Beamer 陈述卡片都继承这两个原语，题目、解答与评注使用各�
 三个加载期选项写回共享令牌。
 笔记卡片的标题位于正文上方，两者共用同一底色；讲义与笔记标题组统一左对齐，
 副标题使用弱化文字色。规则与发丝线由主题主色的低浓度混合推导，装饰永不与正文争抢。
+收束小结卡片的标题与西侧导轨共用派生角色 \texttt{syn-summary}，其颜色跟随强调色，
+使讲义、笔记与 Beamer 三种模板保持一致。
 
 \section{标题与 PDF 元数据}
 
@@ -406,6 +410,7 @@ PDF 元数据。
   \texttt{syn-primary} & 品牌色 & 标题编号、标题规则、强调 \\
   \texttt{syn-secondary} & 墨色 & 弱化文字、注记色调 \\
   \texttt{syn-accent} & 强调色 & 可选强调 \\
+  \texttt{syn-summary} & 小结强调 & 收束小结的标题与导轨 \\
   \texttt{syn-text-dark} & 正文墨色 & 可读正文 \\
   \texttt{syn-muted-text} & 可读弱化 & 辅助标签 \\
   \texttt{syn-surface} & 中档表面 & 通用面板基色 \\
@@ -426,10 +431,16 @@ PDF 元数据。
 题目、解答与评注的浅底色跟随各自角色，正文保持中性墨色。
 \texttt{syn-on-primary} 与 \texttt{syn-on-danger} 提供实色语义底上的反色墨。
 
+\begingroup
+\raggedright
+\setlength{\parindent}{2em}
 讲义与 Beamer 模式提供教学卡片环境：\texttt{synlearninggoals} 与
 \texttt{synlecturesummary}，以及上文描述的课程元数据命令。笔记模式提供
 \texttt{synkeyidea}、\texttt{synquestion}、\texttt{syntodo} 与
-\texttt{synsummary}。
+\texttt{synsummary}。其中 \texttt{synlecturesummary} 和
+\texttt{synsummary} 的标题与西侧导轨共用 \texttt{syn-summary}。
+\par
+\endgroup
 
 \subsection{Beamer 目录与章节流程}
 

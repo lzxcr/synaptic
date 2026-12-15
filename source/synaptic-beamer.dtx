@@ -2,7 +2,7 @@
 %    \begin{macrocode}
 %<*beamer>
 \NeedsTeXFormat{LaTeX2e}[2023/11/01]
-\ProvidesExplPackage{synaptic-beamer}{2026-09-19}{6.0.1}
+\ProvidesExplPackage{synaptic-beamer}{2026-12-15}{6.1.0}
   {Synaptic~Beamer~Mode}
 
 % ---------------------------------------------------------------------------
@@ -30,6 +30,11 @@
   }
 \__synaptic_beamer_apply_measure:
 
+% Content frames align to the top so every page shares the same reading edge
+% beneath its frame title.  A frame can still opt into vertical centring with
+% the standard Beamer [c] option.
+\beamer@centeredfalse
+
 \usefonttheme{professionalfonts}
 \setbeamerfont{normal~text}{family=\sffamily,size=\normalsize}
 % The title is the loudest element on the title frame, so `\LARGE' is enough to
@@ -39,7 +44,7 @@
 \setbeamerfont{subtitle}{family=\sffamily,series=\mdseries,size=\large}
 \setbeamerfont{frametitle}{family=\sffamily,series=\bfseries,size=\Large}
 \setbeamerfont{framesubtitle}{family=\sffamily,series=\mdseries,size=\small}
-\setbeamerfont{section~title}{family=\sffamily,series=\bfseries,size=\huge}
+\setbeamerfont{section~title}{family=\sffamily,series=\bfseries,size*={30}{36}}
 \setbeamerfont{block~title}{family=\sffamily,series=\bfseries,size=\normalsize}
 \setbeamerfont{block~body}{family=\sffamily,size=\normalsize}
 \setbeamerfont{caption}{family=\sffamily,size=\small}
@@ -305,6 +310,7 @@
     \end{beamercolorbox}
     \nointerlineskip
     \__synaptic_beamer_signal_rail:
+    \vskip0.42em
   }
 \setbeamertemplate{frametitle}[synaptic]
 
@@ -347,22 +353,23 @@
     \leavevmode
     \vbox{
       \offinterlineskip
+      \__synaptic_beamer_progress:
+      \vskip0.62ex
       \hbox{
         \begin{beamercolorbox}[
-          wd=0.82\paperwidth,ht=2.65ex,dp=1.05ex,
+          wd=0.82\paperwidth,ht=2.25ex,dp=1.25ex,
           leftskip=\dim_use:N \g__synaptic_beamer_margin_dim
         ]{synaptic~footer}
           \usebeamerfont{page~number~in~head/foot}
           \__synaptic_layout_header_mark:\__synaptic_beamer_footer_label:
         \end{beamercolorbox}
         \begin{beamercolorbox}[
-          wd=0.18\paperwidth,ht=2.65ex,dp=1.05ex,
+          wd=0.18\paperwidth,ht=2.25ex,dp=1.25ex,
           rightskip=\dim_use:N \g__synaptic_beamer_margin_dim
         ]{synaptic~footer}
           \hfill\usebeamerfont{page~number~in~head/foot}
           \insertframenumber\,/\,\inserttotalframenumber
         \end{beamercolorbox}}
-      \__synaptic_beamer_progress:
     }
   }
 \setbeamertemplate{footline}[synaptic]
@@ -567,7 +574,11 @@
         \vspace{1.1ex}
         \__synaptic_layout_motif:\par
         \vspace{2.4ex}
-        \tableofcontents
+        \begingroup
+          \setbeamerfont{section~in~toc}
+            {family=\sffamily,series=\bfseries,size*={13}{17}}
+          \tableofcontents
+        \endgroup
         \vfill
       }
   }
@@ -587,11 +598,11 @@
     \vfill
     \__synaptic_beamer_title_kicker:
     \vspace{2.6ex}
-    {\fontsize{60}{60}\selectfont\sffamily\bfseries
-      \color{syn-primary!18}\insertsectionnumber\par}
-    \vspace{-0.15ex}
+    {\fontsize{64}{64}\selectfont\sffamily\bfseries
+      \color{syn-primary!16}\insertsectionnumber\par}
+    \vspace{0.1ex}
     \__synaptic_layout_motif:\par
-    \vspace{1.5ex}
+    \vspace{1.7ex}
     {\usebeamerfont{section~title}\usebeamercolor[fg]{section~title}
       \insertsection\par}
     \vfill
@@ -628,8 +639,8 @@
   synaptic/beamer-summary/.style={
     synaptic/beamer-card,
     colback = syn-surface,
-    borderline~west = {\g__synaptic_rail_dim}{0pt}{syn-accent},
-    coltitle = syn-primary
+    borderline~west = {\g__synaptic_rail_dim}{0pt}{syn-summary},
+    coltitle = syn-summary
   }
 }
 

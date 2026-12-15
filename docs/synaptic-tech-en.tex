@@ -14,11 +14,11 @@
 
 \SynapticHeader{Synaptic Technical Reference}
 \SynapticSubHeader{Architecture, invariants, and release workflow}
-\SynapticPreprint{v6.0.1}
+\SynapticPreprint{v6.1.0}
 \SynapticTitle{synaptic Technical Reference}
 \SynapticAuthor{synaptic project}
 \SynapticAffiliation{Open-source LaTeX community}
-\SynapticSubject{Technical reference for synaptic version 6.0.1}
+\SynapticSubject{Technical reference for synaptic version 6.1.0}
 \SynapticKeywords{LaTeX3, architecture, l3build, regression testing}
 
 \begin{synabstract}
@@ -154,6 +154,9 @@ roles are not overwritten, a later background change is reversible. Print and
 mono delivery modes alter the same derivation without changing component code.
 Danger, warning, and success retain stable semantic bases independent of the
 brand palette.
+The derived \texttt{syn-summary} role mirrors \texttt{syn-accent}, giving the
+closing summary cards in lecture, notes, and Beamer modes one shared token for
+their title and west rail.
 The brightness threshold is an adaptation heuristic, not a contrast guarantee
 for arbitrary custom colours. Monochrome output requires a neutral background.
 
@@ -209,9 +212,11 @@ canvas, while \texttt{measure} maps to symmetric frame margins and
 \texttt{density} maps to presentation leading. KOMA-only geometry, caption,
 list, heading, and TOC declarations are never executed in this branch. The
 mode module installs semantic Beamer colours, a variable-height signal-rail
-frame title, aligned numbered agenda entries, single-layer native blocks, list
-markers, a tracked and clamped progress footer, and explicit agenda and
-section-divider frame commands. The layout module owns the design-token layer and
+frame title, top-aligned content frames, aligned numbered agenda entries,
+single-layer native blocks, list
+markers, a tracked and clamped progress footer whose rule sits above its
+labels, and explicit agenda and section-divider frame commands. The layout
+module owns the design-token layer and
 declares two surface families. The closed-card primitives ---
 \texttt{synaptic/card-base} for a plain surface and
 \texttt{synaptic/card-railed} for its semantic variant --- are extended by every

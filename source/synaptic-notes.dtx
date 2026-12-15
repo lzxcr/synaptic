@@ -2,7 +2,7 @@
 %    \begin{macrocode}
 %<*notes>
 \NeedsTeXFormat{LaTeX2e}[2023/11/01]
-\ProvidesExplPackage{synaptic-notes}{2026-09-19}{6.0.1}
+\ProvidesExplPackage{synaptic-notes}{2026-12-15}{6.1.0}
   {Synaptic~Notes~Mode}
 
 \RequirePackage[singlespacing=true]{scrlayer-scrpage}
@@ -64,7 +64,8 @@
   },
   synaptic/note-summary/.style={
     synaptic/note-base,
-    coltitle = syn-primary,
+    coltitle = syn-summary,
+    borderline~west = {\g__synaptic_rail_dim}{0pt}{syn-summary},
     borderline~south = {\g__synaptic_rule_hair_dim}{0pt}{syn-border}
   }
 }

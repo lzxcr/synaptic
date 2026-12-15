@@ -1,6 +1,6 @@
 # Colour and statement cards
 
-Synaptic 6 keeps long mathematical text neutral and uses colour to identify its role. Every boxed statement has a fine complete outline, a quiet surface, and one narrow left rail. The common padding, radius, and rule options apply across document modes. In print modes, statements can break across pages; intermediate page edges are left open by the breakable skin. Beamer content must fit its frame.
+Synaptic 6 keeps long mathematical text neutral and uses colour to identify its role. Every boxed statement has a low-tint hairline outline, a quiet surface, and one narrow left rail. The common padding, radius, and rule options apply across document modes. In print modes, statements can break across pages; intermediate page edges are left open by the breakable skin. Beamer content must fit its frame.
 
 ## Recommended reading palette
 
@@ -33,6 +33,8 @@ The example uses the default Source Han CN fonts; add `cjk-profile=fandol` to us
 | Warning | `syn-warning` | Warning |
 
 Each role also has `syn-ROLE-surface` and `syn-ROLE-border` tokens, for example `syn-solution-surface`. In the jade palette, problems are green, solutions blue, and remarks a subdued warm ochre. Text in the body always uses `syn-text-dark`; the name is retained for compatibility and also denotes the light body ink on a dark page.
+
+Closing summary cards in lecture, notes, and Beamer modes use `syn-summary`, a derived alias of `syn-accent`, for both the card title and the west rail. The dedicated alias keeps the two semantic cues on the same hue across all three templates while still following runtime theme and background changes.
 
 The existing `plain`, `definition`, and `remark` families accepted by `\SynapticNewTheorem` keep their interface. Custom statements inherit the appropriate semantic heading and card. `theorem-style=plain` removes cards while keeping the semantic heading colours.
 
@@ -88,7 +90,7 @@ This changes presentation only: shared theorem counters, `\label` anchors, and n
 
 ## Validation
 
-`semantic-cards.lvt` checks role assignment, local title scope, custom statements, shared numbering and references, colour round trips, and the default text ink. `semantic-colors-mono.lvt` checks grey role colours, dark default text ink, and unnumbered cards. `semantic-cards-beamer.lvt` checks independent titles and counters, one card per statement, and native/Synaptic nesting in both directions. `background-models.lvt` checks colour-model conversion and text ink; `theme-scope.lvt` checks that theme definitions survive their group.
+`semantic-cards.lvt` checks role assignment, local title scope, custom statements, shared numbering and references, colour round trips, the summary role alias, and the default text ink. `semantic-colors-mono.lvt` checks grey role colours, dark default text ink, and unnumbered cards. `semantic-cards-beamer.lvt` checks independent titles and counters, one card per statement, and native/Synaptic nesting in both directions. `background-models.lvt` checks colour-model conversion and text ink; `theme-scope.lvt` checks that theme definitions survive their group.
 
 Run `./scripts/verify` from the repository root to execute the regression suite and compile the manuals and five mode examples. Inspect the PDFs under `build/doc/` after changing visual tokens, especially long statements, page splits, dark backgrounds, and presentation frames.
 

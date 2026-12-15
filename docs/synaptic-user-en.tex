@@ -15,11 +15,11 @@
 \SynapticNewTheorem[remark]{synobservation}{Observation}
 \SynapticHeader{Synaptic User Manual}
 \SynapticSubHeader{Reliable academic typesetting with LuaLaTeX}
-\SynapticPreprint{v6.0.1}
+\SynapticPreprint{v6.1.0}
 \SynapticTitle{The synaptic Package: User Manual}
 \SynapticAuthor{synaptic project}
 \SynapticAffiliation{Open-source LaTeX community}
-\SynapticSubject{User manual for synaptic version 6.0.1}
+\SynapticSubject{User manual for synaptic version 6.1.0}
 \SynapticKeywords{synaptic, LaTeX3, LuaLaTeX, academic typesetting}
 
 \begin{synabstract}
@@ -191,7 +191,8 @@ supports class-level two-column composition with balanced final columns.
 
 \textbf{beamer} renders a projection-first title frame, signal-rail frame
 titles, numbered agenda entries, single-layer semantic cards, and a restrained
-footer with tracked frame progress. It
+footer with tracked frame progress. Content frames align to the top by
+default; add \texttt{c} as a frame option to centre an individual frame. It
 reuses course metadata and the lecture teaching-card vocabulary. Explicit
 \DocCmd{SynapticSectionFrame} dividers keep section pacing under the author's
 control instead of inserting slides implicitly. The standard
@@ -308,7 +309,9 @@ no header, footer, or separator rule.
 Beamer extends the motif beneath each frame title: a short primary signal leads
 into a quiet hairline across the usable measure. Its footer places a clamped
 active progress segment over a faint track inside the text margins, so the first
-compilation is safe before the final frame count is known.
+compilation is safe before the final frame count is known. The progress track
+sits above the compact footer labels with a small bottom margin, keeping it
+clear of the slide edge.
 
 \subsection{Headings, contents, and captions}
 
@@ -330,7 +333,7 @@ use \texttt{1.25em} indentation.
 \subsection{Cards and rules}
 
 The layout module declares two surface families. Closed cards carry semantic
-claims: \texttt{card-base} is a quiet surface with a thin enclosing border, and
+claims: \texttt{card-base} is a quiet surface with a hairline enclosing border, and
 \texttt{card-railed} adds a semantic west rail. The theorem, teaching, notes,
 and Beamer statement cards derive from these primitives, and problems,
 solutions, and remarks use distinct coordinated colour roles. Open editorial
@@ -345,7 +348,9 @@ load-time options write back to the shared tokens. Notes cards
 place their headings above the body on the same surface. Lecture and notes
 title groups share a left alignment and muted subtitle colour. Rules and
 hairlines derive from the theme's primary colour at low tint, so decoration
-never competes with text.
+never competes with text. Closing summary cards take their title and west rail
+from the shared \texttt{syn-summary} role, which is derived from the accent
+colour so the two cues stay in step across lecture, notes, and Beamer modes.
 
 \section{Title and PDF metadata}
 
@@ -483,6 +488,7 @@ the background and delivery mode:
   \texttt{syn-primary} & brand colour & heading numbers, title rules, accents \\
   \texttt{syn-secondary} & ink colour & muted text, remark tones \\
   \texttt{syn-accent} & accent colour & optional emphasis \\
+  \texttt{syn-summary} & summary accent & closing summary titles and rails \\
   \texttt{syn-text-dark} & body ink & readable text \\
   \texttt{syn-muted-text} & readable muted & auxiliary labels \\
   \texttt{syn-surface} & middle surface & general panel backgrounds \\
@@ -511,7 +517,8 @@ Lecture and Beamer modes include two teaching cards:
 \end{itemize}
 The course metadata commands described above complete the lecture workflow.
 Notes mode provides \texttt{synkeyidea}, \texttt{synquestion},
-\texttt{syntodo}, and \texttt{synsummary}.
+\texttt{syntodo}, and \texttt{synsummary}. Both \texttt{synlecturesummary} and
+\texttt{synsummary} draw their title and west rail from \texttt{syn-summary}.
 
 \subsection{Beamer agenda and section workflow}
 

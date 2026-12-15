@@ -14,11 +14,11 @@
 
 \SynapticHeader{synaptic 技术参考}
 \SynapticSubHeader{架构、不变量与发布流程}
-\SynapticPreprint{v6.0.1}
+\SynapticPreprint{v6.1.0}
 \SynapticTitle{synaptic 技术参考}
 \SynapticAuthor{synaptic 项目}
 \SynapticAffiliation{开源 LaTeX 社区}
-\SynapticSubject{synaptic 6.0.1 技术参考}
+\SynapticSubject{synaptic 6.1.0 技术参考}
 \SynapticKeywords{LaTeX3, 架构, l3build, 回归测试}
 
 \begin{synabstract}
@@ -134,6 +134,8 @@ Beamer 文档类，四种纸面模式要求 KOMA-Script。LuaLaTeX 与文档类�
 背景偏暗时中性文字翻转成浅色墨，品牌色、强调色与状态色同步提亮。
 稳定基色不被覆写，因而后续背景切换可逆。print 与 mono 输出模式只改变同一派生过程，不改变组件代码。
 危险、警告和成功色保留独立于品牌配色的稳定语义基色。
+派生角色 \texttt{syn-summary} 镜像 \texttt{syn-accent}，使讲义、笔记与 Beamer
+的收束小结卡片共用同一令牌，标题与西侧导轨保持一致。
 亮度阈值是适配启发式，不保证任意自定义颜色组合的对比度；完整灰度输出需要中性背景。
 
 \begin{verbatim}
@@ -177,8 +179,9 @@ Heros 无衬线与 Cursor 等宽；另有 \texttt{termes}、\texttt{latin-modern
 
 Beamer 走独立分支：由文档类保持对幻灯片画布的所有权，\texttt{measure} 映射为对称帧边距，
 \texttt{density} 映射为演示行距。KOMA 专用的几何、图表标题、列表、结构标题与目录声明不会在
-此分支执行。模式模块安装语义 Beamer 颜色、可变高信号导轨帧标题、对齐的带编号目录项、单层原生卡片、列表标记、
-带轨道且安全钳制的进度页脚，以及显式的目录与章节过渡帧命令。布局模块持有设计令牌层，并声明两个表面家族。封闭卡片原语——平面表面的
+此分支执行。模式模块安装语义 Beamer 颜色、可变高信号导轨帧标题、顶部对齐的内容帧、
+对齐的带编号目录项、单层原生卡片、列表标记、带轨道且安全钳制、进度线位于页脚文字上方的进度页脚，
+以及显式的目录与章节过渡帧命令。布局模块持有设计令牌层，并声明两个表面家族。封闭卡片原语——平面表面的
 \texttt{synaptic/card-base} 与其语义变体 \texttt{synaptic/card-railed}——由各模式陈述卡片继承。
 开放编辑样式 \texttt{synaptic/meta-line} 与
 \texttt{synaptic/lead-panel} 承载标题元数据与散文，而不借用卡片外框。定理模块提供陈述样式，

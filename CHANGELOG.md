@@ -2,6 +2,40 @@
 
 ## [Unreleased]
 
+## [6.1.0] — 2026-12-15
+
+### Changed
+
+- Softened semantic card outlines so the tinted surface and west rail carry
+  the role while the hairline remains a quiet boundary. Reduced the light and
+  dark border mixes, keeping the same design tokens and geometry.
+- Added the derived `syn-summary` colour role and used it for the closing
+  summary cards in lecture, notes, and Beamer modes. Summary titles and west
+  rails now share one accent-derived hue instead of mixing a primary title
+  with an accent rail.
+- Coloured the shared title kicker with `syn-primary`, giving notes mastheads,
+  book covers, front matter, and Beamer dividers a coherent accent.
+- Recomposed Beamer frames: content is top-aligned by default (pass the frame
+  option `c` to centre an individual frame), the signal-rail gap is regular,
+  section titles are larger, and plain agenda entries use a more legible
+  13pt size. The progress rule now sits above the compact footer labels with
+  breathing room below it instead of touching the bottom edge of the slide.
+- Removed the duplicated e-mail line from the journal example's title block;
+  correspondence remains visible once.
+
+### Fixed
+
+- Unified summary-card colour roles so the title and rail can no longer
+  diverge between lecture and notes/Beamer templates.
+- Prevented the Beamer progress bar from being clipped at the canvas edge.
+
+### Documentation
+
+- Documented the summary role, top-aligned Beamer content, restructured footer
+  progress rule, and release version 6.1.0 across the README, both user
+  manuals, the technical references, the colour guide, and the documented
+  source.
+
 ## [6.0.1] — 2026-09-19
 
 ### Fixed

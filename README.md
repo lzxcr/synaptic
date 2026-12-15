@@ -102,10 +102,11 @@ Only `theme`, `background`, `toc`, and `toc-layout` change after loading:
 Corner radius, rail width, hairline weight, card padding, and the title vertical
 rhythm are declared once in `synaptic-layout` and read by name in all five modes,
 so one value reaches every card. Every card derives from one of two styles:
-`synaptic/card-base` (a softly tinted surface with a thin enclosing border) or
+`synaptic/card-base` (a softly tinted surface with a hairline enclosing border) or
 `synaptic/card-railed` (the same surface with a semantic west rail). Problems,
 solutions, and remarks have distinct, coordinated ink, surface, and border
-roles. The `jade` theme and `background=syn-paper` provide a warm, lightly tinted
+roles. Closing summary cards use the derived `syn-summary` role for both title
+and rail. The `jade` theme and `background=syn-paper` provide a warm, lightly tinted
 reading surface. See [the colour guide](https://github.com/lzxcr/synaptic/blob/main/docs/color-system.md).
 
 `background` accepts any xcolor expression and re-derives every semantic
@@ -152,10 +153,12 @@ statements as the print modes:
 `\SynapticAgendaFrame` and `\SynapticSectionFrame` provide explicit slide
 navigation. With `toc=true`, `toc-layout=inline`, `top`, and `page` select an
 agenda on the title frame, a regular agenda frame, or a plain agenda frame.
+Content frames align to the top by default; pass the Beamer frame option `c`
+to centre an individual frame vertically.
 The standard `\titlegraphic{...}` command is typeset right-aligned in the
 bottom row of the title frame (next to or instead of the `\SynapticTags`
 line). Numbered agenda entries, aligned frame headings, and a progress footer
-keep navigation consistent. Namespaced statements render as single semantic
+whose rule sits above its labels keep navigation consistent. Namespaced statements render as single semantic
 cards; native blocks and native `theorem`, `definition`, and `example`
 environments use the same surfaces and side rails.
 
@@ -258,6 +261,7 @@ configuration interface:
 
 Theme identifiers are lowercase slugs and cannot replace existing themes.
 Extensions can consume `syn-primary`, `syn-secondary`, `syn-accent`,
+`syn-summary`,
 `syn-danger`, `syn-warning`, `syn-success`, the `syn-surface-soft` /
 `syn-surface` / `syn-surface-strong` ladder, `syn-border`, and the inverse-ink
 roles `syn-on-primary` and `syn-on-danger`.

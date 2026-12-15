@@ -2,7 +2,7 @@
 %    \begin{macrocode}
 %<*title>
 \NeedsTeXFormat{LaTeX2e}[2023/11/01]
-\ProvidesExplPackage{synaptic-title}{2026-09-19}{6.0.1}
+\ProvidesExplPackage{synaptic-title}{2026-12-15}{6.1.0}
   {Synaptic~Title~Page}
 
 % ---------------------------------------------------------------------------
@@ -278,7 +278,7 @@
 \cs_new_protected:Npn \__synaptic_title_kicker:n #1
   {
     \noindent
-    {\footnotesize\sffamily\bfseries\color{syn-muted-text}#1\par}
+    {\footnotesize\sffamily\bfseries\color{syn-primary}#1\par}
     \addvspace{7pt}
     \__synaptic_layout_motif:\par
   }

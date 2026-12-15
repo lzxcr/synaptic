@@ -2,7 +2,7 @@
 %    \begin{macrocode}
 %<*color>
 \NeedsTeXFormat{LaTeX2e}[2023/11/01]
-\ProvidesExplPackage{synaptic-color}{2026-09-19}{6.0.1}
+\ProvidesExplPackage{synaptic-color}{2026-12-15}{6.1.0}
   {Synaptic~Theme~Colour~System}
 
 \RequirePackage{xcolor}
@@ -147,7 +147,7 @@
         \colorlet{syn-muted-text}{white!72!syn-bg}
         \colorlet{syn-decoration-muted}{white!43!syn-bg}
         \colorlet{syn-rule}{white!18!syn-bg}
-        \colorlet{syn-border}{white!25!syn-bg}
+        \colorlet{syn-border}{white!22!syn-bg}
         \colorlet{syn-faded}{white!12!syn-bg}
         \colorlet{syn-light}{white!34!syn-bg}
         \colorlet{syn-on-primary}{black!90!syn-bg}
@@ -158,7 +158,7 @@
         \colorlet{syn-muted-text}{syn-secondary!80!syn-bg}
         \colorlet{syn-decoration-muted}{syn-secondary!42!syn-bg}
         \colorlet{syn-rule}{syn-primary!24!syn-bg}
-        \colorlet{syn-border}{syn-primary!34!syn-bg}
+        \colorlet{syn-border}{syn-primary!26!syn-bg}
         \colorlet{syn-faded}{syn-primary!15!syn-bg}
         \colorlet{syn-light}{syn-primary!34!syn-bg}
         \colorlet{syn-on-primary}{white}
@@ -181,19 +181,23 @@
     \colorlet{syn-solution}{syn-accent}
     \colorlet{syn-remark}{syn-warning!65!syn-secondary}
     \colorlet{syn-note}{syn-secondary}
+    % The closing summary card is shared by lecture, notes, and Beamer modes,
+    % so its title and rail use one semantic token rather than repeating the
+    % accent role in three modules.
+    \colorlet{syn-summary}{syn-accent}
     \clist_map_inline:nn
       { theorem, definition, problem, solution, remark, note, warning }
       {
         \__synaptic_color_bg_dark:TF
           {
             \colorlet{syn-##1-surface}{syn-##1!8!syn-bg}
-            \colorlet{syn-##1-border}{syn-##1!38!syn-bg}
+            \colorlet{syn-##1-border}{syn-##1!30!syn-bg}
           }
           {
             \str_if_eq:VnTF \g__synaptic_color_mode_tl { print }
               { \colorlet{syn-##1-surface}{syn-##1!1.5!syn-bg} }
               { \colorlet{syn-##1-surface}{syn-##1!3!syn-bg} }
-            \colorlet{syn-##1-border}{syn-##1!32!syn-bg}
+            \colorlet{syn-##1-border}{syn-##1!20!syn-bg}
           }
       }
     \__synaptic_color_apply_page_bg:
